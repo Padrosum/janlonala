@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+- Fixed: with a controller, attacks always went the same way when no enemy was near. You now strike in the direction you walk.
+- The swing trail thickens toward the end of the swing, so you can read which way the blade went.
+- The Linux build is now a single AppImage: make it executable and run it.
+
+Known limits: the Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 0.4.0
 - The whole game is now in English, including the full New Creation myth. The Turkish original stays in `lore/yeni-yaratilis.md`.
 - New logo, icon and banner.
