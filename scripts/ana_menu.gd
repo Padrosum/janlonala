@@ -1,0 +1,116 @@
+class_name AnaMenu
+extends Ekran
+## Ana menü: katmanlı Kızıl Ay manzarası, kan yağmuru ve kayıt yuvaları.
+
+var _katman: Array = []
+var _damla: Array[Vector3] = []
+var _t := 0.0
+var _yer: VBoxContainer
+var _cizim: Control
+var _kisi: Texture2D
+
+func kur_ekran() -> void:
+	kapanir = false
+	get_child(0).color = Color("0d0a16")
+	for k in [["menu_gok", 0.0], ["menu_uzak", 5.0], ["menu_orta", 11.0], ["menu_on", 0.0]]:
+		if k[0] == "menu_on":                         # yağmur ve karakter ön uçurumun arkasında/üstünde
+			_cizim = Control.new()
+			_cizim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_cizim.draw.connect(_ciz)
+		var r := TextureRect.new()
+		r.texture = load("res://assets/sprites/%s.png" % k[0])
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		r.scale = Vector2(3, 3)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(r)
+		_katman.append([r, k[1]])
+	_cizim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_cizim)
+	for i in 110: _damla.append(Vector3(randf() * 1500, randf() * 810, randf_range(0.5, 1.0)))
+	var y := son_yuva()
+	_kisi = Gorunus.doku(Gorunus.duzelt(Oyun.ozet(y).get("gorunus", {})) if y else Gorunus.varsayilan())
+	var b := Kit.etiket("JANLONALA", 168, Color("f3cf72"))
+	b.add_theme_constant_override("outline_size", 18)
+	b.add_theme_color_override("font_outline_color", Color("14080f"))
+	koy(b, Vector2(76, 56))
+	koy(Kit.etiket("YOKLUĞA İNİŞ", 42, Color("e8a080")), Vector2(84, 214))
+	_yer = Kit.kutu(true, 10)
+	koy(_yer, Vector2(84, 318))
+	var alt := Kit.etiket("Yeni Yaratılış mitinden", 22, Color("8f6a6a"))
+	koy(alt, Vector2(1190, 770))
+	ana_liste()
+
+func son_yuva() -> int:                                  # en son yazılan kayıt
+	var en := 0
+	var z := 0
+	for y in [1, 2, 3]:
+		if Oyun.dolu(y) and FileAccess.get_modified_time(Oyun.yol(y)) >= z and not Oyun.ozet(y).is_empty():
+			z = FileAccess.get_modified_time(Oyun.yol(y))
+			en = y
+	return en
+
+func _liste(d: Array, genis := 380) -> void:
+	Kit.bosalt(_yer)
+	for s in d: _yer.add_child(Kit.dugme(s[0], s[1], genis, s[2] if s.size() > 2 else true, s[3] if s.size() > 3 else 34))
+	for c in _yer.get_children():
+		if c is Button and not c.disabled:
+			Kit.odakla(c)
+			break
+
+func ana_liste() -> void:
+	var y := son_yuva()
+	var l: Array = []
+	if y: l.append(["Devam Et", func(): devam(y)])
+	l.append(["Yeni Oyun", func(): yuvalar(true)])
+	if y: l.append(["Kayıtlar", func(): yuvalar(false)])
+	l += [["Kitap", func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], ["Ayarlar", func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))], ["Çıkış", func(): get_tree().quit()]]
+	_liste(l)
+
+func _ozet(y: int) -> String:
+	if not Oyun.dolu(y): return "%d.  Boş" % y
+	var d := Oyun.ozet(y)
+	if d.is_empty(): return "%d.  Okunamayan kayıt" % y
+	return "%d.  %s\n%s   ·   %d ruh   ·   %d ölüm   ·   %d dk" % [y, d.get("isim", "İsimsiz"), Oyun.KOKEN.get(d.get("koken", "tas"), Oyun.KOKEN.tas).ad if d.has("koken") else "Eski sürüm kaydı", int(d.get("ruh", 0)), int(d.get("olum", 0)), int(d.get("sure", 0)) / 60]
+
+func yuvalar(yeni: bool) -> void:
+	var l: Array = []
+	for y: int in [1, 2, 3]:
+		if yeni: l.append([_ozet(y), func(): if Oyun.dolu(y): uzerine(y) else: yarat(y), true, 28])
+		else: l.append([_ozet(y), func(): yuva_sec(y), not Oyun.ozet(y).is_empty(), 28])
+	l.append(["Geri", ana_liste])
+	_liste(l, 620)
+
+func yuva_sec(y: int) -> void: _liste([["Devam Et", func(): devam(y)], ["Bu kaydı sil", func(): sil(y)], ["Geri", func(): yuvalar(false)]])
+func uzerine(y: int) -> void: _liste([["Vazgeç", func(): yuvalar(true)], ["%d. kaydın üzerine yaz" % y, func(): yarat(y)]], 520)
+func sil(y: int) -> void: _liste([["Vazgeç", func(): yuvalar(false)], ["%d. kaydı kalıcı olarak sil" % y, func():
+	Oyun.sil(y)
+	ana_liste()]], 520)
+
+func yarat(y: int) -> void: arayuz.ekran_ac(Yaratici.new().kur(y, false))
+
+func devam(y: int) -> void:
+	var eski := int(Oyun.ozet(y).get("surum", 1)) < 2
+	if not Oyun.yukle(y): return
+	if eski: arayuz.ekran_ac(Yaratici.new().kur(y, false, true))      # eski kayıt: ilerlemesi durur, karakterini seçer
+	else: arayuz.ana.oyuna_gir()
+
+func geri() -> void: ana_liste()
+
+func _process(d: float) -> void:
+	_t += d
+	var f := clampf(get_viewport().get_mouse_position().x / 1440.0 - 0.5, -0.5, 0.5)
+	for k in _katman: k[0].position.x = roundf((-f * k[1] - k[1]) + sin(_t * 0.15) * k[1] * 0.4) * 3 if k[1] > 0 else 0.0
+	for i in _damla.size():
+		var p := _damla[i]
+		p.y += 520 * p.z * d
+		p.x -= 90 * p.z * d
+		if p.y > 810: p = Vector3(randf() * 1560, -20, p.z)
+		_damla[i] = p
+	_cizim.queue_redraw()
+
+func _ciz() -> void:
+	for p in _damla: _cizim.draw_line(Vector2(p.x, p.y), Vector2(p.x + 4, p.y - 26 * p.z), Color(0.75, 0.16, 0.16, 0.5 * p.z), 3)
+	var k := int(_t / 0.24) % 4                                   # uçurumun kenarında, Ay'a karşı
+	_cizim.draw_set_transform(Vector2(1016, 636), 0, Vector2(-1, 1))
+	_cizim.draw_texture_rect_region(_kisi, Rect2(-60, -128, 120, 140), Rect2(k * 24, 0, 24, 28), Color(0.62, 0.45, 0.5))
+	_cizim.draw_set_transform(Vector2.ZERO)

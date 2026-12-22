@@ -1,0 +1,244 @@
+class_name Zindan
+extends RefCounted
+## Prosedürel zindan üretici. Aynı tohum aynı zindanı verir.
+## 1) ızgarada rastgele büyüyen oda ağacı  2) birkaç ek bağlantı (döngü)
+## 3) girişe en uzak odadan sonra ocak + tek girişli boss odası  4) içerik
+
+const HW := 26      # bir ızgara hücresinin karo genişliği
+const HH := 21
+const YONLER := [Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN]
+const HAVUZ := [
+	["asker", "asker", "akrep", "akrep", "okcu"],
+	["asker", "okcu", "etimmu", "etimmu", "akrep", "galla"],
+	["asker", "okcu", "etimmu", "rahip", "rahip", "galla"],
+]
+
+var g := 0
+var y := 0
+var zemin: PackedByteArray        # 1 = yürünür
+var odalar: Array[Dictionary] = []
+var sutunlar: Array[Vector2i] = []
+var dikenler: Array[Vector2i] = []
+var testiler: Array[Vector2i] = []
+var mesaleler: Array[Vector2i] = []
+var dokuntular: Array[Vector2i] = []
+var sandiklar: Array[Vector2i] = []
+var dusmanlar: Array[Dictionary] = []
+var sis_hucre := Vector2i.ZERO     # boss kapısı
+var sis_dikey := false             # kapı dikey bir çizgi mi (yandan giriş)
+var boss_oda := -1
+var kati := {}                     # sunak/ocak gibi gövdeli nesneler: yol bulma etrafından dolaşır
+var _dolu := {}
+var _r := RandomNumberGenerator.new()
+
+static func uret(tohum: int, kat: int) -> Zindan:
+	var z := Zindan.new()
+	z._r.seed = tohum
+	z._agac(8 + kat * 2)
+	z._oy()
+	z._icerik(kat)
+	return z
+
+func yurunur(h: Vector2i) -> bool:
+	return h.x >= 0 and h.y >= 0 and h.x < g and h.y < y and zemin[h.y * g + h.x] == 1
+
+func gecilir(h: Vector2i) -> bool:
+	return yurunur(h) and not _dolu.get(h, "") == "sutun"
+
+func oda_bul(h: Vector2i) -> int:
+	for i in odalar.size():
+		if odalar[i].alan.has_point(h):
+			return i
+	return -1
+
+func oda_tur(tur: String) -> int:
+	for i in odalar.size():
+		if odalar[i].tur == tur:
+			return i
+	return -1
+
+func _oda_ekle(izgara: Vector2i, tur: String) -> int:
+	odalar.append({izgara = izgara, tur = tur, bag = [], uzak = 0, alan = Rect2i(), orta = Vector2i.ZERO})
+	return odalar.size() - 1
+
+func _bagla(a: int, b: int) -> void:
+	odalar[a].bag.append(b)
+	odalar[b].bag.append(a)
+
+func _agac(adet: int) -> void:
+	var yer := {Vector2i.ZERO: _oda_ekle(Vector2i.ZERO, "giris")}
+	while odalar.size() < adet:
+		var i := _r.randi_range(maxi(0, odalar.size() - 4), odalar.size() - 1) if _r.randf() < 0.7 else _r.randi_range(0, odalar.size() - 1)
+		var h: Vector2i = odalar[i].izgara + YONLER[_r.randi_range(0, 3)]
+		if yer.has(h):
+			continue
+		yer[h] = _oda_ekle(h, "savas")
+		_bagla(i, yer[h])
+	for i in odalar.size():
+		for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+			var k: int = yer.get(odalar[i].izgara + d, -1)
+			if k >= 0 and k not in odalar[i].bag and _r.randf() < 0.18:
+				_bagla(i, k)
+	# girişe uzaklık
+	var kuyruk := [0]
+	var goruldu := {0: true}
+	while not kuyruk.is_empty():
+		var i: int = kuyruk.pop_front()
+		for k: int in odalar[i].bag:
+			if not goruldu.has(k):
+				goruldu[k] = true
+				odalar[k].uzak = odalar[i].uzak + 1
+				kuyruk.append(k)
+	# boss odası: en uzak, boş komşusu olan odaya eklenir
+	var sira := range(1, odalar.size())
+	sira.sort_custom(func(a, b): return odalar[a].uzak > odalar[b].uzak)
+	for i: int in sira:
+		for d: Vector2i in YONLER:
+			var h: Vector2i = odalar[i].izgara + d
+			if boss_oda < 0 and not yer.has(h):
+				boss_oda = _oda_ekle(h, "boss")
+				_bagla(i, boss_oda)
+				odalar[boss_oda].uzak = odalar[i].uzak + 1
+				odalar[i].tur = "ocak"
+				sis_dikey = d.x != 0
+		if boss_oda >= 0:
+			break
+	# iki ME odası: önce çıkmaz sokaklar
+	var aday := range(1, odalar.size()).filter(func(i): return odalar[i].tur == "savas")
+	aday.sort_custom(func(a, b): return odalar[a].bag.size() * 10 - odalar[a].uzak < odalar[b].bag.size() * 10 - odalar[b].uzak)
+	for i: int in aday.slice(0, 2):
+		odalar[i].tur = "me"
+
+func _ac(h: Vector2i) -> void:
+	zemin[h.y * g + h.x] = 1
+
+func _oy() -> void:
+	var az := Vector2i(999, 999)
+	var cok := Vector2i(-999, -999)
+	for o in odalar:
+		az = az.min(o.izgara)
+		cok = cok.max(o.izgara)
+	g = (cok.x - az.x + 1) * HW
+	y = (cok.y - az.y + 1) * HH
+	zemin.resize(g * y)
+	for o in odalar:
+		o.izgara -= az
+		var b := Vector2i(_r.randi_range(12, 19), _r.randi_range(9, 14))
+		if o.tur == "boss": b = Vector2i(20, 15)
+		elif o.tur == "giris": b = Vector2i(11, 9)
+		elif o.tur == "ocak": b = Vector2i(13, 10)
+		var bos := Vector2i(HW, HH) - b
+		var k := Vector2i(_r.randi_range(3, bos.x - 3), _r.randi_range(3, bos.y - 3))
+		o.alan = Rect2i(o.izgara * Vector2i(HW, HH) + k, b)
+		o.orta = o.alan.position + b / 2
+		var bicim := _r.randi_range(0, 4) if o.tur in ["savas", "me"] else 0
+		for yy in b.y:
+			for xx in b.x:
+				var kx := mini(xx, b.x - 1 - xx)
+				var ky := mini(yy, b.y - 1 - yy)
+				var kapali := false
+				match bicim:
+					1: kapali = kx + ky < 3
+					2: kapali = pow((xx + 0.5) / b.x * 2 - 1, 2) + pow((yy + 0.5) / b.y * 2 - 1, 2) > 1.1
+					3: kapali = kx < 3 and ky < 3
+				if not kapali:
+					_ac(o.alan.position + Vector2i(xx, yy))
+	for i in odalar.size():
+		for k: int in odalar[i].bag:
+			if k > i:
+				_koridor(odalar[i], odalar[k])
+
+func _koridor(a: Dictionary, b: Dictionary) -> void:
+	var p: Vector2i = a.orta
+	var q: Vector2i = b.orta
+	if a.izgara.y == b.izgara.y:
+		var xm: int = maxi(a.izgara.x, b.izgara.x) * HW
+		_serit(p, Vector2i(xm, p.y))
+		_serit(Vector2i(xm, p.y), Vector2i(xm, q.y))
+		_serit(Vector2i(xm, q.y), q)
+	else:
+		var ym: int = maxi(a.izgara.y, b.izgara.y) * HH
+		_serit(p, Vector2i(p.x, ym))
+		_serit(Vector2i(p.x, ym), Vector2i(q.x, ym))
+		_serit(Vector2i(q.x, ym), q)
+	if b.tur == "boss":
+		var r: Rect2i = b.alan
+		if sis_dikey:
+			sis_hucre = Vector2i(r.position.x if p.x < q.x else r.end.x - 1, q.y)
+		else:
+			sis_hucre = Vector2i(q.x, r.position.y if p.y < q.y else r.end.y - 1)
+
+func _serit(a: Vector2i, b: Vector2i) -> void:
+	for yy in range(mini(a.y, b.y) - 1, maxi(a.y, b.y) + 2):
+		for xx in range(mini(a.x, b.x) - 1, maxi(a.x, b.x) + 2):
+			_ac(Vector2i(xx, yy))
+
+## Odada, çevresi tamamen boş bir hücre bul.
+func _bos(o: Dictionary, ne: String, merkezden := 0) -> Vector2i:
+	for _i in 40:
+		var h := Vector2i(_r.randi_range(o.alan.position.x + 1, o.alan.end.x - 2), _r.randi_range(o.alan.position.y + 1, o.alan.end.y - 2))
+		if _dolu.has(h) or Vector2(h - o.orta).length() < merkezden:
+			continue
+		var uygun := true
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var k := h + Vector2i(dx, dy)
+				if not yurunur(k) or _dolu.get(k, "") == "sutun":
+					uygun = false
+		if uygun:
+			_dolu[h] = ne
+			return h
+	return Vector2i(-1, -1)
+
+func _icerik(kat: int) -> void:
+	for i in odalar.size():
+		var o := odalar[i]
+		var b: Vector2i = o.alan.size
+		# sütunlar simetrik; orta eksenler (koridor hattı) hep açık kalır
+		if o.tur in ["savas", "boss"] and (o.tur == "boss" or _r.randf() < 0.55):
+			for sx: int in [-1, 1]:
+				for sy: int in [-1, 1]:
+					var h: Vector2i = o.orta + Vector2i(sx * (b.x / 4 + 1), sy * (b.y / 4))
+					if yurunur(h):
+						sutunlar.append(h)
+						_dolu[h] = "sutun"
+		if o.tur in ["ocak", "me", "giris"]:
+			for dx in range(-1, 2):
+				for dy in range(-1, 2):
+					_dolu[o.orta + Vector2i(dx, dy)] = "nesne"
+		# meşaleler üst duvar dibinde
+		for px: int in ([1, 3] if b.x > 12 else [2]):
+			var h := Vector2i(o.alan.position.x + b.x * px / 4, o.alan.position.y)
+			for _k in 5:
+				if not yurunur(h): h.y += 1
+			if yurunur(h) and not yurunur(h + Vector2i.UP) and not _dolu.has(h):
+				mesaleler.append(h)
+				_dolu[h] = "mesale"
+		for _k in _r.randi_range(2, 5):
+			var h := _bos(o, "dokuntu")
+			if h.x >= 0: dokuntular.append(h)
+		if o.tur not in ["savas", "me"]:
+			continue
+		if o.tur == "savas" and _r.randf() < 0.32:
+			var h := _bos(o, "sandik", 4)
+			if h.x >= 0: sandiklar.append(h)
+		for _k in _r.randi_range(0, 4):
+			var h := _bos(o, "testi", 4)
+			if h.x >= 0: testiler.append(h)
+		if _r.randf() < 0.3 + kat * 0.12:
+			var h := _bos(o, "diken")
+			for d: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+				if h.x >= 0 and yurunur(h + d) and _dolu.get(h + d, "diken") == "diken":
+					_dolu[h + d] = "diken"
+					dikenler.append(h + d)
+		var adet := _r.randi_range(2, 3) + (1 if o.uzak > 2 and _r.randf() < 0.25 + kat * 0.2 else 0)
+		if o.tur == "me":
+			adet = 1 + kat
+			_dusman(o, ["asker", "galla", "galla"][kat], true)
+		for _k in adet:
+			_dusman(o, HAVUZ[kat][_r.randi_range(0, HAVUZ[kat].size() - 1)], false)
+
+func _dusman(o: Dictionary, tur: String, elit: bool) -> void:
+	var h := _bos(o, "dusman", 2)
+	if h.x >= 0:
+		dusmanlar.append({tur = tur, hucre = h, elit = elit})

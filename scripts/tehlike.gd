@@ -1,0 +1,63 @@
+class_name Tehlike
+extends Node2D
+## Yerde uyarı gösteren gecikmeli alan saldırısı (daire ya da ışın).
+
+var dunya: Dunya
+var r := 20.0
+var sure := 0.8
+var hasar := 15.0
+var takip: Node2D            # verilirse onunla birlikte hareket eder
+var alev := false            # söndükten sonra bir süre yanmayı sürdürür
+var zehir := 0.0
+var uzunluk := 0.0           # >0 ise ışın
+var sadece_uyari := false
+var t := 0.0
+var _yak := 0.4
+
+func _physics_process(delta: float) -> void:
+	t += delta
+	if is_instance_valid(takip):
+		global_position = takip.merkez()
+		if takip.oldu or takip.sersem > 0: queue_free()
+	queue_redraw()
+	if t >= sure and t - delta < sure: _patla()
+	if alev and t > sure:
+		_yak -= delta
+		if _yak <= 0 and dunya.oyuncu.merkez().distance_to(global_position) < r:
+			_yak = 0.7
+			dunya.oyuncu.hasar_al(7, global_position, 20)
+	if t >= sure + (3.0 if alev else 0.18): queue_free()
+
+func _patla() -> void:
+	if sadece_uyari:
+		queue_free()
+		return
+	var o := dunya.oyuncu
+	var p := to_local(o.merkez())
+	var ic := absf(p.y) < r + 3 and p.x > 0 and p.x < uzunluk if uzunluk > 0 else p.length() < r + 3
+	if ic and o.hasar_al(hasar, global_position, 170) and zehir > 0: o.zehir = zehir
+	if uzunluk <= 0:
+		dunya.sars(3.5)
+		Ses.cal("sarsinti", -11)
+		dunya.parca(global_position, Color("a3b956") if zehir > 0 else Color("a3633f"), 12, -30)
+	else: Ses.cal("buyu", -14)
+
+func _draw() -> void:
+	var c := Color(0.55, 0.85, 0.2) if zehir > 0 else Color(1, 0.22, 0.12)
+	var k := minf(1, t / sure)
+	if uzunluk > 0:
+		if t >= sure: draw_rect(Rect2(0, -r, uzunluk, r * 2), Color(0.8, 1, 0.95, 0.9 - (t - sure) * 4))
+		else:
+			draw_rect(Rect2(0, -r, uzunluk, r * 2), Color(c, 0.13))
+			draw_rect(Rect2(0, -r * k, uzunluk, r * 2 * k), Color(c, 0.2))
+	elif t >= sure and alev:
+		draw_circle(Vector2.ZERO, r, Color(0.85, 0.25, 0.08, 0.35))
+		for i in 9:
+			var p := Vector2.from_angle(i * 2.4) * r * (0.25 + 0.08 * i)
+			var b := 6.0 + 3.0 * sin(t * 11 + i * 1.7)
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-3, 0), p + Vector2(0, -b), p + Vector2(3, 0)]), Color("f7a52b") if i % 2 else Color("ffe08a"))
+	elif t >= sure: draw_circle(Vector2.ZERO, r, Color(1, 0.9, 0.6, 0.8 - (t - sure) * 4))
+	else:
+		draw_circle(Vector2.ZERO, r, Color(c, 0.14))
+		draw_circle(Vector2.ZERO, r * k, Color(c, 0.22))
+		draw_arc(Vector2.ZERO, r, 0, TAU, 32, Color(c, 0.75), 1.0)
