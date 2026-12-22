@@ -1,5 +1,14 @@
 # Sürümler
 
+## 0.4.0
+- 13 yeni düşman, toplam 19. Her bölgenin kendi yaratıkları var: iki kez atılan kurtlar, patlayan mantarlar, yanında beliren gölgeler, peşinden dönen büyü atan çıraklar...
+- 16 kat: bosslar iki katta bir çıkıyor. Aradaki katlarda merdiveni bir bekçi tutuyor.
+- Mit artık indikçe açılıyor: her kata ilk inişte bir parça okunuyor, Kitap'taki bölümü ekleniyor.
+- Kat kaydı ve kat seçimi: kapı, ulaştığın her kata indiriyor.
+- Eski kayıtlar taşınır; her eski kat, aynı bölgenin ilk katına denk gelir.
+
+Bilinen sınırlar: Windows paketi ve oyun kumandası henüz denenmedi.
+
 ## 0.3.0
 İlk yayımlanan sürüm.
 

@@ -14,6 +14,7 @@ func _ready() -> void:
 		Oyun.yeni_oyun(1, "Bot", Oyun.arg.get("koken", "tas"), Gorunus.rastgele())
 		if Oyun.arg.has("silah"): Oyun.silahlar[0] = Esya.silah(Oyun.arg.silah, 1)
 		if Oyun.arg.has("tilsim"): Oyun.etkin = Esya.tilsim(Oyun.arg.tilsim, 2)
+		Oyun.okunan = range(Oyun.KAT_SAYISI)
 		Oyun.inise_basla()
 		_kur(false)
 	else: ana_menu()
@@ -21,6 +22,7 @@ func _ready() -> void:
 		add_child(load("res://tests/bot.gd").new())
 	if Oyun.arg.has("donus"): add_child(load("res://tests/donus.gd").new())
 	if Oyun.arg.has("akis"): add_child(load("res://tests/akis.gd").new())
+	if Oyun.arg.has("dusmanlar"): add_child(load("res://tests/dusmanlar.gd").new())
 	if Oyun.arg.has("bosslar"): add_child(load("res://tests/bosslar.gd").new())
 
 func ana_menu() -> void:
@@ -71,8 +73,11 @@ func _kur(esik: bool) -> void:
 	arayuz.boss_goster(null)
 	gorunum.add_child(dunya)
 	Ses.muzik("muzik_esik" if esik else Oyun.kat_bilgi().muzik)
-	if not esik: arayuz.duyuru(Oyun.kat_bilgi().ad, Color("e8d5a8"), 2.6, "%d. kat%s   ·   %s" % [Oyun.kat + 1, "   ·   Yeni Oyun+%d" % Oyun.dongu if Oyun.dongu else "", Oyun.kat_bilgi().alt])
+	if not esik:
+		arayuz.duyuru(Oyun.kat_bilgi().ad, Color("e8d5a8"), 2.6, "%d. kat%s   ·   %s" % [Oyun.kat + 1, "   ·   Yeni Oyun+%d" % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
+		Oyun.kata_ulas(Oyun.kat)
 	Oyun.kaydet()
+	if not esik and Oyun.parca_no() not in Oyun.okunan: arayuz.ekran_ac(Lore.new())
 
 func _gec(is_: Callable, renk := Color.BLACK) -> void:
 	if _gecis: return
@@ -85,15 +90,15 @@ func _gec(is_: Callable, renk := Color.BLACK) -> void:
 
 func esige_don() -> void:
 	Ses.cal("ocak")
-	var b: bool = dunya.boss_devrildi
+	var b: bool = dunya.kat_bitti
 	_gec(func():
 		Oyun.esige_don(b)
 		_kur(true), Color("f0e4c3"))
 
-func inise_basla(kaldigin_yerden := false) -> void:
+func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 	Ses.cal("kapi")
 	_gec(func():
-		Oyun.inise_basla(kaldigin_yerden)
+		Oyun.inise_basla(kaldigin_yerden, k)
 		_kur(false))
 
 func sonraki_kat() -> void:
@@ -101,6 +106,7 @@ func sonraki_kat() -> void:
 	if Oyun.son_kat():
 		_gec(func():
 			Oyun.dongu += 1
+			Oyun.en_derin = 0
 			Oyun.inisi_bitir()
 			_kur(true)
 			arayuz.zafer_paneli(), Color("f0e4c3"))

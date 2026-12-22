@@ -93,7 +93,7 @@ func kullan() -> void:
 			s.frame = 1
 			Ses.cal("kapi", -8)
 			dunya.parca(global_position + Vector2(0, -10), Color("f3cf72"), 22, -30)
-			Oyun.kul += 5 + 3 * Oyun.kat
+			Oyun.kul += 5 + 3 * (Oyun.kat / 2)
 			dunya.ganimet(global_position + Vector2(0, 14), Esya.rastgele(Oyun.derinlik(), Oyun.stat("bulma") + 0.5))
 		"ganimet":
 			if not Oyun.esya_al(esya):

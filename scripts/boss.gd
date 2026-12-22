@@ -48,10 +48,10 @@ func _ready() -> void:
 	b = BILGI[tur]
 	yaricap = 15
 	var ev := Oyun.KATLAR.find_custom(func(k): return k.boss == tur)
-	olcek = (1.0 + 0.2 * Oyun.kat) / (1.0 + 0.2 * ev)
+	olcek = (1.0 + 0.2 * (Oyun.kat / 2)) / (1.0 + 0.2 * ev)
 	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.dongu)
 	can = can_en
-	guc = (1.0 + 0.3 * Oyun.dongu) * (1.0 + 0.06 * Oyun.kat) / (1.0 + 0.06 * ev)
+	guc = (1.0 + 0.3 * Oyun.dongu) * (1.0 + 0.06 * (Oyun.kat / 2)) / (1.0 + 0.06 * ev)
 	govde.texture = load("res://assets/sprites/boss_%s.png" % tur)
 	_malzeme_kur(govde)
 

@@ -66,11 +66,13 @@ func ana_liste() -> void:
 	l += [["Kitap", func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], ["Ayarlar", func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))], ["Çıkış", func(): get_tree().quit()]]
 	_liste(l)
 
+func _kat(d: Dictionary) -> int: return int(d.get("en_derin", 0)) * (1 if int(d.get("surum", 1)) >= 4 else 2) + 1
+
 func _ozet(y: int) -> String:
 	if not Oyun.dolu(y): return "%d.  Boş" % y
 	var d := Oyun.ozet(y)
 	if d.is_empty(): return "%d.  Okunamayan kayıt" % y
-	return "%d.  %s\n%s   ·   %d ruh   ·   %d ölüm   ·   %d dk%s" % [y, d.get("isim", "İsimsiz"), Oyun.KOKEN.get(d.get("koken", "tas"), Oyun.KOKEN.tas).ad if d.has("koken") else "Eski sürüm kaydı", int(d.get("ruh", 0)), int(d.get("olum", 0)), int(d.get("sure", 0)) / 60, "   ·   YO+%d" % int(d.dongu) if int(d.get("dongu", 0)) > 0 else ""]
+	return "%d.  %s\n%s   ·   %d ruh   ·   %d ölüm   ·   %d dk   ·   %d. kat%s" % [y, d.get("isim", "İsimsiz"), Oyun.KOKEN.get(d.get("koken", "tas"), Oyun.KOKEN.tas).ad if d.has("koken") else "Eski sürüm kaydı", int(d.get("ruh", 0)), int(d.get("olum", 0)), int(d.get("sure", 0)) / 60, _kat(d), "   ·   YO+%d" % int(d.dongu) if int(d.get("dongu", 0)) > 0 else ""]
 
 func yuvalar(yeni: bool) -> void:
 	var l: Array = []

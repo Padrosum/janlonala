@@ -25,6 +25,7 @@ jobs:
           - { ad: zindan, arg: "-s tests/test_zindan.gd" }
           - { ad: akis, arg: "--audio-driver Dummy -- --akis" }
           - { ad: donus, arg: "--audio-driver Dummy -- --donus" }
+          - { ad: dusmanlar, arg: "--audio-driver Dummy --fixed-fps 60 -- --dusmanlar" }
           - { ad: bosslar, arg: "--audio-driver Dummy --fixed-fps 60 -- --bosslar" }
     name: test (${{ matrix.ad }})
     steps:

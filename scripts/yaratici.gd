@@ -123,7 +123,7 @@ func bitir() -> void:
 		Oyun.kaydet()
 		arayuz.kapat()
 		return
-	var eski := {ruh = Oyun.ruh, kalinti = Oyun.kalinti, dongu = Oyun.dongu, olum = Oyun.olum, en_derin = Oyun.en_derin}
+	var eski := {ruh = Oyun.ruh, kalinti = Oyun.kalinti, dongu = Oyun.dongu, olum = Oyun.olum, en_derin = Oyun.en_derin, okunan = Oyun.okunan}
 	Oyun.yeni_oyun(yuva_no, ad, koken_, g)
 	if tasi:
 		for k: String in eski: Oyun.set(k, eski[k])
