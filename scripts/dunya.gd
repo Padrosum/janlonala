@@ -439,7 +439,7 @@ func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, re
 		for i in n + 1: nokta.append(Vector2.from_angle(lerpf(-yari, yari, float(i) / n)) * r)
 		for i in n + 1:
 			var k := 1.0 - float(i) / n
-			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - 0.42 * sin(k * PI)))
+			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - 0.48 * sin(pow(k, 1.9) * PI)))          # savrulan uca doğru kalınlaşır, yön okunur
 	p.polygon = nokta
 	p.material = parlak
 	p.color = renk

@@ -78,18 +78,16 @@ jobs:
           test -s build/linux/Janlonala.x86_64 && test -s build/windows/Janlonala.exe
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/GODOT-LICENSE.txt" "https://raw.githubusercontent.com/godotengine/godot/$GODOT-stable/LICENSE.txt"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/GODOT-COPYRIGHT.txt" "https://raw.githubusercontent.com/godotengine/godot/$GODOT-stable/COPYRIGHT.txt"
-          for p in linux windows; do
-            d="Janlonala-$GITHUB_REF_NAME-$p"
-            mkdir "$d"
-            cp build/$p/* LICENSE assets/font/OFL-Jersey10.txt "$RUNNER_TEMP"/GODOT-*.txt "$d/"
-          done
-          tar -czf "paket/Janlonala-$GITHUB_REF_NAME-linux-x86_64.tar.gz" "Janlonala-$GITHUB_REF_NAME-linux"
-          zip -qr "paket/Janlonala-$GITHUB_REF_NAME-windows-x86_64.zip" "Janlonala-$GITHUB_REF_NAME-windows"
+          tools/appimage.sh build/linux/Janlonala.x86_64 "paket/Janlonala-$GITHUB_REF_NAME-linux-x86_64.AppImage" "$RUNNER_TEMP"/GODOT-*.txt
+          d="Janlonala-$GITHUB_REF_NAME-windows"
+          mkdir "$d"
+          cp build/windows/* LICENSE assets/font/OFL-Jersey10.txt "$RUNNER_TEMP"/GODOT-*.txt "$d/"
+          zip -qr "paket/$d-x86_64.zip" "$d"
           cd paket && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Paket açılıyor mu
         run: |
           set -o pipefail
-          timeout 300 build/linux/Janlonala.x86_64 --headless --audio-driver Dummy -- --donus 2>&1 | tee cikti.txt
+          APPIMAGE_EXTRACT_AND_RUN=1 timeout 300 paket/*.AppImage --headless --audio-driver Dummy -- --donus 2>&1 | tee cikti.txt
           ! grep -E "SCRIPT ERROR|HATA " cikti.txt
       - name: Yayımla
         env:
