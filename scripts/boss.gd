@@ -1,14 +1,24 @@
 class_name Boss
 extends Canli
-## Üç boss. Her saldırı `plan`a zamanlanmış adımlar yazar; adımlar sırayla işler.
+## Sekiz boss. Her saldırı `plan`a zamanlanmış adımlar yazar; adımlar sırayla işler.
 ## Canı %50'nin altına inince 2. evre: daha hızlı ve yeni saldırılar.
 
 const BILGI := {
-	nephilim = {ad = "İLK NEPHİLİM, ANASININ KATİLİ", can = 520, hiz = 44, ruh = 350, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
+	fisilti = {ad = "FISILTI, İLK AYARTAN", can = 460, hiz = 46, ruh = 300, saldirilar = ["surun", "elma", "yelpaze", "supur"], mermi = "yilan",
+		sozler = ["\"Bu bahçe kimin, kime ait?\"", "\"Bilgin olmanı istemiyor. Ben istiyorum!\""]},
+	kayin = {ad = "KAYİN, İLK KAN", can = 560, hiz = 48, ruh = 380, saldirilar = ["kaya", "cekic", "hucum", "ciglik"], mermi = "tas",
+		sozler = ["\"Kardeşimin bekçisi miyim ben?\"", "\"Sustur şunu! Toprağın altından bağırıyor!\""]},
+	canavar = {ad = "ORMANIN CANAVARI", can = 640, hiz = 62, ruh = 460, saldirilar = ["sicra", "pence", "hucum", "cagir"], mermi = "kan", cagir = "akrep",
+		sozler = ["Ağaçların arasından bir şey seni çoktan görmüştü.", "Orman sustu."]},
+	nephilim = {ad = "İLK NEPHİLİM, ANASININ KATİLİ", can = 740, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
 		sozler = ["\"Anne... yine mi sen?\"", "\"Canavar. Bana böyle dedi. CANAVAR!\""]},
-	baal = {ad = "BAAL, BEREKETİN BEDELİ", can = 700, hiz = 30, ruh = 600, saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
+	kule = {ad = "CESET KULESİ, BİN FERYAT", can = 860, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
+		sozler = ["\"Bizi say. Bizi say. Bizi say.\"", "\"BİR KİŞİLİK YER VAR.\""]},
+	azazel = {ad = "AZAZEL, BÜYÜYÜ ÖĞRETEN", can = 900, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin"], mermi = "buyu",
+		sozler = ["\"Otur. Ders başlıyor.\"", "\"Yaratılış bir cümleydi. Ben onu düzelttim.\""]},
+	baal = {ad = "BAAL, BEREKETİN BEDELİ", can = 1050, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
 		sozler = ["\"Bereket istemeye geldin. Karşılığında ne getirdin?\"", "\"O gece bir çocuk eksikti. Taş yedirdiniz bana!\""]},
-	lucifer = {ad = "LUCIFER, GÖLGEYE ATILAN", can = 980, hiz = 48, ruh = 1200, saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
+	lucifer = {ad = "LUCIFER, GÖLGEYE ATILAN", can = 1400, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
 		sozler = ["\"Topraktan olup yıldızlara ulaşmayı amaçlayan bir hayvan daha.\"", "\"Bir iki hayvan için canımı mı alacaksın, ey kardeşim?!\""]},
 }
 
@@ -32,13 +42,16 @@ var atilma := Vector2.ZERO
 var atilma_h := 0.0
 var _iz := 0.0
 var guc := 1.0
+var olcek := 1.0                 # kendi katından derindeyse (Yeni Oyun+) güçlenir, sığdaysa zayıflar
 
 func _ready() -> void:
 	b = BILGI[tur]
 	yaricap = 15
-	can_en = b.can * (1.0 + 0.6 * Oyun.dongu)
+	var ev := Oyun.KATLAR.find_custom(func(k): return k.boss == tur)
+	olcek = (1.0 + 0.2 * Oyun.kat) / (1.0 + 0.2 * ev)
+	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.dongu)
 	can = can_en
-	guc = 1.0 + 0.3 * Oyun.dongu
+	guc = (1.0 + 0.3 * Oyun.dongu) * (1.0 + 0.06 * Oyun.kat) / (1.0 + 0.06 * ev)
 	govde.texture = load("res://assets/sprites/boss_%s.png" % tur)
 	_malzeme_kur(govde)
 
@@ -113,7 +126,7 @@ func _bitir(z: float, dinlen: float) -> void:
 
 func _sec(uzak: float) -> void:
 	var s: Array = b.saldirilar.filter(func(a): return a != son_saldiri)
-	if uzak > 85: s = s.filter(func(a): return a not in ["cekic", "supur"])
+	if uzak > 85: s = s.filter(func(a): return a not in ["cekic", "supur", "pence"])
 	if get_tree().get_nodes_in_group("dusman").size() > 2: s.erase("cagir")
 	son_saldiri = s.pick_random()
 	pt = 0
@@ -132,6 +145,147 @@ func _ates(aci: float, hiz: float, h: float, ne: String) -> void:
 func _halka(n: int, hiz: float, h: float, ne: String, kay := 0.0) -> void:
 	Ses.cal("buyu", -6)
 	for i in n: _ates(TAU * i / n + kay, hiz, h, ne)
+
+# --- Fısıltı ---
+## Zikzak çizerek sürünür, geçtiği yerde zehir bırakır.
+func _s_surun() -> void:
+	var n := 5 if evre == 2 else 3
+	var y: float = [-1.0, 1.0].pick_random()
+	for k in n:
+		var z := k * 0.72
+		_adim(z, func():
+			_hazirlan()
+			atilma = _yon().rotated(y * (0.5 if k % 2 else -0.5) * (0.0 if k == n - 1 else 1.0)) * 250
+			dunya.cizgi_uyari(merkez(), merkez() + atilma * 0.42, 22, 0.36))
+		_adim(z + 0.38, func():
+			poz = 2
+			atilma_h = 0.32
+			Ses.cal("yuvarlan", -4)
+			dunya.tehlike(merkez(), 22, 0.7, 12 * guc, null, 2.5))
+	_bitir(n * 0.72 + 0.1, 1.1)
+
+## Yere düşen yasak meyveler: patlayınca tohum saçar.
+func _s_elma() -> void:
+	_hazirlan()
+	var n := 7 if evre == 2 else 5
+	for i in n:
+		_adim(0.25 + i * 0.22, func():
+			var p := dunya.hedef() + (Vector2.from_angle(randf() * TAU) * randf_range(25, 75) if i % 3 else Vector2.ZERO)
+			dunya.tehlike(p, 18, 0.8, 14 * guc)
+			_adim(pt + 0.8 * (1.2 if evre == 2 else 1.0), func():
+				for j in 6: dunya.mermi(p, Vector2.from_angle(TAU * j / 6 + i) * 80, 10 * guc, b.mermi, false))
+			plan.sort_custom(func(x, y): return x[0] < y[0]))
+	_bitir(1.3 + n * 0.22, 0.9)
+
+# --- Kayin ---
+## Taşı atar; düştüğü yerde parçalanır.
+func _s_kaya() -> void:
+	for k in 1 + evre:
+		var z := k * 0.95
+		var yer := [Vector2.ZERO]
+		_adim(z, func():
+			_hazirlan()
+			yer[0] = dunya.hedef()
+			dunya.tehlike(yer[0], 30, 0.8 / (1.2 if evre == 2 else 1.0), 24 * guc))
+		_adim(z + 0.8, func():
+			poz = 2
+			for j in 8: dunya.mermi(yer[0], Vector2.from_angle(TAU * j / 8 + k * 0.4) * 105, 12 * guc, "tas", false))
+	_bitir((1 + evre) * 0.95 + 0.2, 1.0)
+
+## Kardeşinin kanı topraktan bağırır: oyuncunun üstünden geçen çizgiler.
+func _s_ciglik() -> void:
+	_hazirlan()
+	Ses.cal("kukre", -10, 0.3)
+	for k in 3 + evre:
+		_adim(0.2 + k * 0.5, func():
+			for j in evre:
+				var y := Vector2.from_angle(randf() * PI)
+				dunya.isin(dunya.hedef() - y * 170, y.angle(), 340, 9, 0.75, 17 * guc))
+	_bitir(1.2 + (3 + evre) * 0.5, 0.9)
+
+# --- Canavar ---
+## Oyuncunun üstüne sıçrar; indiği yer önceden kızarır.
+func _s_sicra() -> void:
+	for k in 1 + evre:
+		var z := k * 1.1
+		var yer := [Vector2.ZERO]
+		_adim(z, func():
+			_hazirlan()
+			yer[0] = dunya.hedef()
+			dunya.tehlike(yer[0], 40, 0.85 / (1.2 if evre == 2 else 1.0), 26 * guc))
+		_adim(z + 0.5, func():
+			poz = 2
+			atilma = (yer[0] - merkez()) / 0.3
+			atilma_h = 0.3
+			Ses.cal("agir", -2))
+		if evre == 2: _adim(z + 0.9, func(): _halka(8, 85, 11, b.mermi, k * 0.4))
+	_bitir((1 + evre) * 1.1 + 0.1, 1.2)
+
+func _s_pence() -> void:
+	for k in 2 + evre:
+		var z := k * 0.5
+		_adim(z, func():
+			_hazirlan()
+			dunya.tehlike(merkez() + _yon() * 26, 28, 0.42 / (1.2 if evre == 2 else 1.0), 17 * guc))
+		_adim(z + 0.42, func():
+			poz = 2
+			dunya.kesik(self, _yon().angle(), 46, 150, 1.0 if k % 2 else -1.0, Color("f0e4c3"), Vector2(0, -16))
+			atilma = _yon() * 90
+			atilma_h = 0.06)
+	_bitir((2 + evre) * 0.5 + 0.2, 0.9)
+
+# --- Ceset Kulesi ---
+## Dört yana çığlık; halkada tek boşluk var, oradan geç.
+func _s_feryat() -> void:
+	_hazirlan()
+	Ses.cal("kukre", -4, 0.2)
+	for k in 2 + evre:
+		_adim(0.7 + k * 0.85, func():
+			poz = 2 if k % 2 == 0 else 1
+			Ses.cal("buyu", -6)
+			var bosluk := _yon().angle() + randf_range(-0.9, 0.9)
+			for i in 30:
+				var a := TAU * i / 30
+				if absf(angle_difference(a, bosluk)) > 0.34: _ates(a, 78, 13, b.mermi))
+	_bitir(0.9 + (2 + evre) * 0.85, 1.0)
+
+## Topraktan uzanan kollar, dışarı doğru yürür.
+func _s_kollar() -> void:
+	_hazirlan()
+	var kay := _yon().angle()
+	var n := 8 if evre == 2 else 6
+	for i in range(1, 7):
+		_adim(0.35 + i * 0.16, func():
+			for j in n: dunya.tehlike(merkez() + Vector2.from_angle(kay + TAU * j / n + i * 0.09) * i * 25, 13, 0.5, 18 * guc))
+	_adim(0.9, func(): poz = 2)
+	_bitir(1.9, 0.9)
+
+# --- Azazel ---
+## Odayı şerit şerit yakan yazı: önce yatay, sonra dikey.
+func _s_run() -> void:
+	_hazirlan()
+	var h := dunya.boss_alani
+	for k in 1 + evre:
+		_adim(0.2 + k * 1.05, func():
+			var kay := randf() * 30
+			if k % 2 == 0:
+				for i in 5: dunya.isin(Vector2(h.position.x, h.position.y + 14 + kay + i * 52), 0, h.size.x, 13, 0.95, 20 * guc)
+			else:
+				for i in 6: dunya.isin(Vector2(h.position.x + 14 + kay + i * 54, h.position.y), PI / 2, h.size.y, 13, 0.95, 20 * guc))
+	_adim(1.1, func(): poz = 2)
+	_bitir(1.3 + (1 + evre) * 1.05, 0.9)
+
+## Peşinden dönen büyüler.
+func _s_gudum() -> void:
+	_hazirlan()
+	for i in (9 if evre == 2 else 6):
+		_adim(0.6 + i * 0.2, func():
+			poz = 2
+			Ses.cal("buyu", -10)
+			var m := dunya.mermi(merkez(), Vector2.from_angle(_yon().angle() + (1.3 if i % 2 else -1.3)) * 105, 12 * guc, "buyu", false)
+			m.gudum = 1.5
+			m.omur = 3.2)
+	_bitir(1.0 + (9 if evre == 2 else 6) * 0.2, 1.2)
 
 # --- Nephilim ---
 func _s_cekic() -> void:
@@ -228,7 +382,7 @@ func _s_cagir() -> void:
 	Ses.cal("kukre", -8)
 	_adim(0.8, func():
 		poz = 2
-		for s: int in [-1, 1]: dunya.dusman_ekle("rahip" if tur == "baal" else "etimmu", global_position + Vector2(s * 34, 6), false).uyandir())
+		for s: int in [-1, 1]: dunya.dusman_ekle(b.cagir, global_position + Vector2(s * 34, 6), false).uyandir())
 	_bitir(1.3, 0.8)
 
 # --- Lucifer ---

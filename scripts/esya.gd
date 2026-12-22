@@ -102,7 +102,7 @@ static func silah(ad: String, nadir := 0) -> Dictionary:
 
 static func tilsim(ad: String, rutbe := 1) -> Dictionary: return {t = "tilsim", ad = ad, rutbe = rutbe}
 
-static func rastgele(kat: int, sans := 0.0, elit := false) -> Dictionary:
+static func rastgele(kat: float, sans := 0.0, elit := false) -> Dictionary:
 	if randf() < 0.5:
 		var z := randf() - sans * 0.12 - kat * 0.05 - (0.2 if elit else 0.0)
 		var n := 3 if z < 0.03 else (2 if z < 0.2 else (1 if z < 0.55 else 0))

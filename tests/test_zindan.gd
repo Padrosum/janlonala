@@ -5,9 +5,9 @@ extends SceneTree
 func _init() -> void:
 	var hata := 0
 	var imza := {}
-	var sayi := [0, 0, 0]
+	var sayi := [0, 0, 0, 0, 0, 0, 0, 0]
 	for i in 600:
-		var kat := i % 3
+		var kat := i % 8
 		var z := Zindan.uret(i * 7919 + 13, kat)
 		var ne := ""
 		if z.boss_oda < 0 or z.odalar[z.boss_oda].bag.size() != 1: ne = "boss odası"
@@ -27,7 +27,7 @@ func _init() -> void:
 		if ne != "":
 			hata += 1
 			if hata < 10: print("HATA tohum=%d kat=%d: %s" % [i * 7919 + 13, kat, ne])
-	print("600 zindan, %d farklı, %d hata; kat başına ort. düşman %s" % [imza.size(), hata, sayi.map(func(s): return s / 200)])
+	print("600 zindan, %d farklı, %d hata; kat başına ort. düşman %s" % [imza.size(), hata, sayi.map(func(s): return s / 75)])
 	quit(1 if hata or imza.size() < 600 else 0)
 
 func _gez(z: Zindan, bas: Vector2i, engel: Dictionary, g := {}) -> int:

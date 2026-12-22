@@ -7,8 +7,7 @@ var kapanir := true
 var karart := 0.82
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	set_deferred("size", Vector2(1440, 810))
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var z := ColorRect.new()
 	z.color = Color(0.035, 0.025, 0.05, karart)
 	z.set_anchors_preset(Control.PRESET_FULL_RECT)

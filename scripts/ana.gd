@@ -21,6 +21,7 @@ func _ready() -> void:
 		add_child(load("res://tests/bot.gd").new())
 	if Oyun.arg.has("donus"): add_child(load("res://tests/donus.gd").new())
 	if Oyun.arg.has("akis"): add_child(load("res://tests/akis.gd").new())
+	if Oyun.arg.has("bosslar"): add_child(load("res://tests/bosslar.gd").new())
 
 func ana_menu() -> void:
 	Engine.time_scale = 1.0
@@ -69,8 +70,8 @@ func _kur(esik: bool) -> void:
 	arayuz.dunya = dunya
 	arayuz.boss_goster(null)
 	gorunum.add_child(dunya)
-	Ses.muzik("muzik_esik" if esik else Oyun.KATLAR[Oyun.kat].muzik)
-	if not esik: arayuz.duyuru(Oyun.KATLAR[Oyun.kat].ad, Color("e8d5a8"), 2.6, ["Cesetlerden dikilen kuleler hâlâ ayakta", "Bereketin karşılığı burada ödenir", "Sürgünün gölgede kurduğu yer"][Oyun.kat])
+	Ses.muzik("muzik_esik" if esik else Oyun.kat_bilgi().muzik)
+	if not esik: arayuz.duyuru(Oyun.kat_bilgi().ad, Color("e8d5a8"), 2.6, "%d. kat%s   ·   %s" % [Oyun.kat + 1, "   ·   Yeni Oyun+%d" % Oyun.dongu if Oyun.dongu else "", Oyun.kat_bilgi().alt])
 	Oyun.kaydet()
 
 func _gec(is_: Callable, renk := Color.BLACK) -> void:
@@ -97,7 +98,7 @@ func inise_basla(kaldigin_yerden := false) -> void:
 
 func sonraki_kat() -> void:
 	Ses.cal("kapi")
-	if Oyun.kat >= 2:
+	if Oyun.son_kat():
 		_gec(func():
 			Oyun.dongu += 1
 			Oyun.inisi_bitir()
@@ -112,7 +113,7 @@ func sonraki_kat() -> void:
 func oldu() -> void:
 	var kayip := Oyun.ruh
 	await get_tree().create_timer(0.9, true, false, true).timeout
-	arayuz.duyuru("ÖLDÜN", Color("b02a2a"), 3.2, "%d ruh %s'de kaldı" % [kayip, Oyun.KATLAR[Oyun.kat].ad.capitalize()] if kayip else "")
+	arayuz.duyuru("ÖLDÜN", Color("b02a2a"), 3.2, "%d ruh %d. katta kaldı" % [kayip, Oyun.kat + 1] if kayip else "")
 	await get_tree().create_timer(3.0, true, false, true).timeout
 	_gec(func():
 		Oyun.oldu()

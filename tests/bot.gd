@@ -1,6 +1,6 @@
 extends Node
-## Oyunu kendi kendine oynayan duman testi.  godot -- --bot [--kat=1..3] [--tohum=N] [--foto=/klasor] [--olumsuz] [--tekkat] [--boss] [--silah=orak|mizrak|gurz]
-## Boss'a kadar yürür, dövüşür, tableti alır, merdiveni iner. Üç katı bitirince çıkar.
+## Oyunu kendi kendine oynayan duman testi.  godot -- --bot [--kat=1..8] [--tohum=N] [--foto=/klasor] [--olumsuz] [--tekkat] [--boss] [--silah=orak|mizrak|gurz]
+## Boss'a kadar yürür, dövüşür, tableti alır, merdiveni iner. Son katı bitirince çıkar.
 
 var ana: Node
 var t := 0.0
@@ -58,8 +58,8 @@ func _process(d: float) -> void:
 	kat_t += d
 	if int(kat_t / 30) != int((kat_t - d) / 30):
 		var dd: Canli = ana.dunya.en_yakin_dusman(o.merkez(), 190.0)
-		print("  iz %3.0f sn konum %s can %d durum %d düşman %s" % [kat_t, ana.dunya.hucre(o.position), Oyun.can, o.durum, [dd.tur, ana.dunya.hucre(dd.position), dd.durum if dd is Dusman else -1] if dd else "yok"])
-	if kat_t > 420:
+		print("  iz %3.0f sn boss %d konum %s can %d durum %d düşman %s" % [kat_t, ana.dunya.boss.can if is_instance_valid(ana.dunya.boss) else 0, ana.dunya.hucre(o.position), Oyun.can, o.durum, [dd.tur, ana.dunya.hucre(dd.position), dd.durum if dd is Dusman else -1] if dd else "yok"])
+	if kat_t > 700:
 		print("BOT: TAKILDI kat %d tohum %d konum %s" % [kat + 1, Oyun.tohum, o.position])
 		get_tree().quit(2)
 
@@ -140,7 +140,7 @@ func _tur(ar: CanvasLayer) -> void:                # arayüz turu: her karede s�
 			ar.kapat()
 			Oyun.ruh = 1840
 			Oyun.kul = 96
-			for i in 13: Oyun.canta.append(Esya.rastgele(2, 1.0, i % 3 == 0))
+			for i in 13: Oyun.canta.append(Esya.rastgele(2.0, 1.0, i % 3 == 0))
 			Oyun.canta += [Esya.silah("michael"), Esya.silah("surgun"), Esya.tilsim("ates", 2), Esya.tilsim("kan", 2)]
 			Oyun.silahlar[1] = Esya.silah("ana_kemigi")
 			Oyun.etkin = Esya.tilsim("a_korkma")

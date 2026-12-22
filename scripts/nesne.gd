@@ -54,7 +54,7 @@ func _process(_d: float) -> void:
 	if BILGI[tur][1] == 4: s.frame = int(Time.get_ticks_msec() / 130.0) % 4
 
 func ipucu() -> String:
-	if tur == "merdiven" and Oyun.kat == 2: return "Gölgeyi arkanda bırak"
+	if tur == "merdiven" and Oyun.son_kat(): return "Gölgeyi arkanda bırak"
 	return Esya.ad(esya) if tur == "ganimet" else BILGI[tur][0]
 func etkin() -> bool: return not kullanildi
 
@@ -67,7 +67,7 @@ func kiril() -> void:
 	Ses.cal("testi")
 	dunya.parca(global_position + Vector2(0, -5), Color("a3633f"), 10, 0)
 	var z := randf()
-	if z < 0.45: dunya.ruh_uc(global_position, randi_range(4, 12) * (1 + Oyun.kat))
+	if z < 0.45: dunya.ruh_uc(global_position, int(randi_range(4, 12) * (1 + Oyun.derinlik())))
 	elif z < 0.55 and Oyun.testi < Oyun.testi_max():
 		Oyun.testi += 1
 		dunya.sayi(global_position, "+1 TESTİ", Color("f7a52b"))
@@ -94,7 +94,7 @@ func kullan() -> void:
 			Ses.cal("kapi", -8)
 			dunya.parca(global_position + Vector2(0, -10), Color("f3cf72"), 22, -30)
 			Oyun.kul += 5 + 3 * Oyun.kat
-			dunya.ganimet(global_position + Vector2(0, 14), Esya.rastgele(Oyun.kat, Oyun.stat("bulma") + 0.5))
+			dunya.ganimet(global_position + Vector2(0, 14), Esya.rastgele(Oyun.derinlik(), Oyun.stat("bulma") + 0.5))
 		"ganimet":
 			if not Oyun.esya_al(esya):
 				dunya.arayuz.bildir("Çanta dolu. Bir şeyleri parçala.", Color("d1503f"))

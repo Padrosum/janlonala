@@ -3,12 +3,20 @@ extends Node
 
 signal esya_degisti
 
+## Sıra mitin zaman akışıdır: bahçeden tahta. Yeni Oyun+ bu sırayı karıştırır (`sira`). karo: karolar.png satırı.
 const KATLAR := [
-	{ad = "KAN KULELERİ", boss = "nephilim", muzik = "muzik_kat1"},
-	{ad = "BAAL'İN OCAĞI", boss = "baal", muzik = "muzik_kat2"},
-	{ad = "JANLONALA", boss = "lucifer", muzik = "muzik_kat3"},
+	{ad = "YASAK BAHÇE", alt = "Fısıltı burada başladı", boss = "fisilti", muzik = "muzik_kat1", karo = 4, isik = Color(0.44, 0.52, 0.42)},
+	{ad = "İLK TARLA", alt = "Toprak kardeş kanını unutmadı", boss = "kayin", muzik = "muzik_kat2", karo = 5, isik = Color(0.52, 0.46, 0.38)},
+	{ad = "AV ORMANI", alt = "Burada avlanan sen değilsin", boss = "canavar", muzik = "muzik_kat3", karo = 6, isik = Color(0.38, 0.48, 0.48)},
+	{ad = "KAN KULELERİ", alt = "Cesetlerden dikilen kuleler hâlâ ayakta", boss = "nephilim", muzik = "muzik_kat1", karo = 0, isik = Color(0.5, 0.42, 0.44)},
+	{ad = "KAN DERESİ", alt = "Feryatlar göklerden duyuluyordu", boss = "kule", muzik = "muzik_kat2", karo = 7, isik = Color(0.52, 0.4, 0.46)},
+	{ad = "BOZAN SÖZ", alt = "Büyü burada öğretildi", boss = "azazel", muzik = "muzik_kat3", karo = 8, isik = Color(0.46, 0.42, 0.6)},
+	{ad = "BAAL'İN OCAĞI", alt = "Bereketin karşılığı burada ödenir", boss = "baal", muzik = "muzik_kat2", karo = 1, isik = Color(0.4, 0.47, 0.42)},
+	{ad = "JANLONALA", alt = "Sürgünün gölgede kurduğu yer", boss = "lucifer", muzik = "muzik_kat3", karo = 2, isik = Color(0.42, 0.42, 0.62)},
 ]
 const BOSS_SILAH := {nephilim = "ana_kemigi", baal = "kurban", lucifer = "surgun"}
+## Efsane silahı olmayan bossların kendine özgü tılsımı: [ad, rütbe]
+const BOSS_TILSIM := {fisilti = ["elma", 2], kayin = ["nephilim", 1], canavar = ["gozcu", 1], kule = ["ahit", 2], azazel = ["a_ay", 3]}
 
 ## Köken: başlangıç silahı, tılsımı ve küçük bir kalıcı eğilim.
 const KOKEN := {
@@ -62,6 +70,7 @@ var devam := {}                  # boss sonrası eşiğe dönüldüyse: {kat, il
 var dongu := 0
 var olum := 0
 var en_derin := 0
+var sira: Array = range(KATLAR.size())   # kaçıncı katta hangi mekân/boss
 var yenilen: Array = []          # devrilen bosslar (kitapta açılır)
 var sure := 0.0
 # --- iniş ---
@@ -261,11 +270,24 @@ func inise_basla(kaldigin_yerden := false) -> void:
 		kat = devam.kat
 		ilkeler = devam.ilkeler.duplicate()
 		dirildi = devam.dirildi
+	else: _sirala()
 	devam = {}
 	hesapla()
 	testi = testi_max()
 	can = can_max()
 	yeni_tohum()
+
+## İlk oyunda sıra sabit; Yeni Oyun+'da her yeni inişte bosslar karışır.
+func _sirala() -> void:
+	sira = range(KATLAR.size())
+	if dongu > 0:
+		while sira == range(KATLAR.size()): sira.shuffle()
+
+func kat_bilgi(k := kat) -> Dictionary: return KATLAR[sira[k]]
+func son_kat() -> bool: return kat >= KATLAR.size() - 1
+## Düşman, ganimet ve zindan zorluğu: 0 (ilk kat) .. 2.8 (son kat)
+func derinlik() -> float: return kat * 0.4
+func kademe() -> int: return mini(kat / 3, 2)
 
 func yeni_tohum() -> void: tohum = int(arg.tohum) if arg.has("tohum") else randi()
 
@@ -327,6 +349,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	etkin = Esya.tilsim(KOKEN[koken].etkin) if KOKEN[koken].has("etkin") else null
 	kalinti = {}
 	devam = {}
+	sira = range(KATLAR.size())
 	dongu = 0
 	olum = 0
 	en_derin = 0
@@ -346,8 +369,8 @@ func kaydet() -> void:
 	if iniste and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
 		k = {kat = kat, ruh = ruh}
 		r = 0
-	var d := {surum = 2, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, agac = agac, canta = canta, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
+	var d := {surum = 3, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, agac = agac, canta = canta, silahlar = silahlar, el = el,
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
@@ -384,6 +407,13 @@ func yukle(y: int) -> bool:
 	var dv: Dictionary = d.get("devam", {})
 	devam = {kat = clampi(int(dv.kat), 1, KATLAR.size() - 1), ilkeler = dv.get("ilkeler", []).filter(func(i): return ILKELER.has(i)), dirildi = bool(dv.get("dirildi", false))} if dv.has("kat") else {}
 	dongu = int(d.get("dongu", 0))
+	var sr: Array = d.get("sira", []).map(func(x): return int(x))
+	var srt := sr.duplicate()
+	srt.sort()
+	if srt == range(KATLAR.size()): sira = sr
+	if int(d.get("surum", 1)) < 3:                  # 3 katlı sürüm: Baal ve Lucifer'ın yeni yeri; kalan ruhlar ilk katta bekler
+		if not devam.is_empty(): devam.kat = {1: 6, 2: 7}.get(int(dv.kat), 1)
+		if not kalinti.is_empty(): kalinti.kat = 0
 	olum = int(d.get("olum", 0))
 	en_derin = int(d.get("en_derin", 0))
 	hesapla()

@@ -3,6 +3,11 @@ extends Ekran
 ## Yeni Yaratılış metni (lore/yeni-yaratilis.md, aynen) ve devrilen bossların kayıtları.
 
 const VARLIK := {
+	fisilti = ["Fısıltı", "Lucifer'ın en yakını olan melek. Havva'ya bahçenin kime ait olduğunu sordu, sonra da yasağın sebebini. Gerisini merak halletti.\n\nOyunda: kendi kılığını unutmuş. Yılan gövdesinde taşıdığı yüz ödünç."],
+	kayin = ["Kayin", "Michael göklere döndükten bir süre sonra iki kardeş arasında kan döküldü. Dökülen kan çığlıklar atarak Janlon'a karıştı.\n\nOyunda: taşı hâlâ elinde. Bırakırsa çığlığın kesileceğini sanıyor, ama bırakmıyor."],
+	canavar = ["Ormanın Canavarı", "Döneminin en yetenekli okçusuna avlanırken saldırdı. Semyaza kadını kurtardı, kadın onu gördü ve her şey o ormanda başladı.\n\nOyunda: kaçırdığı tek avın kokusunu arıyor."],
+	kule = ["Ceset Kulesi", "Michael savaştan önce yeryüzünde gezerken nephilimlerin insan cesetlerinden diktiği devasa kuleleri gördü.\n\nOyunda: kulelerden biri ayağa kalkmış. İçindeki her ağız aynı anda bağırıyor."],
+	azazel = ["Azazel", "Gözcülerden biri. Çocuklara ve insanlara büyüyü öğretti. Büyü yaratılışa karşıydı, onu bozar, değiştirirdi.\n\nOyunda: diğer gözcülerle yok edildi. Yokluk ona yeni bir ders salonu verdi."],
 	nephilim = ["İlk Nephilim", "Semyaza ile bir okçunun oğlu. İlk işi annesini öldürmek oldu. Annesinin ahı hem onun hem bütün türünün üstünde kaldı.\n\nOyunda: Kan Kulelerinin sahibi. Tufan onu götürdü, yokluk geri verdi."],
 	baal = ["Baal", "Bereket karşılığında çocukları istedi, çünkü çocuklar varlığın en temiz temsiliydi. Heykeli önce yağmurla parçalandı, sonra bir oğulun ateşiyle yandı.\n\nOyunda: ocağı hâlâ yanıyor. Bir gece ona taş yedirildiğini unutmadı."],
 	lucifer = ["Lucifer", "İnsanlara \"topraktan olup da yıldızlara ulaşmayı amaçlayan hayvanlar\" dedi. Savaştan sonra göklerden sürüldü, gölgeye atıldı ve Janlonala'yı kurdu.\n\nOyunda: yokluğun dibinde, kırık halesiyle bekliyor."],
