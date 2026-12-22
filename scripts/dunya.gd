@@ -209,7 +209,7 @@ func _yol_ac() -> void:
 	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
 	nesne("cikis", o + Vector2(-56, 0))
 	nesne("merdiven", o + Vector2(56, 0))
-	arayuz.duyuru("YOL AÇILDI", Color("f3cf72"), 2.0, "Bekçi düştü")
+	arayuz.duyuru("THE WAY IS OPEN", Color("f3cf72"), 2.0, "The warden has fallen")
 	Ses.cal("kapi", -4)
 
 func dusman_ekle(tur: String, p: Vector2, elit: bool) -> Dusman:
@@ -310,7 +310,7 @@ func boss_oldu(b: Boss) -> void:
 	parca(b.merkez(), Color("c5f5dc"), 70, -30)
 	ruh_uc(b.merkez(), int(b.b.ruh * b.olcek))
 	arayuz.boss_goster(null)
-	arayuz.duyuru("GÖLGE DAĞILDI" if Oyun.son_kat() else "KAPI AÇILDI", Color("f3cf72"), 3.0)
+	arayuz.duyuru("THE SHADOW HAS LIFTED" if Oyun.son_kat() else "THE GATE IS OPEN", Color("f3cf72"), 3.0)
 	_sis_govde.queue_free()
 	_sis.queue_free()
 	Oyun.can = Oyun.can_max()
@@ -339,7 +339,7 @@ func dinlen(n: Nesne) -> void:
 	Oyun.testi = Oyun.testi_max()
 	oyuncu.zehir = 0
 	parca(n.global_position + Vector2(0, -10), Color("f7a52b"), 30, -50)
-	arayuz.duyuru("OCAK YANIYOR", Color("f7a52b"), 1.6)
+	arayuz.duyuru("THE HEARTH BURNS", Color("f7a52b"), 1.6)
 	for d in get_tree().get_nodes_in_group("dusman"):
 		if d is Dusman:
 			d.oldu = false
@@ -631,7 +631,7 @@ func ganimet_dusur(d: Dusman) -> void:
 	elif randf() < 0.22:
 		var k := randi_range(1, 3) + Oyun.kat / 2
 		Oyun.kul += k
-		sayi(d.merkez() + Vector2(0, -8), "+%d kül" % k, Color("9a97a3"))
+		sayi(d.merkez() + Vector2(0, -8), "+%d ash" % k, Color("9a97a3"))
 
 func _sahip(ad: String) -> bool:
 	return (Oyun.canta + Oyun.silahlar + Oyun.pasif + [Oyun.etkin]).any(func(e): return e != null and e.ad == ad)

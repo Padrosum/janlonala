@@ -3,11 +3,11 @@ extends Ekran
 ## Yeni karakterin önsözü. Yeni Yaratılış mitine dayanır; oyuncunun ölümü ve eşik oyunun kendi çerçevesidir.
 
 const SAYFA := [
-	"İlklerde Janlon vardı.\nJanlon varlıktı.\n\nHer varlığın bir karşıtı olur.\nOnunkinin adı Janlonala'ydı: yokluk.",
-	"Göklerde kan yağdı.\nLucifer sürüldü, gölgeye atıldı\nve yokluğun içinde kendine bir yurt kurdu.",
-	"Gözcüler indi, sevdi ve düştü.\nOğulları cesetlerden kuleler dikti.\nSonra Baal geldi, bereket sattı.\nKarşılığında çocukları istedi.",
-	"Sen de öldün.\n\nKalbini Janlonala'ya bağlamamıştın,\nama düşerken kimse sormadı.",
-	"Karanlıkta ayak sesleri.\nBastığı yerde çiçek açan biri eğildi:\n\n\"Korkma!\"",
+	"In the firsts there was Janlon.\nJanlon was Being.\n\nEvery being has its opposite.\nIts opposite was called Janlonala: Nothingness.",
+	"It rained blood in the heavens.\nLucifer was banished, cast into shadow,\nand founded himself a home inside nothingness.",
+	"The watchers descended, loved, and fell.\nTheir sons raised towers from corpses.\nThen came Baal, selling abundance.\nIn exchange he asked for the children.",
+	"You died, too.\n\nYou had not bound your heart to Janlonala,\nbut no one asked as you fell.",
+	"Footsteps in the dark.\nSomeone who makes flowers bloom where they step leaned down:\n\n\"Fear not!\"",
 ]
 var i := 0
 var _y: Label
@@ -20,8 +20,8 @@ func kur_ekran() -> void:
 	_y.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_y)
-	koy(Kit.dugme("Geç", geri, 140, true, 26), Vector2(1260, 730))
-	var d: Button = koy(Kit.dugme("Devam", ileri, 200), Vector2(620, 690))
+	koy(Kit.dugme("Skip", geri, 140, true, 26), Vector2(1260, 730))
+	var d: Button = koy(Kit.dugme("Next", ileri, 200), Vector2(620, 690))
 	Kit.odakla(d)
 	goster()
 
@@ -37,4 +37,4 @@ func ileri() -> void:
 
 func geri() -> void:
 	arayuz.kapat()
-	arayuz.duyuru("EŞİK", Kit.ALTIN, 2.4, "Kapı aşağıya açılıyor. Yukarı bir yol yok.")
+	arayuz.duyuru("THE THRESHOLD", Kit.ALTIN, 2.4, "The gate opens downward. There is no way up.")

@@ -743,4 +743,4 @@ if __name__ == '__main__':
     karakter('kurt', kurt, 28)
     bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik()
     im = Image.open(os.path.join(CIKIS, 'oyuncu_0.png')).crop((0, 0, 24, 24)); t = Image.new('RGBA', (32, 32), h('1a1013')); t.alpha_composite(im, (4, 4))
-    t.resize((256, 256), 0).save(os.path.join(CIKIS, '..', 'simge.png'))
+    # simge.png artık tools/marka_uret.py'den gelir

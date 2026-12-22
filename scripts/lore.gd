@@ -1,25 +1,25 @@
 class_name Lore
 extends Ekran
-## Bir kata ilk inişte mitin o yere düşen parçası okunur. Alıntılar lore/yeni-yaratilis.md içinden aynendir (test denetler).
+## Bir kata ilk inişte mitin o yere düşen parçası okunur. Alıntılar lore/new-creation.md içinden aynendir (test denetler).
 ## Sıra: bölge * 2 + kat (Oyun.parca_no).
 
 const PARCA := [
-	"Başlangıç olarak anılan ilklerde Janlon vardı, Janlon; vardı, varlıktı. Bu ilk karşıtlıkları doğurdu, Janlon ve Janlonala vardı.",
-	"Havva bir gün bahçede oturup kocasını izlerken arkasında fısıltılı bir ses duydu, şeytan ona \"bu bahçe kimin, kime ait\" diye sordu",
-	"Adem Michael'i fark etti ve Havva'yı arkasına alarak onu Michael'in öfkesinden korumak istedi. Michael \"Korkma!\" dedi.",
-	"Michael göklere geri döndükten bir süre sonra iki kardeş arasında kan döküldü. Kardeşinin kanı çığlıklar atarak Janlon'a karıştı.",
-	"Michael, insanın ilk günahından sonra onları koruyacak melekler göndermiştir. Bunları koruyucu ya da gözcü melekler olarak bilinirdi. Liderleri Semyaza'dır.",
-	"Semyaza'nın koruduğu kadın, döneminin en güzel ve en yetenekli okçusuymuş, kadın bir gün ormanda avlanırken bir canavarın saldırısına uğramak üzereyken Semyaza onu kurtarmış",
-	"Semyaza kendisi gibi olan diğer gözlemciler ile birlikte antlaşırlar ve onların arasında yaşamaya çocuklar sahibi olmaya başlarlar.",
-	"İlk nephilim Semyaza'nın oğlu kendi annesini öldürür, bu Habil ve Kayin'den sonraki ilk aile içi ölümdü. Annesinin ahı onun ve tüm türünün üstünde olur, onlara canavar der.",
-	"Savaş öncesinde dünyada gezinen Michael, nephilimlerin döktüğü kanı ve insan cesetlerinden yapılan devasa kuleleri gördü.",
-	"Derken kan deresi yakınında oğlunun cesedine sarılıp ağlayan bir kadın ile karşılaştı. Kadın ağlamaklı halde Michael'i görünce ondan yardım istedi, oğluna karşılık kendi canım diye bağırdı.",
-	"Bunlardan Azazel bu çocuklara ve insanlara büyüyü öğretir. Büyü yaratılışa ve Janlon'a karşıydı, onu bozar değiştirirdi.",
-	"Savaş vakti gelmiş, Semyaza zincirlenmiş ve gözleri önünde nephilimler öldürülmüş ardından diğer düşmüş gözlemciler yok edilmişti. Ancak dünyada hala kötülük vardı. Bu yüzden Janlon'dan tufan çıktı.",
-	"Baal bu dönemde insanlara musallat olmuştu. Bereket karşılığında onlardan çocuklarını istiyordu, çünkü çocuklar ve yeni doğanlar Janlon'un yani varlığın en temiz temsiliydiler.",
-	"Kadın kocası oğlunu kurban vermeden önce onu sakladı ve çocuk yerine ona taştan bir bebek verdi. Baba kendi öz oğlu sandığı taşı Baal'a kurban vererek bereket diledi.",
-	"Onlarda ne bulduğunu anlamıyorum, topraktan olup da yıldızlara ulaşmayı amaçlayan hayvanlar onlar!",
-	"Savaş sonrası Lucifer göklerden sürüldü, gölgeye atıldı. Orada janlonala yani cehennem olarak bilinen yeri kurdu.",
+	"In the firsts that are called the beginning there was Janlon. Janlon was; it was Being. This gave rise to the first opposites: there was Janlon, and there was Janlonala.",
+	"One day, as Eve sat in the garden watching her husband, she heard a whispering voice behind her. The devil asked her, \"Whose garden is this, to whom does it belong?\"",
+	"Adam noticed Michael and drew Eve behind him, wanting to protect her from Michael's wrath. Michael said, \"Fear not!\"",
+	"Some time after Michael returned to the heavens, blood was shed between two brothers. The brother's blood, screaming, mingled into Janlon.",
+	"After humanity's first sin, Michael sent angels to protect them. These were known as the guardian angels, or the watchers. Their leader was Semyaza.",
+	"The woman whom Semyaza protected was the most beautiful and the most gifted archer of her time. One day, while hunting in the forest, she was about to be attacked by a monster when Semyaza saved her.",
+	"Semyaza made a pact with the other watchers who were like him, and they began to live among them and to have children.",
+	"The first nephilim, the son of Semyaza, killed his own mother; this was the first death within a family since Abel and Cain. His mother's curse lay upon him and all his kind, and she called them monsters.",
+	"Before the war Michael, wandering the world, saw the blood the nephilim had shed and the colossal towers made of human corpses.",
+	"Then, near the river of blood, he came upon a woman weeping, embracing the corpse of her son. When the tearful woman saw Michael she begged him for help and cried out, \"My own life in exchange for my son!\"",
+	"Among them, Azazel taught magic to these children and to humans. Magic was against creation and against Janlon; it corrupted it, it altered it.",
+	"The time of war had come. Semyaza was chained, the nephilim were killed before his eyes, and then the other fallen watchers were destroyed. Yet there was still evil in the world. And so from Janlon came the flood.",
+	"In this time Baal had come to plague humankind. In exchange for abundance he demanded their children, for children and newborns were the purest representation of Janlon, that is, of Being.",
+	"Before her husband could sacrifice their son, the woman hid him and gave her husband a baby made of stone in the child's place. The father sacrificed to Baal the stone he believed to be his own son, and wished for abundance.",
+	"I do not understand what you see in them, they are animals made of earth who aspire to reach the stars!",
+	"After the war Lucifer was banished from the heavens and cast into shadow. There he founded Janlonala, the place known as hell.",
 ]
 
 static func bolum_acik(metin: String, okunan: Array) -> bool: return okunan.any(func(i): return i < PARCA.size() and PARCA[i] in metin)
@@ -35,11 +35,11 @@ func kur_ekran() -> void:
 	Oyun.okunan.append(i)
 	Oyun.kaydet()
 	Ses.cal("me", -6)
-	koy(Kit.etiket("%d. KAT   ·   %s" % [Oyun.kat + 1, Oyun.kat_bilgi().ad], 30, Kit.BRONZ, true, 1440), Vector2(0, 150))
+	koy(Kit.etiket("FLOOR %d   ·   %s" % [Oyun.kat + 1, Oyun.kat_bilgi().ad], 30, Kit.BRONZ, true, 1440), Vector2(0, 150))
 	var y: Label = koy(Kit.etiket(PARCA[i] + ("" if PARCA[i][-1] in [".", "!"] else "..."), 42, Kit.KEMIK, true, 960), Vector2(240, 225))
 	y.custom_minimum_size.y = 330
 	y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	y.visible_ratio = 0
 	create_tween().tween_property(y, "visible_ratio", 1.0, 2.2)
-	koy(Kit.etiket("Yeni Yaratılış, \"%s\"   ·   Bölümün tamamı Kitap'a eklendi" % bolum_adi(i), 24, Kit.SOLUK, true, 1440), Vector2(0, 590))
-	Kit.odakla(koy(Kit.dugme("Yürü", geri, 220), Vector2(610, 660)))
+	koy(Kit.etiket("The New Creation, \"%s\"   ·   The full chapter was added to the Book" % bolum_adi(i), 24, Kit.SOLUK, true, 1440), Vector2(0, 590))
+	Kit.odakla(koy(Kit.dugme("Walk on", geri, 220), Vector2(610, 660)))

@@ -155,7 +155,7 @@ func _ciz() -> void:
 	_yazi(Vector2(1300, 780), str(roundi(_ruh_g)), 45, KEMIK, true)
 	cizim.draw_circle(Vector2(1225, 766), 9, Color("9ff0d8"))
 	if Oyun.iniste: _harita()
-	else: _yazi(Vector2(1410 - 150, 50), "EŞİK", 36, BRONZ, true)
+	else: _yazi(Vector2(1410 - 150, 50), "THRESHOLD", 36, BRONZ, true)
 	if is_instance_valid(boss):
 		_yazi(Vector2(720, 712), boss.b.ad, 33, KEMIK, true)
 		_cubuk(Rect2(320, 728, 800, 16), boss.can / boss.can_en, _boss_iz, Color("b02a30"))
@@ -192,9 +192,9 @@ func _harita() -> void:
 	if vurgu:
 		var y := bas.y + z.y * o + 34
 		_ok(Vector2(1180, y - 8), 9, true)
-		_yazi(Vector2(1198, y), "Eşiğe dön", 24, CIKIS)
+		_yazi(Vector2(1198, y), "Threshold", 24, CIKIS)
 		_ok(Vector2(1310, y - 8), 9, false)
-		_yazi(Vector2(1328, y), "Bitir" if Oyun.son_kat() else "Aşağı in", 24, INIS)
+		_yazi(Vector2(1328, y), "Finish" if Oyun.son_kat() else "Descend", 24, INIS)
 	var p := bas + dunya.oyuncu.position / 16.0 * o
 	cizim.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color.WHITE)
 
@@ -247,14 +247,14 @@ func kapat() -> void:
 	get_tree().paused = false
 
 func yardim(geri: Callable) -> void:
-	panel_ac("NASIL OYNANIR", "WASD / sol çubuk: yürü        Fare / sağ çubuk: nişan\nSol tık, J / X: hafif saldırı (kombo)        Sağ tık, K / RB: silahın ağır saldırısı\nBoşluk / B: yuvarlan (o an hasar almazsın)        Q / LB: testiden iç\nF / Y: etkin tılsım        X / R3: silah değiştir        Tab / Back: çanta\nE / A: etkileş        Esc / Start: duraklat        F11: tam ekran\n\nHer eylem yeşil çubuğu harcar. Kırmızı uyarıyı gör, yuvarlan, sonra vur.\nÖlünce ruhların o katta kalır. Oraya tekrar inersen geri alırsın;\nulaşamadan ölürsen kaybolurlar. Eşyaların hep sende kalır.\nRuhlarınla sağ dönmek için ışıklı merdivene git: girişte ve katın sonunda var.\nTek sayılı katlarda merdiveni bir bekçi tutar, çift sayılı katlarda boss. Kapı, ulaştığın her kata indirir.\n\nEşikte: Ağaç ruhla geliştirir, Semyaza silah döver ve tılsım birleştirir.", [{ad = "Tamam", sec = geri}], false, false)
+	panel_ac("HOW TO PLAY", "WASD / left stick: move        Mouse / right stick: aim\nLeft click, J / X: light attack (combo)        Right click, K / RB: your weapon's heavy attack\nSpace / B: roll (you take no damage mid-roll)        Q / LB: drink from the flask\nF / Y: active talisman        X / R3: switch weapon        Tab / Back: bag\nE / A: interact        Esc / Start: pause        F11: fullscreen\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls take the bright stairs, at the entrance and at the end of a floor.\nOn odd floors a warden holds the stairs, on even floors a boss. The gate leads to any floor you have reached.\n\nAt the Threshold: the Tree strengthens you for souls, Semyaza forges weapons and fuses talismans.", [{ad = "Got it", sec = geri}], false, false)
 
 func duraklat_paneli() -> void:
-	var s: Array = [{ad = "Devam et", sec = func(): pass}, {ad = "Çanta", sec = func(): ekran_ac(Envanter.new())}, {ad = "Kitap", sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
-		{ad = "Ayarlar", sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))}, {ad = "Nasıl oynanır", sec = func(): yardim(duraklat_paneli)}]
-	if Oyun.iniste: s.append({ad = "Vazgeç", alt = "Ruhların bu katta kalır. Onlarla dönmek için haritadaki yukarı oka git", sec = func(): ana.vazgec()})
-	s.append({ad = "Kaydet ve ana menü", alt = "İniş yarıda kalır, ruhların bu katta seni bekler" if Oyun.iniste else "", sec = func(): ana.menuye_don()})
-	panel_ac("DURAKLATILDI", "", s)
+	var s: Array = [{ad = "Resume", sec = func(): pass}, {ad = "Bag", sec = func(): ekran_ac(Envanter.new())}, {ad = "Book", sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
+		{ad = "Settings", sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))}, {ad = "How to play", sec = func(): yardim(duraklat_paneli)}]
+	if Oyun.iniste: s.append({ad = "Give up", alt = "Your souls stay on this floor. To return with them, go to the up arrow on the map", sec = func(): ana.vazgec()})
+	s.append({ad = "Save and quit to menu", alt = "The descent is cut short, your souls wait for you on this floor" if Oyun.iniste else "", sec = func(): ana.menuye_don()})
+	panel_ac("PAUSED", "", s)
 
 ## Eşikteki kapı: ulaşılan katlar arasından seçtirir; ilk inişte doğrudan açılır.
 func kapi_paneli() -> void:
@@ -262,10 +262,10 @@ func kapi_paneli() -> void:
 	else: ekran_ac(KatSec.new())
 
 func cikis_paneli() -> void:
-	var alt := "Ruhların ve eşyaların seninle gelir.\n"
-	if dunya.kat_bitti and not Oyun.son_kat(): alt += "Sonra %d. kattan, ilk ilkelerinle devam edebilirsin." % (Oyun.kat + 2)
-	else: alt += "Bu iniş biter, ilk ilkelerin dağılır. Kapıdan ulaştığın herhangi bir kata yeniden inebilirsin."
-	panel_ac("EŞİĞE DÖN", alt, [{ad = "Dön", sec = func(): ana.esige_don()}, {ad = "Kal", sec = func(): pass}])
+	var alt := "Your souls and items come with you.\n"
+	if dunya.kat_bitti and not Oyun.son_kat(): alt += "You can continue later from floor %d with your first principles." % (Oyun.kat + 2)
+	else: alt += "This descent ends and your first principles scatter. From the gate you can descend again to any floor you have reached."
+	panel_ac("RETURN TO THE THRESHOLD", alt, [{ad = "Return", sec = func(): ana.esige_don()}, {ad = "Stay", sec = func(): pass}])
 
 func ilke_paneli(sonra: Callable) -> void:
 	Ses.cal("me")
@@ -274,34 +274,34 @@ func ilke_paneli(sonra: Callable) -> void:
 		s.append({ad = Oyun.ILKELER[m].ad, alt = Oyun.ILKELER[m].aciklama, sec = func():
 			Oyun.ilke_sec(m)
 			sonra.call()})
-	panel_ac("İLK İLKE", "Düşünen, düşündüğüne dönüşür. Bu iniş boyunca seninle.", s, true, false)
+	panel_ac("FIRST PRINCIPLE", "The one who thinks becomes what is thought. It stays with you for this descent.", s, true, false)
 
 ## Yabancı: insan kılığında gezen koruyucu. Sözleri ilerledikçe değişir; ilk konuşmada bir tılsım verir.
 func yabanci() -> void:
 	var y: Array = Oyun.yenilen
 	var soz: String
-	if "lucifer" in y: soz = "Kardeşimi gördün. Gülüyor muydu hâlâ?\nKılıcımı bir kez geri çekmiştim. Bir daha inersen onu orada bulabilirsin."
-	elif "baal" in y: soz = "O gece bir çocuk kaçmıştı, biliyor musun? Yağmur yağıyordu.\nAltında gölgenin kendisi var artık. Sana hayvan diyecek. Aldırma."
-	elif "nephilim" in y: soz = "Semyaza'ya söyleme. Zaten biliyor.\nBir sonraki kapının ardında ocak yanıyor. Çocukların sesini duyarsan yürümeye devam et."
-	elif "azazel" in y: soz = "Azazel sayılarla konuşurdu, bilir misin? Sayılar ona cevap verdi.\nAşağıdan duman kokusu geliyor. Orada kimse yemek pişirmiyor."
-	elif "kule" in y: soz = "O kuleyi ilk gördüğümde insan kılığındaydım. Sayabildiğim kadar saydım.\nBüyü, varlığı bozar. Bir sonraki kapıda gözüne inanma."
-	elif "canavar" in y: soz = "Bir okçu vardı, o ormanda. Onu kurtaran ışığı sevdi. Her şey öyle başladı.\nOnların oğlu aşağıda."
-	elif "kayin" in y: soz = "Onları küçükken ben beklemiştim, gizlice. İkisini de.\nOrmana girerken arkana bak."
-	elif "fisilti" in y: soz = "Sana da sordu mu? \"Bu bahçe kimin?\" Güzel sorudur. Cevabı güzel değildir.\nTarlada biri taş taşıyor. Bıraktıramadım."
-	elif Oyun.olum > 0: soz = ["Yine geldin. İnsanın en sevdiğim yanı bu.", "Düşmek kötü bir şey değil. Orada kalmak kötü.", "Bir çocuk ağaca tırmanır, düşer, yine tırmanırdı. Onu izlemeyi özledim."].pick_random()
-	else: soz = "Korkma!\nBurası Eşik. Aşağıda yokluk var, yukarıda gök. İkisi de seni henüz istemiyor.\nAğacı besle, zincirli olana silahını göster, sonra in."
+	if "lucifer" in y: soz = "You saw my brother. Was he still laughing?\nI drew back my sword once. If you go down again, you may find him there."
+	elif "baal" in y: soz = "A child escaped that night, did you know? It was raining.\nBeneath you now is the shadow itself. He will call you an animal. Pay him no mind."
+	elif "nephilim" in y: soz = "Do not tell Semyaza. He already knows.\nThe towers' blood ran down into a river. Follow it, but do not listen to it."
+	elif "azazel" in y: soz = "Azazel used to speak with numbers, did you know? The numbers answered him.\nThere is a smell of smoke from below. No one down there is cooking."
+	elif "kule" in y: soz = "I was in human guise when I first saw that tower. I counted for as long as I could.\nMagic corrupts being. Behind the next gate, do not trust your eyes."
+	elif "canavar" in y: soz = "There was an archer in that forest. She loved the light that saved her. Everything began that way.\nTheir son is below."
+	elif "kayin" in y: soz = "I watched over them when they were small, in secret. Both of them.\nLook behind you when you enter the forest."
+	elif "fisilti" in y: soz = "Did it ask you, too? \"Whose garden is this?\" It is a beautiful question. The answer is not.\nSomeone is carrying a stone in the field. I could not make him put it down."
+	elif Oyun.olum > 0: soz = ["You came again. It is what I love most about humans.", "Falling is not a bad thing. Staying there is.", "A child used to climb a tree, fall, and climb again. I miss watching that."].pick_random()
+	else: soz = "Fear not!\nThis is the Threshold. Below is nothingness, above is heaven. Neither wants you yet.\nFeed the tree, show your weapon to the one in chains, then descend."
 	var hediye: bool = Oyun.etkin == null and not Oyun.canta.any(func(e): return Esya.etkin_mi(e)) and not Oyun.canta_dolu()
 	var s: Array = []
-	if hediye: s.append({ad = "Uzattığını al", alt = "Etkin tılsım: Raphael'in Nefesi", sec = func():
+	if hediye: s.append({ad = "Take what is offered", alt = "Active talisman: Raphael's Breath", sec = func():
 		Oyun.etkin = Esya.tilsim("a_sifa")
 		Oyun.hesapla()
 		Oyun.kaydet()
 		Ses.cal("me")
-		bildir("Raphael'in Nefesi kuşanıldı   [F] kullan", Esya.renk(Oyun.etkin))})
-	s.append({ad = "Ayrıl", sec = func(): pass})
-	panel_ac("YABANCI", soz, s)
+		bildir("Raphael's Breath equipped   [F] to use", Esya.renk(Oyun.etkin))})
+	s.append({ad = "Leave", sec = func(): pass})
+	panel_ac("THE STRANGER", soz, s)
 
 func zafer_paneli() -> void:
-	panel_ac("GÖLGE DAĞILDI", "Janlonala'nın tahtı boş. Topraktan olan, yıldızlara bir adım yaklaştı.\nAma yokluk boşluğu sevmez. Aşağısı yeniden doluyor.\n\nÖlüm: %d     Süre: %d dk" % [Oyun.olum, int(Oyun.sure) / 60], [
-		{ad = "Yeni Oyun+%d" % Oyun.dongu, alt = "Eşyan, ağacın ve ruhların kalır. Düşmanlar güçlenir, bosslar her inişte rastgele sırayla gelir.", sec = func(): ana.inise_basla()},
-		{ad = "Önce eşikte hazırlan", alt = "Kapıdan indiğinde Yeni Oyun+%d başlar" % Oyun.dongu, sec = func(): pass}], false, false)
+	panel_ac("THE SHADOW HAS LIFTED", "The throne of Janlonala is empty. The one made of earth came a step closer to the stars.\nBut nothingness does not love a void. Below, it is filling again.\n\nDeaths: %d     Time: %d min" % [Oyun.olum, int(Oyun.sure) / 60], [
+		{ad = "New Game+%d" % Oyun.dongu, alt = "Your items, tree and souls remain. Enemies grow stronger and bosses come in a random order on every descent.", sec = func(): ana.inise_basla()},
+		{ad = "Prepare at the Threshold first", alt = "New Game+%d begins when you go down through the gate" % Oyun.dongu, sec = func(): pass}], false, false)

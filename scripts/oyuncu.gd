@@ -283,7 +283,7 @@ func _tilsim_kullan(g: Dictionary) -> void:
 			dunya.parca(merkez(), Color("9fe07a"), 30, -40)
 			dunya.sayi(merkez(), "+%d" % iyi, Color("9fe07a"))
 		"a_korkma":
-			dunya.sayi(merkez() + Vector2(0, -14), "KORKMA!", Color("fff0a0"))
+			dunya.sayi(merkez() + Vector2(0, -14), "FEAR NOT!", Color("fff0a0"))
 			dunya.halka(merkez(), 90, Color("fff0a0"))
 			dunya.sars(4)
 			for d in get_tree().get_nodes_in_group("dusman"):
@@ -310,7 +310,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 		kalkan_t = 18.0
 		Ses.cal("testi")
 		dunya.parca(merkez(), Color("a3633f"), 16, 0)
-		dunya.sayi(merkez(), "KALKAN", Color("d09058"))
+		dunya.sayi(merkez(), "SHIELD", Color("d09058"))
 		return false
 	miktar *= 1.0 - Oyun.zirh()
 	Oyun.can -= miktar
@@ -329,7 +329,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 			yenilmez = 2.0
 			Ses.cal("ocak")
 			dunya.parca(merkez(), Color("c5f5dc"), 40, -40)
-			dunya.sayi(merkez(), "KORKMA!", Color("c5f5dc"))
+			dunya.sayi(merkez(), "FEAR NOT!", Color("c5f5dc"))
 		else:
 			Oyun.can = 0
 			durum = D.OLU

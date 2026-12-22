@@ -1,21 +1,23 @@
-# Sürümler
+# Changelog
 
 ## 0.4.0
-- 13 yeni düşman, toplam 19. Her bölgenin kendi yaratıkları var: iki kez atılan kurtlar, patlayan mantarlar, yanında beliren gölgeler, peşinden dönen büyü atan çıraklar...
-- 16 kat: bosslar iki katta bir çıkıyor. Aradaki katlarda merdiveni bir bekçi tutuyor.
-- Mit artık indikçe açılıyor: her kata ilk inişte bir parça okunuyor, Kitap'taki bölümü ekleniyor.
-- Kat kaydı ve kat seçimi: kapı, ulaştığın her kata indiriyor.
-- Eski kayıtlar taşınır; her eski kat, aynı bölgenin ilk katına denk gelir.
+- The whole game is now in English, including the full New Creation myth. The Turkish original stays in `lore/yeni-yaratilis.md`.
+- New logo, icon and banner.
+- 13 new enemies, 19 in total. Every region has its own creatures: wolves that lunge twice, mushrooms that explode, shadows that appear beside you, apprentices whose spells turn to follow you...
+- 16 floors: bosses now appear on every second floor. On the floors between, a warden holds the stairs.
+- The myth opens up as you descend: the first time you reach a floor you read a piece of it, and its chapter is added to the Book.
+- Floor record and floor selection: the gate takes you to any floor you have reached.
+- Old saves carry over; each old floor becomes the first floor of the same region.
 
-Bilinen sınırlar: Windows paketi ve oyun kumandası henüz denenmedi.
+Known limits: the Windows build and controllers have not been tested yet. Windows may show a warning because the build is unsigned.
 
 ## 0.3.0
-İlk yayımlanan sürüm.
+First published release.
 
-- Sekiz kat, sekiz boss. Yeni gelenler: Fısıltı, Kayin, Ormanın Canavarı, Ceset Kulesi, Azazel. Her birinin kendi saldırıları, mekânı ve ganimeti var.
-- Yeni Oyun+: Lucifer'dan sonra eşyan ve gelişimin kalır, bosslar her inişte rastgele sırayla gelir.
-- Zindandan ruhlarınla dönebilir, boss sonrası kaldığın kattan sürdürebilirsin. Mini harita çıkışı ve inişi gösterir.
-- Karakter yaratma, Yasak Ağaç, 12 silah, 22 tılsım, çanta ve örs.
-- 3 katlı sürümün kayıtları taşınır: eşya, ruh ve gelişim korunur.
+- Eight floors, eight bosses. New arrivals: the Whisper, Cain, the Monster of the Woods, the Corpse Tower, Azazel. Each has its own attacks, place and loot.
+- New Game+: after Lucifer you keep your items and growth, and bosses come in a random order on every descent.
+- Return from the dungeon with your souls and continue from where you left off after a boss. The minimap shows the exit and the way down.
+- Character creation, the Forbidden Tree, 12 weapons, 22 talismans, a bag and an anvil.
+- Saves from the 3-floor version carry over: items, souls and growth are kept.
 
-Bilinen sınırlar: Windows paketi ve oyun kumandası henüz denenmedi. Windows, imzasız olduğu için uyarı gösterebilir.
+Known limits: the Windows build and controllers have not been tested yet. Windows may show a warning because the build is unsigned.

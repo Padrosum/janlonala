@@ -5,14 +5,14 @@ signal esya_degisti
 
 ## Sekiz bölge, bölge başına iki kat; ikincisinde boss var. Sıra mitin zaman akışıdır: bahçeden tahta. Yeni Oyun+ bu sırayı karıştırır (`sira`). karo: karolar.png satırı.
 const KATLAR := [
-	{ad = "YASAK BAHÇE", alt = "Fısıltı burada başladı", alt2 = "Ağacın dibinde biri bekliyor", boss = "fisilti", muzik = "muzik_kat1", karo = 4, isik = Color(0.44, 0.52, 0.42)},
-	{ad = "İLK TARLA", alt = "Toprak kardeş kanını unutmadı", alt2 = "Taşın sesi yaklaşıyor", boss = "kayin", muzik = "muzik_kat2", karo = 5, isik = Color(0.52, 0.46, 0.38)},
-	{ad = "AV ORMANI", alt = "Burada avlanan sen değilsin", alt2 = "İzler burada bitiyor", boss = "canavar", muzik = "muzik_kat3", karo = 6, isik = Color(0.38, 0.48, 0.48)},
-	{ad = "KAN KULELERİ", alt = "Cesetlerden dikilen kuleler hâlâ ayakta", alt2 = "En yüksek kulede bir oğul oturuyor", boss = "nephilim", muzik = "muzik_kat1", karo = 0, isik = Color(0.5, 0.42, 0.44)},
-	{ad = "KAN DERESİ", alt = "Feryatlar göklerden duyuluyordu", alt2 = "Kuleler buradan yürüyüp gitmiş", boss = "kule", muzik = "muzik_kat2", karo = 7, isik = Color(0.52, 0.4, 0.46)},
-	{ad = "BOZAN SÖZ", alt = "Büyü burada öğretildi", alt2 = "Ders başlamak üzere", boss = "azazel", muzik = "muzik_kat3", karo = 8, isik = Color(0.46, 0.42, 0.6)},
-	{ad = "BAAL'İN OCAĞI", alt = "Bereketin karşılığı burada ödenir", alt2 = "Ocağın ağzı açık", boss = "baal", muzik = "muzik_kat2", karo = 1, isik = Color(0.4, 0.47, 0.42)},
-	{ad = "JANLONALA", alt = "Sürgünün gölgede kurduğu yer", alt2 = "Taht", boss = "lucifer", muzik = "muzik_kat3", karo = 2, isik = Color(0.42, 0.42, 0.62)},
+	{ad = "FORBIDDEN GARDEN", alt = "The whisper began here", alt2 = "Someone waits at the foot of the tree", boss = "fisilti", muzik = "muzik_kat1", karo = 4, isik = Color(0.44, 0.52, 0.42)},
+	{ad = "THE FIRST FIELD", alt = "The soil has not forgotten a brother's blood", alt2 = "The sound of the stone draws near", boss = "kayin", muzik = "muzik_kat2", karo = 5, isik = Color(0.52, 0.46, 0.38)},
+	{ad = "THE HUNTING WOODS", alt = "You are not the hunter here", alt2 = "The tracks end here", boss = "canavar", muzik = "muzik_kat3", karo = 6, isik = Color(0.38, 0.48, 0.48)},
+	{ad = "TOWERS OF BLOOD", alt = "The towers raised from corpses still stand", alt2 = "A son sits in the highest tower", boss = "nephilim", muzik = "muzik_kat1", karo = 0, isik = Color(0.5, 0.42, 0.44)},
+	{ad = "RIVER OF BLOOD", alt = "The cries were heard from the heavens", alt2 = "The towers rose and walked away from here", boss = "kule", muzik = "muzik_kat2", karo = 7, isik = Color(0.52, 0.4, 0.46)},
+	{ad = "THE CORRUPTING WORD", alt = "Magic was taught here", alt2 = "The lesson is about to begin", boss = "azazel", muzik = "muzik_kat3", karo = 8, isik = Color(0.46, 0.42, 0.6)},
+	{ad = "BAAL'S HEARTH", alt = "The price of abundance is paid here", alt2 = "The mouth of the hearth is open", boss = "baal", muzik = "muzik_kat2", karo = 1, isik = Color(0.4, 0.47, 0.42)},
+	{ad = "JANLONALA", alt = "What the exile founded in the shadow", alt2 = "The Throne", boss = "lucifer", muzik = "muzik_kat3", karo = 2, isik = Color(0.42, 0.42, 0.62)},
 ]
 const KAT_SAYISI := 16
 const BOSS_SILAH := {nephilim = "ana_kemigi", baal = "kurban", lucifer = "surgun"}
@@ -21,34 +21,34 @@ const BOSS_TILSIM := {fisilti = ["elma", 2], kayin = ["nephilim", 1], canavar = 
 
 ## Köken: başlangıç silahı, tılsımı ve küçük bir kalıcı eğilim.
 const KOKEN := {
-	avci = {ad = "Avcının Soyu", silah = "mizrak", tilsim = "tuy", st = {dayan = 12, kritik = 0.03},
-		aciklama = "Bir ata, ormanda bir ışığın onu kurtardığını anlatırdı. Kimse inanmadı."},
-	kule = {ad = "Kule Kaçkını", silah = "gurz", tilsim = "kabuk", st = {can = 20, denge = 0.1},
-		aciklama = "Ceset kulelerinin gölgesinde doğdun. Ölüme benzemeyi orada öğrendin."},
-	tas = {ad = "Taş Bebek", silah = "kilic", tilsim = "kok", st = {can = 10, hasar = 0.05},
-		aciklama = "Senin yerine Baal'e bir taş verildi. O gün ölmen gerekiyordu."},
-	melez = {ad = "Melez", silah = "tirpan", tilsim = "kan", st = {calma = 3, can = -10},
-		aciklama = "Kanında gözcülerden bir iz var. Susuzluğunu kimseye söylemedin."},
-	oksuz = {ad = "Fısıltı Çırağı", silah = "hancer", tilsim = "ay", etkin = "a_ay", st = {buyu = 0.2, can = -5},
-		aciklama = "Azazel'in öğrettiklerinden bir satır biliyorsun. Bir satır yeter."},
+	avci = {ad = "Hunter's Lineage", silah = "mizrak", tilsim = "tuy", st = {dayan = 12, kritik = 0.03},
+		aciklama = "An ancestor used to tell of a light that saved them in the forest. No one believed it."},
+	kule = {ad = "Tower Runaway", silah = "gurz", tilsim = "kabuk", st = {can = 20, denge = 0.1},
+		aciklama = "You were born in the shadow of the corpse towers. There you learned to resemble death."},
+	tas = {ad = "Stone Baby", silah = "kilic", tilsim = "kok", st = {can = 10, hasar = 0.05},
+		aciklama = "A stone was given to Baal in your place. You were meant to die that day."},
+	melez = {ad = "Half-Blood", silah = "tirpan", tilsim = "kan", st = {calma = 3, can = -10},
+		aciklama = "There is a trace of the watchers in your blood. You told no one of your thirst."},
+	oksuz = {ad = "Whisper's Apprentice", silah = "hancer", tilsim = "ay", etkin = "a_ay", st = {buyu = 0.2, can = -5},
+		aciklama = "You know one line of what Azazel taught. One line is enough."},
 }
 
 ## İlk İlkeler: yalnız o iniş boyunca geçerli güçler.
 const ILKELER := {
-	kan = {ad = "Nephilim Susuzluğu", aciklama = "Her öldürüşte 6 can kazan.", st = {calma = 6}},
-	ofke = {ad = "Göksel Öfke", aciklama = "Hasarın %25 artar.", st = {hasar = 0.25}},
-	el = {ad = "Raphael'in Eli", aciklama = "+1 testi. İçince %20 fazla iyileş.", st = {testi = 1, testi_g = 0.2}},
-	kanat = {ad = "Göklerin Oğlu", aciklama = "Yuvarlanma %35 ucuz, adımların hızlı.", st = {yuvarlan = 0.35, hiz = 0.08}},
-	ay = {ad = "Kızıl Ay", aciklama = "Vuruşların yakar, tılsımların %25 güçlenir.", st = {yanma = 1, buyu = 0.25}},
-	varlik = {ad = "Varlık", aciklama = "Aldığın hasar %16 azalır.", st = {zirh = 0.16}},
-	bereket = {ad = "Kara Bereket", aciklama = "Ruh kazancın %40, ganimet şansın %50 artar.", st = {ruh = 0.4, bulma = 0.5}},
-	ah = {ad = "Annenin Ahı", aciklama = "Canın %40 altındayken hasarın %60 artar.", st = {hinc = 0.6}},
-	yagmur = {ad = "Kan Yağmuru", aciklama = "Ağır saldırı üç kan damlası fırlatır.", st = {civi = 1}, tek = true},
-	elma = {ad = "Yasak Elma", aciklama = "Kritik ihtimalin %18 artar.", st = {kritik = 0.18}},
-	bebek = {ad = "Taş Bebek", aciklama = "18 saniyede bir gelen vuruşu yok say.", st = {kalkan = 1}, tek = true},
-	golge = {ad = "Gölgeye Atılan", aciklama = "İçinden yuvarlandığın düşman hasar alır.", st = {golge = 1}, tek = true},
-	sevinc = {ad = "Yaşama Sevinci", aciklama = "Dayanıklılık %40 hızlı dolar.", st = {yenile = 0.4}},
-	korkma = {ad = "Korkma!", aciklama = "Bir kez, öldüğünde yarı canla dirilirsin.", st = {diril = 1}, tek = true},
+	kan = {ad = "Nephilim Thirst", aciklama = "Each kill restores 6 health.", st = {calma = 6}},
+	ofke = {ad = "Heavenly Wrath", aciklama = "You deal 25% more damage.", st = {hasar = 0.25}},
+	el = {ad = "Hand of Raphael", aciklama = "+1 flask. Drinking heals 20% more.", st = {testi = 1, testi_g = 0.2}},
+	kanat = {ad = "Son of the Heavens", aciklama = "Rolls cost 35% less and you move faster.", st = {yuvarlan = 0.35, hiz = 0.08}},
+	ay = {ad = "Red Moon", aciklama = "Your hits burn and your talismans are 25% stronger.", st = {yanma = 1, buyu = 0.25}},
+	varlik = {ad = "Being", aciklama = "You take 16% less damage.", st = {zirh = 0.16}},
+	bereket = {ad = "Black Abundance", aciklama = "Gain 40% more souls and find 50% more loot.", st = {ruh = 0.4, bulma = 0.5}},
+	ah = {ad = "Mother's Curse", aciklama = "Below 40% health you deal 60% more damage.", st = {hinc = 0.6}},
+	yagmur = {ad = "Rain of Blood", aciklama = "Heavy attacks fling three drops of blood.", st = {civi = 1}, tek = true},
+	elma = {ad = "Forbidden Apple", aciklama = "Your critical chance rises by 18%.", st = {kritik = 0.18}},
+	bebek = {ad = "Stone Baby", aciklama = "Ignores one hit every 18 seconds.", st = {kalkan = 1}, tek = true},
+	golge = {ad = "Cast into Shadow", aciklama = "Enemies you roll through take damage.", st = {golge = 1}, tek = true},
+	sevinc = {ad = "Joy of Living", aciklama = "Stamina refills 40% faster.", st = {yenile = 0.4}},
+	korkma = {ad = "Fear Not!", aciklama = "Once, when you die, you rise with half your health.", st = {diril = 1}, tek = true},
 }
 
 const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false}
@@ -397,9 +397,9 @@ func yukle(y: int) -> bool:
 				iade += int(60 * pow(1.18, n))
 				n += 1
 		for s in d.get("acik", []): iade += {mizrak = 250, gurz = 350}.get(s, 0)
-		yeni_oyun(y, "İsimsiz", "tas", Gorunus.varsayilan(), iade)
+		yeni_oyun(y, "Nameless", "tas", Gorunus.varsayilan(), iade)
 	else:
-		yeni_oyun(y, str(d.get("isim", "İsimsiz")), d.koken if KOKEN.has(d.get("koken", "")) else "tas", Gorunus.duzelt(d.get("gorunus", {})), int(d.get("ruh", 0)))
+		yeni_oyun(y, str(d.get("isim", "Nameless")), d.koken if KOKEN.has(d.get("koken", "")) else "tas", Gorunus.duzelt(d.get("gorunus", {})), int(d.get("ruh", 0)))
 		kul = int(d.get("kul", 0))
 		for k: String in d.get("agac", {}): agac[k] = int(d.agac[k])
 		canta = d.get("canta", []).map(Esya.duzelt).filter(func(e): return not e.is_empty())

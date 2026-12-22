@@ -74,7 +74,7 @@ func _kur(esik: bool) -> void:
 	gorunum.add_child(dunya)
 	Ses.muzik("muzik_esik" if esik else Oyun.kat_bilgi().muzik)
 	if not esik:
-		arayuz.duyuru(Oyun.kat_bilgi().ad, Color("e8d5a8"), 2.6, "%d. kat%s   ·   %s" % [Oyun.kat + 1, "   ·   Yeni Oyun+%d" % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
+		arayuz.duyuru(Oyun.kat_bilgi().ad, Color("e8d5a8"), 2.6, "Floor %d%s   ·   %s" % [Oyun.kat + 1, "   ·   New Game+%d" % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
 		Oyun.kata_ulas(Oyun.kat)
 	Oyun.kaydet()
 	if not esik and Oyun.parca_no() not in Oyun.okunan: arayuz.ekran_ac(Lore.new())
@@ -119,7 +119,7 @@ func sonraki_kat() -> void:
 func oldu() -> void:
 	var kayip := Oyun.ruh
 	await get_tree().create_timer(0.9, true, false, true).timeout
-	arayuz.duyuru("ÖLDÜN", Color("b02a2a"), 3.2, "%d ruh %d. katta kaldı" % [kayip, Oyun.kat + 1] if kayip else "")
+	arayuz.duyuru("YOU DIED", Color("b02a2a"), 3.2, "%d souls remain on floor %d" % [kayip, Oyun.kat + 1] if kayip else "")
 	await get_tree().create_timer(3.0, true, false, true).timeout
 	_gec(func():
 		Oyun.oldu()

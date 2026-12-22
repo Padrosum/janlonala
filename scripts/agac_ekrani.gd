@@ -9,7 +9,7 @@ var _cizim: Control
 var _sifir := false
 
 func kur_ekran() -> void:
-	baslik("YASAK AĞAÇ", "\"Bilgin olmanızı istemiyor.\"  Ruhlarınla besle, dalları büyüsün.")
+	baslik("THE FORBIDDEN TREE", "\"He does not want you to be wise.\"  Feed it with your souls and let its branches grow.")
 	_ust = koy(Kit.etiket("", 30), Vector2(1130, 50))
 	_cizim = Control.new()
 	_cizim.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -27,8 +27,8 @@ func kur_ekran() -> void:
 			_dugme[Agac.kimlik(d, i)] = b
 	_bilgi = Kit.etiket("", 27, Kit.KEMIK, false, 300)
 	koy(Kit.cerceve(_bilgi, Vector2(340, 330)), Vector2(1050, 130))
-	koy(Kit.dugme("Bütün ruhları geri al", sifirla, 340, true, 28), Vector2(1050, 480))
-	koy(Kit.dugme("Ayrıl", geri, 340, true, 28), Vector2(1050, 545))
+	koy(Kit.dugme("Take back all souls", sifirla, 340, true, 28), Vector2(1050, 480))
+	koy(Kit.dugme("Leave", geri, 340, true, 28), Vector2(1050, 545))
 	tazele()
 	Kit.odakla(_dugme["0.0"])
 
@@ -43,23 +43,23 @@ func bak(d: int, i: int) -> void:
 	_sifir = false
 	var n: Dictionary = Agac.DAL[d].dugum[i]
 	var r := int(Oyun.agac.get(Agac.kimlik(d, i), 0))
-	var y: String = n.ad + "\nRütbe %d / %d\n\n" % [r, n.en]
+	var y: String = n.ad + "\nRank %d / %d\n\n" % [r, n.en]
 	for k: String in n.st: y += Esya.stat_yazi(k, n.st[k]) + "\n"
-	if n.has("yuva"): y += "Bir tılsım yuvası daha açılır\n"
-	if r >= n.en: y += "\nTamamlandı"
-	elif not Agac.acik(Oyun.agac, d, i): y += "\nKilitli: önce alttaki düğüm" + (" (2 rütbe)" if i == 1 else "")
-	else: y += "\nBedel: %d ruh" % Agac.bedel(d, i, r)
+	if n.has("yuva"): y += "Opens one more talisman slot\n"
+	if r >= n.en: y += "\nComplete"
+	elif not Agac.acik(Oyun.agac, d, i): y += "\nLocked: take the node below first" + (" (rank 2)" if i == 1 else "")
+	else: y += "\nCost: %d souls" % Agac.bedel(d, i, r)
 	_bilgi.text = y
 
 func tazele() -> void:
-	_ust.text = "Ruh %d" % Oyun.ruh
+	_ust.text = "Souls %d" % Oyun.ruh
 	for d in 4:
 		for i in 5:
 			var n: Dictionary = Agac.DAL[d].dugum[i]
 			var r := int(Oyun.agac.get(Agac.kimlik(d, i), 0))
 			var acik := Agac.acik(Oyun.agac, d, i)
 			var b: Button = _dugme[Agac.kimlik(d, i)]
-			b.text = n.ad + "\n" + ("%d / %d" % [r, n.en] if acik else "kilitli")
+			b.text = n.ad + "\n" + ("%d / %d" % [r, n.en] if acik else "locked")
 			var renk := Color(Agac.DAL[d].renk)
 			b.add_theme_stylebox_override("normal", Kit.stil(renk.darkened(0.72 if r else 0.86), renk if r == n.en else (renk.darkened(0.35) if acik else Color("2b2936")), 6))
 			b.add_theme_color_override("font_color", Kit.KEMIK if acik else Color("6d6a7a"))
@@ -74,9 +74,9 @@ func al(d: int, i: int) -> void:
 func sifirla() -> void:
 	if not _sifir:
 		_sifir = true
-		_bilgi.text = "Ağaç çıplak kalır, harcadığın %d ruhun tamamı geri döner.\n\nOnaylamak için bir kez daha bas." % Agac.harcanan(Oyun.agac)
+		_bilgi.text = "The tree is stripped bare and all %d souls you spent return.\n\nPress once more to confirm." % Agac.harcanan(Oyun.agac)
 		return
 	Oyun.agac_sifirla()
 	_sifir = false
-	_bilgi.text = "Dallar kurudu. Ruhların sende."
+	_bilgi.text = "The branches withered. Your souls are yours."
 	tazele()
