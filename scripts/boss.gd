@@ -5,23 +5,26 @@ extends Canli
 ## Lucifer %25'te son nefesine geçer. Gardı her kırılışında daha zor kırılır.
 
 const BILGI := {
-	fisilti = {ad = "THE WHISPER, FIRST TEMPTER", can = 420, carpma = 16, hiz = 46, ruh = 300, saldirilar = ["surun", "elma", "yelpaze", "supur"], mermi = "yilan",
+	fisilti = {ad = "THE WHISPER, FIRST TEMPTER", can = 520, carpma = 16, hiz = 46, ruh = 300, saldirilar = ["surun", "elma", "yelpaze", "supur"], mermi = "yilan",
 		sozler = ["\"Whose garden is this, to whom does it belong?\"", "\"He does not want you to be wise. I do!\""]},
-	kayin = {ad = "CAIN, FIRST BLOOD", can = 560, carpma = 20, hiz = 48, ruh = 380, saldirilar = ["kaya", "cekic", "hucum", "ciglik"], mermi = "tas",
+	kayin = {ad = "CAIN, FIRST BLOOD", can = 1000, carpma = 20, hiz = 48, ruh = 380, saldirilar = ["kaya", "cekic", "hucum", "ciglik"], mermi = "tas",
 		sozler = ["\"Am I my brother's keeper?\"", "\"Silence it! It is screaming from under the soil!\""]},
-	canavar = {ad = "THE MONSTER OF THE WOODS", can = 580, carpma = 18, hiz = 62, ruh = 460, saldirilar = ["sicra", "pence", "hucum", "cagir"], mermi = "kan", cagir = "akrep",
+	canavar = {ad = "THE MONSTER OF THE WOODS", can = 1150, carpma = 18, hiz = 62, ruh = 460, saldirilar = ["sicra", "pence", "hucum", "cagir"], mermi = "kan", cagir = "akrep",
 		sozler = ["Something between the trees had seen you long ago.", "The forest fell silent."]},
-	nephilim = {ad = "THE FIRST NEPHILIM, KILLER OF HIS MOTHER", can = 840, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
+	nephilim = {ad = "THE FIRST NEPHILIM, KILLER OF HIS MOTHER", can = 2000, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
 		sozler = ["\"Mother... you again?\"", "\"Monster. That is what she called me. MONSTER!\""]},
-	kule = {ad = "THE CORPSE TOWER, A THOUSAND CRIES", can = 1000, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
+	kule = {ad = "THE CORPSE TOWER, A THOUSAND CRIES", can = 2500, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
 		sozler = ["\"Count us. Count us. Count us.\"", "\"THERE IS ROOM FOR ONE MORE.\""]},
-	azazel = {ad = "AZAZEL, TEACHER OF MAGIC", can = 1170, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin", "muhur"], mermi = "buyu",
+	azazel = {ad = "AZAZEL, TEACHER OF MAGIC", can = 3000, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin", "muhur"], mermi = "buyu",
 		sozler = ["\"Sit. The lesson begins.\"", "\"Creation was a sentence. I corrected it.\""]},
-	baal = {ad = "BAAL, THE PRICE OF ABUNDANCE", can = 900, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
+	baal = {ad = "BAAL, THE PRICE OF ABUNDANCE", can = 2300, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
 		sozler = ["\"You came to ask for abundance. What did you bring in return?\"", "\"One child was missing that night. You fed me stone!\""]},
-	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 1820, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
+	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 4800, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
 		sozler = ["\"One more animal made of earth who aspires to reach the stars.\"", "\"Will you take my life for an animal or two, O my brother?!\""]},
 }
+
+## Derindeki bosslar daha sert vurur: oyuncunun canı ve zırhı da yol boyunca büyür.
+const SERTLIK := 0.11
 
 @onready var govde: Sprite2D = $Govde
 
@@ -56,7 +59,7 @@ func _ready() -> void:
 	olcek = (1.0 + 0.2 * (Oyun.kat / 2)) / (1.0 + 0.2 * ev)
 	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.dongu)
 	can = can_en
-	guc = (1.0 + 0.3 * Oyun.dongu) * (1.0 + 0.06 * (Oyun.kat / 2)) / (1.0 + 0.06 * ev)
+	guc = (1.0 + SERTLIK * ev) * (1.0 + 0.3 * Oyun.dongu) * (1.0 + 0.06 * (Oyun.kat / 2)) / (1.0 + 0.06 * ev)
 	govde.texture = load("res://assets/sprites/boss_%s.png" % tur)
 	_malzeme_kur(govde)
 
@@ -487,6 +490,15 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 		dunya.arayuz.soz(Dil.c("\"Then fall with me!\"") if son_nefes else Dil.c(b.sozler[1]))
 		_halka(16, 70, 12, b.mermi)
 		_bitir(1.2, 0.4)
+
+## Arena etkisi: saldırısı yarıda kesilir.
+func sersemle(sure: float) -> void:
+	sersem = sure
+	atilma_h = 0
+	plan = []
+	poz = 0
+	bekle = 0.4
+	dunya.sayi(merkez() + Vector2(0, -34), Dil.c("STUNNED"), Color("ffd84a"))
 
 func _ol() -> void:
 	oldu = true

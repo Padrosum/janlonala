@@ -187,12 +187,19 @@ func _kos() -> void:
 	Oyun.iniste = true
 	Oyun.ruh = 500
 	Oyun.ilkeler = []
-	for _i in 40:
-		for m in Oyun.ilke_onerileri(1): Oyun.ilkeler.append(m)
-	bak("her ilke en çok iki kez (tek olanlar bir), sonra öneri biter", Oyun.ilkeler.size() == 24 and Oyun.ilke_onerileri().is_empty())
-	ar.ilke_paneli(func(): pass)
-	bak("ilke kalmayınca tablet ruh verir, panel takılmaz", ar.panel is BedenEkrani and Oyun.ruh > 500)
-	bak("eski kaydın fazla ilkeleri kırpılır", Oyun._ilke_kirp(["ofke", "ofke", "ofke", "yok", "bebek", "bebek"]) == ["ofke", "ofke", "bebek"])
+	Oyun.ilkeler = ["ofke", "ofke", "bebek", "kan"]
+	bak("dolu ilke bir daha önerilmez", range(30).all(func(_i): return Oyun.ilke_onerileri().all(func(m): return m not in ["ofke", "bebek"])))
+	var bitti := [0]
+	var bas := func(i: int): ar.panel.find_children("*", "Button", true, false)[i].pressed.emit()
+	ar.ilke_paneli(func(): bitti[0] += 1)
+	bas.call(3)
+	bak("sınır doluyken almamak mümkün", bitti[0] == 1 and Oyun.ilkeler == ["ofke", "ofke", "bebek", "kan"] and not get_tree().paused)
+	ar.ilke_paneli(func(): bitti[0] += 1)
+	bas.call(0)
+	bak("sınır doluyken önce biri bırakılır", bitti[0] == 1 and Oyun.ilkeler.size() == 4 and get_tree().paused)
+	bas.call(2)
+	bak("yeni ilke bırakılanın yerine geçti", bitti[0] == 2 and Oyun.ilkeler.size() == 4 and "bebek" not in Oyun.ilkeler and not get_tree().paused and not Oyun.var_mi("kalkan"))
+	bak("eski kaydın fazla ilkeleri kırpılır", Oyun._ilke_kirp(["ofke", "ofke", "ofke", "yok", "bebek", "bebek", "kan", "ay"]) == ["ofke", "ofke", "bebek", "kan"])
 	Oyun.ilkeler = []
 	Oyun.ruh = 500
 	Oyun.hesapla()

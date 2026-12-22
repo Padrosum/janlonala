@@ -264,7 +264,7 @@ func _ol() -> void:
 	oldu = true
 	remove_from_group("dusman")
 	Ses.cal("dusman_ol", -8)
-	var r := int(v.ruh * (1 + 0.5 * Oyun.derinlik()) * (3 if elit else 1))
+	var r := int(v.ruh * Oyun.RUH_ORANI * (1 + 0.5 * Oyun.derinlik()) * (3 if elit else 1))
 	dunya.ruh_uc(merkez(), r)
 	Oyun.can = minf(Oyun.can_max(), Oyun.can + Oyun.stat("calma"))
 	if Oyun.var_mi("dolum") and randf() < 0.07 and Oyun.testi < Oyun.testi_max():

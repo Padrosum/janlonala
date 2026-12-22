@@ -52,7 +52,7 @@ func silah_guncelle() -> void:
 	silah_s.frame = silah().kare
 	dayan = minf(dayan, Oyun.dayan_max())
 func menzil() -> float: return silah().menzil * (1.0 + Oyun.stat("menzil"))
-func hiz() -> float: return HIZ * (1.0 + Oyun.stat("hiz"))
+func hiz() -> float: return HIZ * (1.0 + Oyun.stat("hiz")) * (dunya.arena.yuruyus() if dunya.arena else 1.0)
 
 func _unhandled_input(o: InputEvent) -> void:
 	if Kit.mobil: fareyle = false
