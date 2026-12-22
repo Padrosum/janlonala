@@ -42,10 +42,10 @@ func kur(d: Dunya, ne: String, el_it: bool) -> void:
 func _ready() -> void:
 	add_to_group("dusman")
 	v = TUR[tur]
-	var zor := (1.0 + 0.4 * Oyun.kat) * (1.0 + 0.5 * Oyun.dongu)
+	var zor := (1.0 + 0.4 * Oyun.derinlik()) * (1.0 + 0.5 * Oyun.dongu)
 	can_en = v.can * zor * (2.2 if elit else 1.0)
 	can = can_en
-	hasar = v.hasar * (1.0 + 0.2 * Oyun.kat + 0.3 * Oyun.dongu) * (1.2 if elit else 1.0)
+	hasar = v.hasar * (1.0 + 0.2 * Oyun.derinlik() + 0.3 * Oyun.dongu) * (1.2 if elit else 1.0)
 	yaricap = v.r
 	govde.texture = load("res://assets/sprites/%s.png" % tur)
 	govde.offset.y = -govde.texture.get_height() / 2.0 + 2
@@ -205,7 +205,7 @@ func _ol() -> void:
 	oldu = true
 	remove_from_group("dusman")
 	Ses.cal("dusman_ol", -8)
-	var r := int(v.ruh * (1 + 0.5 * Oyun.kat) * (3 if elit else 1))
+	var r := int(v.ruh * (1 + 0.5 * Oyun.derinlik()) * (3 if elit else 1))
 	dunya.ruh_uc(merkez(), r)
 	Oyun.can = minf(Oyun.can_max(), Oyun.can + Oyun.stat("calma"))
 	if Oyun.var_mi("dolum") and randf() < 0.07 and Oyun.testi < Oyun.testi_max():

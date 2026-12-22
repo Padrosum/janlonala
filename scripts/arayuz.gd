@@ -194,7 +194,7 @@ func _harita() -> void:
 		_ok(Vector2(1180, y - 8), 9, true)
 		_yazi(Vector2(1198, y), "Eşiğe dön", 24, CIKIS)
 		_ok(Vector2(1310, y - 8), 9, false)
-		_yazi(Vector2(1328, y), "Aşağı in" if Oyun.kat < 2 else "Bitir", 24, INIS)
+		_yazi(Vector2(1328, y), "Bitir" if Oyun.son_kat() else "Aşağı in", 24, INIS)
 	var p := bas + dunya.oyuncu.position / 16.0 * o
 	cizim.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color.WHITE)
 
@@ -263,13 +263,13 @@ func kapi_paneli() -> void:
 		return
 	var k: int = Oyun.devam.kat
 	panel_ac("KAPI", "Aşağıda yarım bıraktığın bir yol var.", [
-		{ad = "Devam et", alt = "%d. kat: %s, %d ilk ilkenle" % [k + 1, Oyun.KATLAR[k].ad, Oyun.devam.ilkeler.size()], sec = func(): ana.inise_basla(true)},
-		{ad = "Baştan in", alt = "1. kattan başlar, yarım kalan iniş silinir", sec = func(): ana.inise_basla()},
+		{ad = "Devam et", alt = "%d. kat: %s, %d ilk ilkenle" % [k + 1, Oyun.kat_bilgi(k).ad, Oyun.devam.ilkeler.size()], sec = func(): ana.inise_basla(true)},
+		{ad = "Baştan in", alt = "1. kattan başlar, yarım kalan iniş silinir" + (", bosslar yeniden karışır" if Oyun.dongu else ""), sec = func(): ana.inise_basla()},
 		{ad = "Vazgeç", sec = func(): pass}])
 
 func cikis_paneli() -> void:
 	var alt := "Ruhların ve eşyaların seninle gelir."
-	alt += "\nSonra %d. kattan, ilk ilkelerinle devam edebilirsin." % (Oyun.kat + 2) if dunya.boss_devrildi and Oyun.kat < 2 else "\nBu iniş biter: ilk ilkelerin dağılır, bir dahaki sefere 1. kattan inersin."
+	alt += "\nSonra %d. kattan, ilk ilkelerinle devam edebilirsin." % (Oyun.kat + 2) if dunya.boss_devrildi and not Oyun.son_kat() else "\nBu iniş biter: ilk ilkelerin dağılır, bir dahaki sefere 1. kattan inersin."
 	panel_ac("EŞİĞE DÖN", alt, [{ad = "Dön", sec = func(): ana.esige_don()}, {ad = "Kal", sec = func(): pass}])
 
 func ilke_paneli(sonra: Callable) -> void:
@@ -288,6 +288,11 @@ func yabanci() -> void:
 	if "lucifer" in y: soz = "Kardeşimi gördün. Gülüyor muydu hâlâ?\nKılıcımı bir kez geri çekmiştim. Bir daha inersen onu orada bulabilirsin."
 	elif "baal" in y: soz = "O gece bir çocuk kaçmıştı, biliyor musun? Yağmur yağıyordu.\nAltında gölgenin kendisi var artık. Sana hayvan diyecek. Aldırma."
 	elif "nephilim" in y: soz = "Semyaza'ya söyleme. Zaten biliyor.\nBir sonraki kapının ardında ocak yanıyor. Çocukların sesini duyarsan yürümeye devam et."
+	elif "azazel" in y: soz = "Azazel sayılarla konuşurdu, bilir misin? Sayılar ona cevap verdi.\nAşağıdan duman kokusu geliyor. Orada kimse yemek pişirmiyor."
+	elif "kule" in y: soz = "O kuleyi ilk gördüğümde insan kılığındaydım. Sayabildiğim kadar saydım.\nBüyü, varlığı bozar. Bir sonraki kapıda gözüne inanma."
+	elif "canavar" in y: soz = "Bir okçu vardı, o ormanda. Onu kurtaran ışığı sevdi. Her şey öyle başladı.\nOnların oğlu aşağıda."
+	elif "kayin" in y: soz = "Onları küçükken ben beklemiştim, gizlice. İkisini de.\nOrmana girerken arkana bak."
+	elif "fisilti" in y: soz = "Sana da sordu mu? \"Bu bahçe kimin?\" Güzel sorudur. Cevabı güzel değildir.\nTarlada biri taş taşıyor. Bıraktıramadım."
 	elif Oyun.olum > 0: soz = ["Yine geldin. İnsanın en sevdiğim yanı bu.", "Düşmek kötü bir şey değil. Orada kalmak kötü.", "Bir çocuk ağaca tırmanır, düşer, yine tırmanırdı. Onu izlemeyi özledim."].pick_random()
 	else: soz = "Korkma!\nBurası Eşik. Aşağıda yokluk var, yukarıda gök. İkisi de seni henüz istemiyor.\nAğacı besle, zincirli olana silahını göster, sonra in."
 	var hediye: bool = Oyun.etkin == null and not Oyun.canta.any(func(e): return Esya.etkin_mi(e)) and not Oyun.canta_dolu()
@@ -302,4 +307,6 @@ func yabanci() -> void:
 	panel_ac("YABANCI", soz, s)
 
 func zafer_paneli() -> void:
-	panel_ac("GÖLGE DAĞILDI", "Janlonala'nın tahtı boş. Topraktan olan, yıldızlara bir adım yaklaştı.\nAma yokluk boşluğu sevmez. Aşağısı yeniden doluyor, bu kez daha öfkeli.\n\nDöngü: %d     Ölüm: %d     Süre: %d dk" % [Oyun.dongu, Oyun.olum, int(Oyun.sure) / 60], [{ad = "Devam et", sec = func(): pass}], false, false)
+	panel_ac("GÖLGE DAĞILDI", "Janlonala'nın tahtı boş. Topraktan olan, yıldızlara bir adım yaklaştı.\nAma yokluk boşluğu sevmez. Aşağısı yeniden doluyor.\n\nÖlüm: %d     Süre: %d dk" % [Oyun.olum, int(Oyun.sure) / 60], [
+		{ad = "Yeni Oyun+%d" % Oyun.dongu, alt = "Eşyan, ağacın ve ruhların kalır. Düşmanlar güçlenir, bosslar her inişte rastgele sırayla gelir.", sec = func(): ana.inise_basla()},
+		{ad = "Önce eşikte hazırlan", alt = "Kapıdan indiğinde Yeni Oyun+%d başlar" % Oyun.dongu, sec = func(): pass}], false, false)

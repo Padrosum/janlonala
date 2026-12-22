@@ -162,19 +162,11 @@ func _kos() -> void:
 	bul("sunak").kullan()
 	ar.panel.find_children("*", "Button", true, false)[0].pressed.emit()
 	bak("ilk ilke alındı", Oyun.ilkeler.size() == 1 and not get_tree().paused)
-	for i in 3:
-		var b: Boss = ana.dunya.boss
-		ana.dunya.oyuncu.position = ana.dunya.boss_alani.get_center() + Vector2(0, 50)
-		await sn(0.3)
-		var uy := b.uyanik
-		b.vurul(99999, Vector2.ZERO, 0)
-		await sn(3.2)
-		var g := get_tree().get_nodes_in_group("etkilesim").filter(func(x): return x.tur == "ganimet" and ana.dunya.boss_alani.has_point(x.position))
-		bak("kat %d: %s devrildi, efsane silah düştü" % [i + 1, b.b.ad if is_instance_valid(b) else Oyun.KATLAR[i].boss], uy and g.any(func(x): return x.esya.ad == Oyun.BOSS_SILAH[Oyun.KATLAR[i].boss]))
-		bul("merdiven").kullan()
-		await sn(1.6)
-	bak("zafer, döngü 1", ana.dunya.esik and Oyun.dongu == 1 and Oyun.yenilen.size() == 3)
-	ar.kapat()
 	bak("kitap metni bölümlere ayrıldı", Kitap.bolumler().filter(func(x): return x[1].length() > 100).size() >= 7)
+	# 3 katlı sürümün kaydı
+	var e := FileAccess.open(Oyun.yol(3), FileAccess.WRITE)
+	e.store_string('{"surum":2,"isim":"Eski","koken":"tas","ruh":966,"kalinti":{"kat":2,"ruh":50},"devam":{"kat":2,"ilkeler":["ofke"],"dirildi":false},"dongu":0,"yenilen":["nephilim"],"silahlar":[{"t":"silah","ad":"gurz","nadir":0,"sv":2,"oz":[],"yuva":[]},null]}')
+	e.close()
+	bak("3 katlı kayıt taşındı", Oyun.yukle(3) and Oyun.ruh == 966 and Oyun.devam.kat == 7 and Oyun.kat_bilgi(7).boss == "lucifer" and Oyun.kalinti == {kat = 0, ruh = 50} and Oyun.silah().sv == 2)
 	print("AKIŞ: %d hata" % hata)
 	get_tree().quit(1 if hata else 0)

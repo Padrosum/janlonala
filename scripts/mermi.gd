@@ -10,9 +10,11 @@ var ne := "ok"
 var dost := false
 var omur := 4.0
 var _vurulan := []
+var gudum := 0.0          # >0 ise oyuncuya döner (radyan/sn)
 var genis := 0.0          # >0 ise dalga: geniş ve delip geçer
 
 func _physics_process(delta: float) -> void:
+	if gudum > 0: hiz = hiz.rotated(clampf(hiz.angle_to(dunya.hedef() - position), -gudum * delta, gudum * delta))
 	position += hiz * delta
 	omur -= delta
 	queue_redraw()

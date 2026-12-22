@@ -45,7 +45,7 @@ func _ready() -> void:
 	parlak = CanvasItemMaterial.new()                 # karanlıktan etkilenmez: tehlikeler hep okunur
 	parlak.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	var isik := CanvasModulate.new()
-	isik.color = Color(0.62, 0.57, 0.68) if esik else [Color(0.5, 0.42, 0.44), Color(0.4, 0.47, 0.42), Color(0.42, 0.42, 0.62)][Oyun.kat]
+	isik.color = Color(0.62, 0.57, 0.68) if esik else Oyun.kat_bilgi().isik
 	add_child(isik)
 	_yerlestir()
 	oyuncu = preload("res://scenes/oyuncu.tscn").instantiate()
@@ -87,7 +87,7 @@ func _karolar() -> void:
 	kaynak.texture = load("res://assets/sprites/karolar.png")
 	kaynak.texture_region_size = Vector2i(K, K)
 	ts.add_source(kaynak)
-	var satir := 3 if esik else Oyun.kat
+	var satir := 3 if esik else int(Oyun.kat_bilgi().karo)
 	var kare := PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)])
 	for i in 32:
 		kaynak.create_tile(Vector2i(i, satir))
@@ -173,7 +173,7 @@ func _yerlestir() -> void:
 	var bo: Dictionary = z.odalar[z.boss_oda]
 	boss_alani = Rect2(Vector2(bo.alan.position) * K, Vector2(bo.alan.size) * K)
 	boss = preload("res://scenes/boss.tscn").instantiate()
-	boss.tur = Oyun.KATLAR[Oyun.kat].boss
+	boss.tur = Oyun.kat_bilgi().boss
 	boss.dunya = self
 	boss.position = _p(bo.orta) + (Vector2(0, -20) if z.sis_dikey else Vector2.ZERO)
 	varlik.add_child(boss)
@@ -255,7 +255,7 @@ func _dikenler(delta: float) -> void:
 	var acik := fmod(_diken_t, 2.6) > 1.7
 	if acik != _diken_acik:
 		_diken_acik = acik
-		for h in z.dikenler: _karo.set_cell(h, 0, Vector2i(13 if acik else 12, Oyun.kat))
+		for h in z.dikenler: _karo.set_cell(h, 0, Vector2i(13 if acik else 12, Oyun.kat_bilgi().karo))
 	if acik and hucre(oyuncu.position) in z.dikenler and oyuncu.yenilmez <= 0: oyuncu.hasar_al(12, oyuncu.merkez() + Vector2(randf_range(-1, 1), 1), 60)
 
 func fare_konumu() -> Vector2:
@@ -275,7 +275,7 @@ func _boss_basla() -> void:
 	_sis_govde.position = _sis.position
 	add_child(_sis_govde)
 	Ses.cal("kapi")
-	Ses.muzik("muzik_son" if Oyun.kat == 2 else "muzik_boss")
+	Ses.muzik("muzik_son" if Oyun.son_kat() or boss.tur == "lucifer" else "muzik_boss")
 	arayuz.boss_goster(boss)
 	boss.uyan()
 
@@ -293,9 +293,9 @@ func boss_oldu(b: Boss) -> void:
 	Ses.cal("zafer", -2, 0)
 	Ses.cal("kukre", -6)
 	parca(b.merkez(), Color("c5f5dc"), 70, -30)
-	ruh_uc(b.merkez(), b.b.ruh)
+	ruh_uc(b.merkez(), int(b.b.ruh * b.olcek))
 	arayuz.boss_goster(null)
-	arayuz.duyuru("KAPI AÇILDI" if Oyun.kat < 2 else "GÖLGE DAĞILDI", Color("f3cf72"), 3.0)
+	arayuz.duyuru("GÖLGE DAĞILDI" if Oyun.son_kat() else "KAPI AÇILDI", Color("f3cf72"), 3.0)
 	_sis_govde.queue_free()
 	_sis.queue_free()
 	Oyun.can = Oyun.can_max()
@@ -306,10 +306,10 @@ func boss_oldu(b: Boss) -> void:
 	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
 	await get_tree().create_timer(2.6, false).timeout
 	if not is_inside_tree(): return
-	if Oyun.kat < 2:
+	if not Oyun.son_kat():
 		nesne("sunak", o + Vector2(-44, 0))
 		nesne("cikis", o + Vector2(-112, 0))
-	nesne("merdiven", o + Vector2(112, 0) if Oyun.kat < 2 else o)
+	nesne("merdiven", o if Oyun.son_kat() else o + Vector2(112, 0))
 	Ses.cal("kapi", -8)
 
 func oyuncu_oldu() -> void:
@@ -612,20 +612,22 @@ func ganimet(p: Vector2, e: Dictionary) -> void:
 
 func ganimet_dusur(d: Dusman) -> void:
 	var sans := 0.055 * (1.0 + Oyun.stat("bulma"))
-	if d.elit or randf() < sans: ganimet(d.position, Esya.rastgele(Oyun.kat, Oyun.stat("bulma"), d.elit))
+	if d.elit or randf() < sans: ganimet(d.position, Esya.rastgele(Oyun.derinlik(), Oyun.stat("bulma"), d.elit))
 	elif randf() < 0.22:
 		var k := randi_range(1, 3) + Oyun.kat
 		Oyun.kul += k
 		sayi(d.merkez() + Vector2(0, -8), "+%d kül" % k, Color("9a97a3"))
 
 func _sahip(ad: String) -> bool:
-	return (Oyun.canta + Oyun.silahlar).any(func(e): return e != null and e.ad == ad)
+	return (Oyun.canta + Oyun.silahlar + Oyun.pasif + [Oyun.etkin]).any(func(e): return e != null and e.ad == ad)
 
 func boss_ganimeti(b: Boss) -> void:
 	Oyun.kul += 20 + 10 * Oyun.kat
-	var ef: String = Oyun.BOSS_SILAH[b.tur]
+	var ef: String = Oyun.BOSS_SILAH.get(b.tur, "")
+	var oz: Array = Oyun.BOSS_TILSIM.get(b.tur, [])
 	var p := b.position.clamp(boss_alani.position + Vector2(50, 40), boss_alani.end - Vector2(50, 30))
-	if not _sahip(ef): ganimet(p + Vector2(-22, 14), Esya.silah(ef))
-	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.SILAH.keys().slice(0, 8).pick_random(), 3))
+	if ef != "" and not _sahip(ef): ganimet(p + Vector2(-22, 14), Esya.silah(ef))
+	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.SILAH.keys().slice(0, 8).pick_random(), 3 if ef != "" or Oyun.kat >= 3 else 2))
 	if b.tur == "lucifer" and Oyun.dongu >= 1 and not _sahip("michael"): ganimet(p + Vector2(0, 26), Esya.silah("michael"))
-	ganimet(p + Vector2(22, 14), Esya.tilsim(["a_korkma", "a_bebek", "a_yagmur", "a_sifa", "a_kanat"].pick_random(), 1 + Oyun.kat / 2))
+	if not oz.is_empty() and not _sahip(oz[0]): ganimet(p + Vector2(22, 14), Esya.tilsim(oz[0], oz[1]))
+	else: ganimet(p + Vector2(22, 14), Esya.tilsim(["a_korkma", "a_bebek", "a_yagmur", "a_sifa", "a_kanat"].pick_random(), 1 + Oyun.kademe()))

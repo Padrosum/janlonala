@@ -36,7 +36,7 @@ func kur_ekran() -> void:
 	koy(Kit.etiket("YOKLUĞA İNİŞ", 42, Color("e8a080")), Vector2(84, 214))
 	_yer = Kit.kutu(true, 10)
 	koy(_yer, Vector2(84, 318))
-	var alt := Kit.etiket("Yeni Yaratılış mitinden", 22, Color("8f6a6a"))
+	var alt := Kit.etiket("Yeni Yaratılış mitinden   ·   %s" % ProjectSettings.get_setting("application/config/version"), 22, Color("8f6a6a"))
 	koy(alt, Vector2(1190, 770))
 	ana_liste()
 
@@ -70,7 +70,7 @@ func _ozet(y: int) -> String:
 	if not Oyun.dolu(y): return "%d.  Boş" % y
 	var d := Oyun.ozet(y)
 	if d.is_empty(): return "%d.  Okunamayan kayıt" % y
-	return "%d.  %s\n%s   ·   %d ruh   ·   %d ölüm   ·   %d dk" % [y, d.get("isim", "İsimsiz"), Oyun.KOKEN.get(d.get("koken", "tas"), Oyun.KOKEN.tas).ad if d.has("koken") else "Eski sürüm kaydı", int(d.get("ruh", 0)), int(d.get("olum", 0)), int(d.get("sure", 0)) / 60]
+	return "%d.  %s\n%s   ·   %d ruh   ·   %d ölüm   ·   %d dk%s" % [y, d.get("isim", "İsimsiz"), Oyun.KOKEN.get(d.get("koken", "tas"), Oyun.KOKEN.tas).ad if d.has("koken") else "Eski sürüm kaydı", int(d.get("ruh", 0)), int(d.get("olum", 0)), int(d.get("sure", 0)) / 60, "   ·   YO+%d" % int(d.dongu) if int(d.get("dongu", 0)) > 0 else ""]
 
 func yuvalar(yeni: bool) -> void:
 	var l: Array = []

@@ -34,7 +34,7 @@ var _r := RandomNumberGenerator.new()
 static func uret(tohum: int, kat: int) -> Zindan:
 	var z := Zindan.new()
 	z._r.seed = tohum
-	z._agac(8 + kat * 2)
+	z._agac(8 + kat * 4 / 7)
 	z._oy()
 	z._icerik(kat)
 	return z
@@ -190,7 +190,9 @@ func _bos(o: Dictionary, ne: String, merkezden := 0) -> Vector2i:
 			return h
 	return Vector2i(-1, -1)
 
-func _icerik(kat: int) -> void:
+func _icerik(kat_: int) -> void:
+	var kat := kat_ * 2.0 / 7.0            # 0..2
+	var kd := mini(kat_ / 3, 2)            # düşman kademesi
 	for i in odalar.size():
 		var o := odalar[i]
 		var b: Vector2i = o.alan.size
@@ -233,10 +235,10 @@ func _icerik(kat: int) -> void:
 					dikenler.append(h + d)
 		var adet := _r.randi_range(2, 3) + (1 if o.uzak > 2 and _r.randf() < 0.25 + kat * 0.2 else 0)
 		if o.tur == "me":
-			adet = 1 + kat
-			_dusman(o, ["asker", "galla", "galla"][kat], true)
+			adet = 1 + kd
+			_dusman(o, ["asker", "galla", "galla"][kd], true)
 		for _k in adet:
-			_dusman(o, HAVUZ[kat][_r.randi_range(0, HAVUZ[kat].size() - 1)], false)
+			_dusman(o, HAVUZ[kd][_r.randi_range(0, HAVUZ[kd].size() - 1)], false)
 
 func _dusman(o: Dictionary, tur: String, elit: bool) -> void:
 	var h := _bos(o, "dusman", 2)
