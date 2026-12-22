@@ -108,6 +108,14 @@ func _kos() -> void:
 	bul("kapi").kullan()
 	await sn(1.6)
 	bak("zindana inildi", Oyun.iniste and not ana.dunya.esik)
+	var ky: Oyuncu = ana.dunya.oyuncu
+	for y: Array in [["sol", Vector2.LEFT], ["asagi", Vector2.DOWN], ["sag", Vector2.RIGHT]]:
+		ky.fareyle = false
+		Input.action_press(y[0])
+		await sn(0.12)
+		bak("kumanda: düşman yokken bakış yürünen yöne döner (%s)" % y[0], ky.bakis.dot(y[1]) > 0.97)
+		Input.action_release(y[0])
+	ky.fareyle = true
 	var o: Oyuncu = ana.dunya.oyuncu
 	var d: Dusman = ana.dunya.dusman_ekle("galla", o.position + Vector2(28, 0), false)
 	for ad: String in Esya.SILAH:

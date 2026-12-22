@@ -70,7 +70,7 @@ func _girdi() -> Dictionary:
 		if s.length() > 0.4: g.nisan = s
 		else:                    # nişan yardımı: yakındaki düşman, yoksa yürüyüş yönü
 			var h: Canli = dunya.en_yakin_dusman(merkez(), 75.0)
-			g.nisan = h.merkez() - merkez() if h else g.yon
+			g.nisan = h.merkez() - merkez() if h else g.yon * 100.0          # piksel ölçeğinde: bakış eşiğini geçsin
 	return g
 
 func _physics_process(delta: float) -> void:
