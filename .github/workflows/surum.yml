@@ -27,6 +27,9 @@ jobs:
           - { ad: donus, arg: "--audio-driver Dummy -- --donus" }
           - { ad: dusmanlar, arg: "--audio-driver Dummy --fixed-fps 60 -- --dusmanlar" }
           - { ad: bosslar, arg: "--audio-driver Dummy --fixed-fps 60 -- --bosslar" }
+          - { ad: dokunma, arg: "--audio-driver Dummy --fixed-fps 60 -- --dokunmatik --dokunma" }
+          - { ad: telefon, arg: "--audio-driver Dummy -- --tur=/tmp --dokunmatik" }
+          - { ad: ekranlar, arg: "--audio-driver Dummy -- --tur=/tmp" }
     name: test (${{ matrix.ad }})
     steps:
       - uses: actions/checkout@v7
@@ -68,7 +71,7 @@ jobs:
           echo "$SABLON_SHA512  sablon.tpz" | sha512sum -c
           d="$HOME/.local/share/godot/export_templates/$GODOT.stable"
           mkdir -p "$d"
-          unzip -q -j sablon.tpz templates/linux_release.x86_64 templates/windows_release_x86_64.exe templates/version.txt -d "$d"
+          unzip -q -j sablon.tpz templates/linux_release.x86_64 templates/windows_release_x86_64.exe templates/android_release.apk templates/android_debug.apk templates/version.txt -d "$d"
       - name: Paketle
         run: |
           godot --headless --import
@@ -83,6 +86,16 @@ jobs:
           mkdir "$d"
           cp build/windows/* LICENSE assets/font/OFL-Jersey10.txt "$RUNNER_TEMP"/GODOT-*.txt "$d/"
           zip -qr "paket/$d-x86_64.zip" "$d"
+      - name: Android
+        env:
+          KASA: ${{ secrets.JANLONALA_KEYSTORE_B64 }}
+          JANLONALA_KEYSTORE_PAROLA: ${{ secrets.JANLONALA_KEYSTORE_PAROLA }}
+        run: |
+          test -n "$KASA" || { echo "::error::İmza anahtarı yok"; exit 1; }
+          export JANLONALA_KEYSTORE="$RUNNER_TEMP/anahtar.jks" JAVA_HOME="$JAVA_HOME_17_X64"
+          (umask 077; base64 -d <<< "$KASA" > "$JANLONALA_KEYSTORE")
+          trap 'rm -f "$JANLONALA_KEYSTORE"' EXIT
+          PATH="$JAVA_HOME/bin:$PATH" tools/android.sh "paket/Janlonala-$GITHUB_REF_NAME-android.apk"
           cd paket && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Paket açılıyor mu
         run: |
