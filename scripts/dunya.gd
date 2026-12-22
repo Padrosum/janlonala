@@ -274,10 +274,10 @@ func _dikenler(delta: float) -> void:
 	if acik and hucre(oyuncu.position) in z.dikenler and oyuncu.yenilmez <= 0: oyuncu.hasar_al(12, oyuncu.merkez() + Vector2(randf_range(-1, 1), 1), 60)
 
 func fare_konumu() -> Vector2:
-	return kamera.get_screen_center_position() + ana.fare_ekran() - Vector2(240, 135)
+	return kamera.get_screen_center_position() + ana.fare_ekran() - Vector2(ana.gorunum.size) / 2
 
 func ekrana(p: Vector2) -> Vector2:              # dünya -> arayüz pikseli
-	return (p - kamera.get_screen_center_position() + Vector2(240, 135)) * 3.0
+	return (p - kamera.get_screen_center_position() + Vector2(ana.gorunum.size) / 2) * 3.0
 
 # --- boss ---
 func _boss_basla() -> void:
@@ -370,6 +370,18 @@ func en_yakin_dusman(p: Vector2, menzil: float) -> Canli:
 			en = d
 	return en
 
+## Dokunmatik nişan: yakındakini seçer, yürünen yöndekini kayırır.
+func nisan_hedefi(p: Vector2, yon: Vector2, menzil: float) -> Canli:
+	var en: Canli = null
+	var puan := INF
+	for d in get_tree().get_nodes_in_group("dusman"):
+		var f: Vector2 = d.merkez() - p
+		var s := f.length() - 45.0 * f.normalized().dot(yon)
+		if f.length() < menzil and not d.oldu and s < puan and gorus(p, d.merkez()):
+			puan = s
+			en = d
+	return en
+
 func saldiran_sayisi() -> int:
 	var n := 0
 	for d in get_tree().get_nodes_in_group("dusman"):
@@ -439,7 +451,7 @@ func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, re
 		for i in n + 1: nokta.append(Vector2.from_angle(lerpf(-yari, yari, float(i) / n)) * r)
 		for i in n + 1:
 			var k := 1.0 - float(i) / n
-			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - 0.42 * sin(k * PI)))
+			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - 0.48 * sin(pow(k, 1.9) * PI)))          # savrulan uca doğru kalınlaşır, yön okunur
 	p.polygon = nokta
 	p.material = parlak
 	p.color = renk

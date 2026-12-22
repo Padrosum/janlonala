@@ -11,6 +11,10 @@ var ana: Node
 var dunya: Dunya
 var boss: Boss
 var cizim: Control
+var dokunma: Dokunma
+var W := 1440.0                # ekran genişliği; masaüstünde hep 1440
+var sol := 0.0                 # çentik ve kamera deliği dışında kalan alan
+var sag := 1440.0
 var perde: ColorRect
 var panel: Control
 var _sayilar: Array[Dictionary] = []
@@ -32,12 +36,31 @@ func _ready() -> void:
 	cizim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cizim.draw.connect(_ciz)
 	add_child(cizim)
+	dokunma = Dokunma.new()
+	dokunma.arayuz = self
+	add_child(dokunma)
+	_boyut()
+	get_viewport().size_changed.connect(_boyut)
 	perde = ColorRect.new()
 	perde.set_anchors_preset(Control.PRESET_FULL_RECT)
 	perde.color = Color(0, 0, 0, 0)
 	perde.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	perde.z_index = 20
 	add_child(perde)
+
+func _boyut() -> void:
+	W = get_viewport().get_visible_rect().size.x
+	sol = 0.0
+	sag = W
+	if OS.has_feature("mobile"):
+		var g := DisplayServer.get_display_safe_area()
+		var p := Vector2(get_window().size)
+		sol = clampf(g.position.x * W / p.x, 0, 120)
+		sag = W - clampf((p.x - g.end.x) * W / p.x, 0, 120)
+
+func harita_sol() -> float: return sag - 38 - (dunya.z.g * 1.7 if Oyun.iniste else 210.0)
+
+func oynaniyor() -> bool: return not panel and is_instance_valid(dunya) and is_instance_valid(dunya.oyuncu) and not dunya.oyuncu.oldu and not ana._gecis
 
 func karart(a: float, sure: float, renk: Color) -> void:
 	perde.color = Color(renk, perde.color.a)
@@ -90,13 +113,16 @@ func _unhandled_input(o: InputEvent) -> void:
 	var dur := o.is_action_pressed("duraklat")
 	var cnt := o.is_action_pressed("canta")
 	if not dur and not cnt: return
+	geri_tusu(dur, cnt)
+	get_viewport().set_input_as_handled()
+
+func geri_tusu(dur: bool, _cnt: bool) -> void:
 	if panel:
 		if panel is AnaMenu: panel.geri()
 		elif panel.kapanir and (dur or panel is Envanter): panel.geri()
 	elif is_instance_valid(dunya) and not dunya.oyuncu.oldu and not ana._gecis:
 		if dur: duraklat_paneli()
 		else: ekran_ac(Envanter.new())
-	get_viewport().set_input_as_handled()
 
 # --- çizim ---
 func _yazi(p: Vector2, s: String, boy: int, renk: Color, orta := false) -> void:
@@ -117,18 +143,47 @@ func _cubuk(r: Rect2, oran: float, iz: float, renk: Color) -> void:
 
 func _ciz() -> void:
 	if not is_instance_valid(dunya) or not dunya.oyuncu or (panel and not panel.get_script() == Ekran): return
-	if _flas > 0: cizim.draw_rect(Rect2(0, 0, 1440, 810), Color(0.6, 0.05, 0.05, _flas * 0.22))
+	if _flas > 0: cizim.draw_rect(Rect2(0, 0, W, 810), Color(0.6, 0.05, 0.05, _flas * 0.22))
 	if Oyun.iniste and Oyun.can < Oyun.can_max() * 0.3:
-		cizim.draw_rect(Rect2(0, 0, 1440, 810), Color(0.7, 0.05, 0.05, 0.25 + 0.15 * sin(Time.get_ticks_msec() * 0.006)), false, 24)
+		cizim.draw_rect(Rect2(0, 0, W, 810), Color(0.7, 0.05, 0.05, 0.25 + 0.15 * sin(Time.get_ticks_msec() * 0.006)), false, 24)
 	for s in _sayilar:
 		_yazi(dunya.ekrana(s.p), s.yazi, 36 if s.yazi.is_valid_int() else 28, Color(s.renk, minf(1, (0.9 - s.t) * 4)), true)
 	var u := 2.6
-	_cubuk(Rect2(36, 34, Oyun.can_max() * u, 18), Oyun.can / Oyun.can_max(), _can_iz / Oyun.can_max(), Color("7a9a30") if dunya.oyuncu.zehir > 0 else Color("b02a30"))
+	_cubuk(Rect2(sol + 36, 34, Oyun.can_max() * u, 18), Oyun.can / Oyun.can_max(), _can_iz / Oyun.can_max(), Color("7a9a30") if dunya.oyuncu.zehir > 0 else Color("b02a30"))
 	var dr := Color("4f8a4a") if _dayan_uyari <= 0 else Color("d1503f")
-	_cubuk(Rect2(36, 70, Oyun.dayan_max() * u, 12), dunya.oyuncu.dayan / Oyun.dayan_max(), 0, dr)
+	_cubuk(Rect2(sol + 36, 70, Oyun.dayan_max() * u, 12), dunya.oyuncu.dayan / Oyun.dayan_max(), 0, dr)
 	for i in Oyun.testi_max():
-		cizim.draw_texture_rect_region(_testi_doku, Rect2(28 + i * 46, 98, 48, 48), Rect2(0 if i < Oyun.testi else 16, 0, 16, 16))
-	# etkin tılsım ve silahlar
+		cizim.draw_texture_rect_region(_testi_doku, Rect2(sol + 28 + i * 46, 98, 48, 48), Rect2(0 if i < Oyun.testi else 16, 0, 16, 16))
+	if not Kit.mobil: _kusanilan()                     # telefonda düğmelerin üstünde
+	var orta := W / 2
+	for i in Oyun.ilkeler.size():
+		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + i * (28 if Kit.mobil else 24)), Oyun.ILKELER[Oyun.ilkeler[i]].ad, Kit.boyu(24), Color("6a8fe0"))
+	for i in _bildiri.size():
+		var bi := _bildiri[i]
+		_yazi(Vector2(orta, (530 if Kit.mobil else 590) - (_bildiri.size() - 1 - i) * 34), bi.yazi, 32, Color(bi.renk, minf(1, (3.5 - bi.t) * 2)), true)
+	if not _soz.is_empty(): _yazi(Vector2(orta, 160), _soz.yazi, 38, Color(Color("ffb0a0"), minf(1, minf(_soz.t * 3, (4.0 - _soz.t) * 2))), true)
+	if Kit.mobil: _yazi(Vector2(sol + 62, 186), str(roundi(_ruh_g)), 40, KEMIK)
+	else: _yazi(Vector2(1300, 780), str(roundi(_ruh_g)), 45, KEMIK, true)
+	cizim.draw_circle(Vector2(sol + 44, 173) if Kit.mobil else Vector2(1225, 766), 9, Color("9ff0d8"))
+	if Oyun.iniste: _harita()
+	else: _yazi(Vector2(sag - 180 + (45 if Kit.mobil else 0), 50), "THRESHOLD", 36, BRONZ, true)
+	if is_instance_valid(boss):
+		var bs := sol + 66 + maxf(Oyun.can_max(), Oyun.dayan_max()) * u            # telefonda: can çubuğu ile çanta düğmesi arası
+		var bg := minf(520, harita_sol() - 195 - bs)
+		var bo := (bs + harita_sol() - 195) / 2
+		_yazi(Vector2(bo if Kit.mobil else orta, 46 if Kit.mobil else 712), boss.b.ad, 26 if Kit.mobil else 33, KEMIK, true)
+		_cubuk(Rect2(bo - bg / 2, 62, bg, 16) if Kit.mobil else Rect2(320, 728, 800, 16), boss.can / boss.can_en, _boss_iz, Color("b02a30"))
+	if not panel and not dunya.oyuncu.oldu and (not Kit.mobil or dokunma.kumanda):
+		var n := dunya.yakin_nesne()
+		if n: _yazi(Vector2(orta, 640), "[%s]  %s" % ["E" if dunya.oyuncu.fareyle else "E / A", n.ipucu()], 36, KEMIK, true)
+	if not _duyuru.is_empty():
+		var a := minf(1, minf(_duyuru.t * 2.5, (_duyuru.sure - _duyuru.t) * 2))
+		cizim.draw_rect(Rect2(0, 320, W, 150), Color(0, 0, 0, 0.55 * a))
+		_yazi(Vector2(orta, 425), _duyuru.yazi, 100, Color(_duyuru.renk, a), true)
+		if _duyuru.alt != "": _yazi(Vector2(orta, 460), _duyuru.alt, Kit.boyu(30), Color(KEMIK, a), true)
+
+## Etkin tılsım ve iki silah (masaüstü).
+func _kusanilan() -> void:
 	var ty := Rect2(34, 726, 60, 60)
 	cizim.draw_rect(ty, Color(0, 0, 0, 0.55))
 	if Oyun.etkin != null:
@@ -146,32 +201,11 @@ func _ciz() -> void:
 		if e != null: cizim.draw_texture_rect(Kit.ikon(e), sy.grow(-2), false, Color.WHITE if i == Oyun.el else Color(0.5, 0.5, 0.5))
 		cizim.draw_rect(sy, Kit.ALTIN if i == Oyun.el else Color("4a2a1c"), false, 3)
 	_yazi(Vector2(112, 720), "X", 22, BRONZ)
-	for i in Oyun.ilkeler.size():
-		_yazi(Vector2(34, 172 + i * 24), Oyun.ILKELER[Oyun.ilkeler[i]].ad, 24, Color("6a8fe0"))
-	for i in _bildiri.size():
-		var bi := _bildiri[i]
-		_yazi(Vector2(720, 590 - (_bildiri.size() - 1 - i) * 34), bi.yazi, 32, Color(bi.renk, minf(1, (3.5 - bi.t) * 2)), true)
-	if not _soz.is_empty(): _yazi(Vector2(720, 160), _soz.yazi, 38, Color(Color("ffb0a0"), minf(1, minf(_soz.t * 3, (4.0 - _soz.t) * 2))), true)
-	_yazi(Vector2(1300, 780), str(roundi(_ruh_g)), 45, KEMIK, true)
-	cizim.draw_circle(Vector2(1225, 766), 9, Color("9ff0d8"))
-	if Oyun.iniste: _harita()
-	else: _yazi(Vector2(1410 - 150, 50), "THRESHOLD", 36, BRONZ, true)
-	if is_instance_valid(boss):
-		_yazi(Vector2(720, 712), boss.b.ad, 33, KEMIK, true)
-		_cubuk(Rect2(320, 728, 800, 16), boss.can / boss.can_en, _boss_iz, Color("b02a30"))
-	if not panel and not dunya.oyuncu.oldu:
-		var n := dunya.yakin_nesne()
-		if n: _yazi(Vector2(720, 640), "[%s]  %s" % ["E" if dunya.oyuncu.fareyle else "E / A", n.ipucu()], 36, KEMIK, true)
-	if not _duyuru.is_empty():
-		var a := minf(1, minf(_duyuru.t * 2.5, (_duyuru.sure - _duyuru.t) * 2))
-		cizim.draw_rect(Rect2(0, 320, 1440, 150), Color(0, 0, 0, 0.55 * a))
-		_yazi(Vector2(720, 425), _duyuru.yazi, 100, Color(_duyuru.renk, a), true)
-		if _duyuru.alt != "": _yazi(Vector2(720, 460), _duyuru.alt, 30, Color(KEMIK, a), true)
 
 func _harita() -> void:
 	var z := dunya.z
 	var o := 1.7
-	var bas := Vector2(1410 - z.g * o, 26)
+	var bas := Vector2(sag - 30 - z.g * o, 26)
 	cizim.draw_rect(Rect2(bas - Vector2(8, 8), Vector2(z.g, z.y) * o + Vector2(16, 16)), Color(0, 0, 0, 0.45))
 	for i in z.odalar.size():
 		var a := z.odalar[i]
@@ -191,10 +225,10 @@ func _harita() -> void:
 		if n.tur in ["cikis", "merdiven"]: _ok(bas + n.position / 16.0 * o, r, n.tur == "cikis")
 	if vurgu:
 		var y := bas.y + z.y * o + 34
-		_ok(Vector2(1180, y - 8), 9, true)
-		_yazi(Vector2(1198, y), "Threshold", 24, CIKIS)
-		_ok(Vector2(1310, y - 8), 9, false)
-		_yazi(Vector2(1328, y), "Finish" if Oyun.son_kat() else "Descend", 24, INIS)
+		_ok(Vector2(sag - 260, y - 8), 9, true)
+		_yazi(Vector2(sag - 242, y), "Threshold", 24, CIKIS)
+		_ok(Vector2(sag - 130, y - 8), 9, false)
+		_yazi(Vector2(sag - 112, y), "Finish" if Oyun.son_kat() else "Descend", 24, INIS)
 	var p := bas + dunya.oyuncu.position / 16.0 * o
 	cizim.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color.WHITE)
 
@@ -247,6 +281,9 @@ func kapat() -> void:
 	get_tree().paused = false
 
 func yardim(geri: Callable) -> void:
+	if Kit.mobil:
+		panel_ac("HOW TO PLAY", "Left thumb: move, anywhere on the left half of the screen\nWeapon button: light attack. Hold it to keep the combo going\nHEAVY: your weapon's special strike        ROLL: you take no damage mid-roll\nYou aim at the nearest enemy; lean the stick to favour another\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls, take the bright stairs.\n\nAt the Threshold: the Tree strengthens you, Semyaza forges weapons and fuses talismans.", [{ad = "Got it", sec = geri}], false, false)
+		return
 	panel_ac("HOW TO PLAY", "WASD / left stick: move        Mouse / right stick: aim\nLeft click, J / X: light attack (combo)        Right click, K / RB: your weapon's heavy attack\nSpace / B: roll (you take no damage mid-roll)        Q / LB: drink from the flask\nF / Y: active talisman        X / R3: switch weapon        Tab / Back: bag\nE / A: interact        Esc / Start: pause        F11: fullscreen\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls take the bright stairs, at the entrance and at the end of a floor.\nOn odd floors a warden holds the stairs, on even floors a boss. The gate leads to any floor you have reached.\n\nAt the Threshold: the Tree strengthens you for souls, Semyaza forges weapons and fuses talismans.", [{ad = "Got it", sec = geri}], false, false)
 
 func duraklat_paneli() -> void:
@@ -297,7 +334,7 @@ func yabanci() -> void:
 		Oyun.hesapla()
 		Oyun.kaydet()
 		Ses.cal("me")
-		bildir("Raphael's Breath equipped   [F] to use", Esya.renk(Oyun.etkin))})
+		bildir("Raphael's Breath equipped" + ("" if Kit.mobil else "   [F] to use"), Esya.renk(Oyun.etkin))})
 	s.append({ad = "Leave", sec = func(): pass})
 	panel_ac("THE STRANGER", soz, s)
 

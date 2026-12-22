@@ -9,6 +9,13 @@ const ALTIN := Color("f3cf72")
 const BRONZ := Color("c98a3c")
 const KIZIL := Color("d1503f")
 
+static var mobil := false          # telefon/tablet ya da --dokunmatik
+
+## Telefonda küçük yazılar büyür.
+static func boyu(b: int) -> int: return b if not mobil or b >= 34 else roundi(b * (1.2 if b <= 26 else 1.1))
+
+static func titre(ms: int) -> void: if mobil and Oyun.ayar.titresim: Input.vibrate_handheld(ms)
+
 static func stil(zemin: Color, kenar: Color, bosluk := 12, kalin := 3) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = zemin
@@ -21,7 +28,7 @@ static func etiket(yazi: String, boy := 28, renk := KEMIK, orta := false, genis 
 	var l := Label.new()
 	l.text = yazi
 	l.add_theme_font_override("font", YAZI)
-	l.add_theme_font_size_override("font_size", boy)
+	l.add_theme_font_size_override("font_size", boyu(boy))
 	l.add_theme_color_override("font_color", renk)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	l.add_theme_constant_override("outline_size", 6)
@@ -35,9 +42,10 @@ static func dugme(yazi: String, is_: Callable, genis := 300, etkin := true, boy 
 	var b := Button.new()
 	b.text = yazi
 	b.disabled = not etkin
-	b.custom_minimum_size = Vector2(genis, 0)
+	b.custom_minimum_size = Vector2(genis, 72 if mobil else 0)
+	if mobil: b.mouse_filter = Control.MOUSE_FILTER_PASS          # liste düğmeden tutup da kaydırılabilsin
 	b.add_theme_font_override("font", YAZI)
-	b.add_theme_font_size_override("font_size", boy)
+	b.add_theme_font_size_override("font_size", boyu(boy))
 	for r in [["font_color", KEMIK], ["font_hover_color", Color.WHITE], ["font_focus_color", Color.WHITE], ["font_disabled_color", Color("6d6a7a")]]: b.add_theme_color_override(r[0], r[1])
 	b.add_theme_stylebox_override("normal", stil(Color("221c2ae0"), Color("4a2a1c")))
 	b.add_theme_stylebox_override("disabled", stil(Color("18141ce0"), Color("2b2936")))

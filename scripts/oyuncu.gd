@@ -17,7 +17,7 @@ var t := 0.0                    # durumda geçen süre
 var dayan := 90.0
 var dayan_bekle := 0.0
 var bakis := Vector2.RIGHT
-var fareyle := true
+var fareyle := not Kit.mobil
 var yenilmez := 0.0
 var tampon := ""                # erken basılan tuşu kısa süre hatırla
 var tampon_t := 0.0
@@ -54,7 +54,8 @@ func menzil() -> float: return silah().menzil * (1.0 + Oyun.stat("menzil"))
 func hiz() -> float: return HIZ * (1.0 + Oyun.stat("hiz"))
 
 func _unhandled_input(o: InputEvent) -> void:
-	if o is InputEventMouseMotion or o is InputEventMouseButton: fareyle = true
+	if Kit.mobil: fareyle = false
+	elif o is InputEventMouseMotion or o is InputEventMouseButton: fareyle = true
 	elif o is InputEventJoypadButton or (o is InputEventJoypadMotion and absf(o.axis_value) > 0.4): fareyle = false
 	elif o is InputEventKey and o.physical_keycode in [KEY_J, KEY_K]: fareyle = false
 
@@ -63,14 +64,21 @@ func _girdi() -> Dictionary:
 	var g := {yon = Input.get_vector("sol", "sag", "yukari", "asagi"), nisan = Vector2.ZERO, eylem = ""}
 	for e in ["yuvarlan", "hafif", "agir", "ic", "etkiles", "tilsim", "degistir"]:
 		if Input.is_action_just_pressed(e): g.eylem = e
-	if fareyle:
+	var dk: Dokunma = dunya.arayuz.dokunma
+	if Kit.mobil and not dk.kumanda:
+		if dk.yon != Vector2.ZERO: g.yon = dk.yon
+		var e := dk.al()
+		if e != "": g.eylem = e
+		var h := dunya.nisan_hedefi(merkez(), g.yon, 115.0)
+		g.nisan = h.merkez() - merkez() if h else g.yon * 100.0          # piksel ölçeğinde: bakış eşiğini geçsin
+	elif fareyle:
 		g.nisan = dunya.fare_konumu() - merkez()
 	else:
 		var s := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 		if s.length() > 0.4: g.nisan = s
 		else:                    # nişan yardımı: yakındaki düşman, yoksa yürüyüş yönü
 			var h: Canli = dunya.en_yakin_dusman(merkez(), 75.0)
-			g.nisan = h.merkez() - merkez() if h else g.yon
+			g.nisan = h.merkez() - merkez() if h else g.yon * 100.0          # piksel ölçeğinde: bakış eşiğini geçsin
 	return g
 
 func _physics_process(delta: float) -> void:
@@ -317,6 +325,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 	itilme = (merkez() - kaynak).normalized() * itme
 	parla(Color("ff4030"), 0.2)
 	Ses.cal("yara")
+	Kit.titre(60)
 	dunya.sars(5.0)
 	dunya.dur(0.07)
 	dunya.parca(merkez(), Color("a32c33"), 12, 0)
@@ -332,6 +341,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 			dunya.sayi(merkez(), "FEAR NOT!", Color("c5f5dc"))
 		else:
 			Oyun.can = 0
+			Kit.titre(350)
 			durum = D.OLU
 			oldu = true
 			govde.frame = 15

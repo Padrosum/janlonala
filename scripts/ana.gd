@@ -10,6 +10,8 @@ var _gecis := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	arayuz.ana = self
+	_boyut()
+	get_viewport().size_changed.connect(_boyut)
 	if Oyun.arg.has("kat") or Oyun.arg.has("bot"):
 		Oyun.yeni_oyun(1, "Bot", Oyun.arg.get("koken", "tas"), Gorunus.rastgele())
 		if Oyun.arg.has("silah"): Oyun.silahlar[0] = Esya.silah(Oyun.arg.silah, 1)
@@ -20,10 +22,22 @@ func _ready() -> void:
 	else: ana_menu()
 	if Oyun.arg.has("bot") or (Oyun.arg.has("foto") and not Oyun.arg.has("donus")):
 		add_child(load("res://tests/bot.gd").new())
+	if Oyun.arg.has("dokunma"): add_child(load("res://tests/dokunma_testi.gd").new())
+	if Oyun.arg.has("tur"): add_child(load("res://tests/tur.gd").new())
 	if Oyun.arg.has("donus"): add_child(load("res://tests/donus.gd").new())
 	if Oyun.arg.has("akis"): add_child(load("res://tests/akis.gd").new())
 	if Oyun.arg.has("dusmanlar"): add_child(load("res://tests/dusmanlar.gd").new())
 	if Oyun.arg.has("bosslar"): add_child(load("res://tests/bosslar.gd").new())
+
+func _boyut() -> void: kap.size = Vector2(get_viewport().get_visible_rect().size.x, 810)
+
+## Android geri tuşu ve arka plana geçiş.
+func _notification(ne: int) -> void:
+	if not Kit.mobil or not is_node_ready(): return
+	if ne == NOTIFICATION_WM_GO_BACK_REQUEST: arayuz.geri_tusu(true, false)
+	elif ne == NOTIFICATION_APPLICATION_PAUSED or ne == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if arayuz.oynaniyor(): arayuz.duraklat_paneli()
+		Oyun.kaydet()
 
 func ana_menu() -> void:
 	Engine.time_scale = 1.0

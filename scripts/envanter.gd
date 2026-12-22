@@ -12,17 +12,19 @@ var _sag: VBoxContainer
 var _ust: Label
 
 func kur_ekran() -> void:
+	var H := 650 if Kit.mobil else 610
 	baslik("BAG", Oyun.isim + "   ·   " + Oyun.KOKEN[Oyun.koken].ad)
-	_ust = koy(Kit.etiket("", 30, Kit.KEMIK), Vector2(980, 50))
+	_ust = koy(Kit.etiket("", 30, Kit.KEMIK), Vector2(890 if Kit.mobil else 980, 50))
 	_sol = Kit.kutu(true, 8)
-	koy(Kit.cerceve(_sol, Vector2(390, 610)), Vector2(50, 140))
+	koy(Kit.cerceve(_sol, Vector2(390, H)), Vector2(50, 140))
 	_izgara = GridContainer.new()
 	_izgara.columns = 5
 	for k in ["h_separation", "v_separation"]: _izgara.add_theme_constant_override(k, 8)
-	koy(Kit.cerceve(_izgara, Vector2(490, 610)), Vector2(456, 140))
+	koy(Kit.cerceve(_izgara, Vector2(490, H)), Vector2(456, 140))
 	_sag = Kit.kutu(true, 6)
-	koy(Kit.cerceve(_sag, Vector2(430, 610)), Vector2(962, 140))
-	koy(Kit.etiket("Pick an item, then choose what to do with it on the right.   Esc / Tab: close", 24, Kit.SOLUK), Vector2(60, 766))
+	koy(Kit.cerceve(_sag, Vector2(430, H)), Vector2(962, 140))
+	if Kit.mobil: koy(Kit.dugme("Close", geri, 170, true, 30), Vector2(1222, 40))
+	else: koy(Kit.etiket("Pick an item, then choose what to do with it on the right.   Esc / Tab: close", 24, Kit.SOLUK), Vector2(60, 766))
 	tazele()
 
 func _secili() -> Variant:
@@ -50,18 +52,18 @@ func tazele() -> void:
 	Kit.bosalt(_sol)
 	Kit.bosalt(_izgara)
 	var odak: Button = null
-	_sol.add_child(Kit.etiket("WEAPONS   (X: switch)", 24, Kit.SOLUK))
+	_sol.add_child(Kit.etiket("WEAPONS" + ("" if Kit.mobil else "   (X: switch)"), 24, Kit.SOLUK))
 	var s := Kit.kutu(false, 8)
 	for i in 2: s.add_child(Kit.yuva(Oyun.silahlar[i], 96, func(): _sec(-1, "silah", i), _bak, sec_yer == "silah" and sec_n == i, "empty"))
 	s.add_child(Kit.etiket("In hand:\n" + Esya.ad(Oyun.silah()), 24, Esya.renk(Oyun.silah()), false, 130))
 	_sol.add_child(s)
-	_sol.add_child(Kit.etiket("TALISMANS   (F: use the active one)", 24, Kit.SOLUK))
+	_sol.add_child(Kit.etiket("TALISMANS" + ("" if Kit.mobil else "   (F: use the active one)"), 24, Kit.SOLUK))
 	s = Kit.kutu(false, 8)
 	s.add_child(Kit.yuva(Oyun.etkin, 80, func(): _sec(-1, "etkin"), _bak, sec_yer == "etkin", "etkin"))
 	for i in Oyun.pasif_sayisi(): s.add_child(Kit.yuva(Oyun.pasif[i], 80, func(): _sec(-1, "pasif", i), _bak, sec_yer == "pasif" and sec_n == i, "empty"))
 	_sol.add_child(s)
 	_sol.add_child(Kit.etiket("STATS", 24, Kit.SOLUK))
-	var d := "Health %d   Stamina %d   Flasks %d\nHit %d" % [Oyun.can_max(), Oyun.dayan_max(), Oyun.testi_max(), Esya.silah_hasari(Oyun.silah()) * (1 + Oyun.stat("hasar"))]
+	var d := ("Health %d   Stamina %d\nFlasks %d   Hit %d" if Kit.mobil else "Health %d   Stamina %d   Flasks %d\nHit %d") % [Oyun.can_max(), Oyun.dayan_max(), Oyun.testi_max(), Esya.silah_hasari(Oyun.silah()) * (1 + Oyun.stat("hasar"))]
 	for k: String in Esya.STAT:
 		if k not in ["can", "dayan", "testi"] and not is_zero_approx(Oyun.stat(k)): d += "\n" + Esya.stat_yazi(k, Oyun.stat(k))
 	var kay := ScrollContainer.new()
@@ -105,7 +107,7 @@ func ayrinti(e: Dictionary, islem: bool) -> void:
 	if sec_i >= 0:
 		if e.t == "silah":
 			var iki := Kit.kutu(false, 8)
-			for h in 2: iki.add_child(Kit.dugme("Equip in hand %d" % (h + 1), func(): _yap(func(): Oyun.kusan(sec_i, h)), 191, true, 26))
+			for h in 2: iki.add_child(Kit.dugme(("Hand %d" if Kit.mobil else "Equip in hand %d") % (h + 1), func(): _yap(func(): Oyun.kusan(sec_i, h)), 191, true, 26))
 			_sag.add_child(iki)
 		else: _sag.add_child(Kit.dugme("Equip", func(): _yap(func(): Oyun.kusan(sec_i)), 390, true, 26))
 		_sag.add_child(Kit.dugme("Break down  (+%d ash)" % Esya.kul_degeri(e), func(): _yap(func(): Oyun.parcala(sec_i)), 390, true, 26))

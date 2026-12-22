@@ -144,3 +144,8 @@ if __name__ == '__main__':
     os.makedirs(CIK, exist_ok=True)
     yaz(logo(), 'logo', 5); yaz(amblem(), 'icon', 8); yaz(banner(190), 'banner', 3); yaz(banner(240), 'social', 3); yaz(kapak(), 'itch-cover', 2)
     amblem().resize((256, 256), 0).save(os.path.join(KOK, 'assets', 'simge.png'))
+    # Android: eski tip simge + uyarlanır simge (108 birim; ortadaki 66 birim her maskede görünür)
+    A = os.path.join(KOK, 'assets', 'android'); os.makedirs(A, exist_ok=True)
+    amblem().resize((192, 192), 0).save(os.path.join(A, 'simge_192.png'))
+    on = Image.new('RGBA', (108, 108)); on.alpha_composite(amblem(zemin=False), (22, 22)); on.resize((432, 432), 0).save(os.path.join(A, 'simge_on.png'))
+    Image.new('RGBA', (432, 432), (24, 12, 26, 255)).save(os.path.join(A, 'simge_arka.png'))

@@ -90,7 +90,7 @@ func _birlestir() -> void:
 		if i == maxi(a, 0): Kit.odakla(y)
 	if g.get_child_count() == 0: g.add_child(Kit.etiket("No talismans in your bag. Equipped ones are not shown here.", 26, Kit.SOLUK, false, 560))
 	_ekle(Kit.cerceve(g, Vector2(660, 520)), Vector2.ZERO)
-	var v := Kit.kutu(true, 8)
+	var v := Kit.kutu(true, 4 if Kit.mobil and a < 0 else 8)
 	if a < 0:
 		v.add_child(Kit.etiket("Two identical talismans rise one rank. Some pairs of different talismans become something else entirely.", 26, Kit.KEMIK, false, 560))
 		v.add_child(Kit.etiket("WHAT SEMYAZA KNOWS", 26, Kit.ALTIN))
