@@ -13,6 +13,7 @@ var z: Zindan
 var oyuncu: Oyuncu
 var boss: Boss
 var boss_alani := Rect2()
+var arena: Arena
 var boss_basladi := false
 var kat_bitti := false
 var yem: Node2D                # Taş Bebek: düşmanlar ona yönelir
@@ -133,11 +134,17 @@ func _yerlestir() -> void:
 		var s := _sprite("dokuntu", 4, _p(h), alt)
 		s.frame = randi() % 4
 		s.flip_h = randf() < 0.5
+	var kayalar := {}
 	for h in z.sutunlar:
 		var n := Node2D.new()
 		n.position = _p(h) + Vector2(0, 7)
 		varlik.add_child(n)
-		_sprite("sutun", 1, Vector2(0, -18), n)
+		var ad: String = z.dekor.get(h, "sutun")
+		if ad == "sutun": _sprite("sutun", 1, Vector2(0, -18), n)
+		elif ad != "":
+			var s := _sprite("arena/" + ad, 1, Vector2.ZERO, n)
+			s.offset.y = -s.texture.get_height() / 2.0 + 2
+			if ad == "kaya": kayalar[h] = n
 		var g := StaticBody2D.new()
 		var c := CollisionShape2D.new()
 		c.shape = RectangleShape2D.new()
@@ -180,6 +187,9 @@ func _yerlestir() -> void:
 	boss.position = _p(bo.orta) + (Vector2(0, -20) if z.sis_dikey else Vector2.ZERO)
 	varlik.add_child(boss)
 	isik_ekle(boss, Vector2(0, -20), Color("d06050"), 0.7, 1.3)
+	arena = Arena.kur(self, boss, bo)
+	arena.kayalar = kayalar
+	add_child(arena)
 	# sis kapısı
 	_sis = Polygon2D.new()
 	var u := Vector2(5, 24) if z.sis_dikey else Vector2(24, 7)
@@ -293,10 +303,12 @@ func _boss_basla() -> void:
 	Ses.cal("kapi")
 	Ses.muzik("muzik_son" if Oyun.son_kat() or boss.tur == "lucifer" else "muzik_boss")
 	arayuz.boss_goster(boss)
+	arena.basla()
 	boss.uyan()
 
 func boss_oldu(b: Boss) -> void:
 	kat_bitti = true
+	arena.bitir()
 	for d in get_tree().get_nodes_in_group("dusman"): d.vurul(9999, Vector2.ZERO, 0, false, true)
 	for m in ust.get_children():
 		if m is Mermi: m.queue_free()
@@ -309,7 +321,7 @@ func boss_oldu(b: Boss) -> void:
 	Ses.cal("zafer", -2, 0)
 	Ses.cal("kukre", -6)
 	parca(b.merkez(), Color("c5f5dc"), 70, -30)
-	ruh_uc(b.merkez(), int(b.b.ruh * b.olcek))
+	ruh_uc(b.merkez(), int(b.b.ruh * Oyun.RUH_ORANI * b.olcek))
 	arayuz.boss_goster(null)
 	arayuz.duyuru(Dil.c("THE SHADOW HAS LIFTED") if Oyun.son_kat() else Dil.c("THE GATE IS OPEN"), Color("f3cf72"), 3.0)
 	_sis_govde.queue_free()

@@ -24,6 +24,11 @@ func _init() -> void:
 		if g.has(bas): ne = "boss kapısı sızdırıyor"
 		if z.dusmanlar.size() < 10: ne = "az düşman"
 		if z.bosslu != (kat % 2 == 1) or z.dusmanlar.filter(func(x): return x.get("bekci", false)).size() != (0 if z.bosslu else 1): ne = "boss/bekçi düzeni"
+		if z.bosslu:                     # arena: kapı üstten değil; doğuş, ganimet, merdiven ve oyuncu yerleri açık
+			var o: Vector2i = z.odalar[z.boss_oda].orta
+			if not z.sis_dikey and z.sis_hucre.y < o.y: ne = "arena kapısı üstte"
+			for h: Vector2i in [Vector2i(-7, 0), Vector2i(-3, 0), Vector2i.ZERO, Vector2i(7, 0), Vector2i(0, 3), Vector2i(0, 4), Vector2i(0, -1)]:
+				if not z.gecilir(o + h): ne = "arena %d: %s kapalı" % [z.bolge, h]
 		sayi[kat] += z.dusmanlar.size()
 		imza[hash(z.zemin)] = true
 		if hash(Zindan.uret(i * 7919 + 13, kat).zemin) != hash(z.zemin): ne = "tohum tekrarlanmıyor"

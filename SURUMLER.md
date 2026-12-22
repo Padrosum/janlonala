@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+- Every boss now fights in an arena of its own, with its own shape, floor, scenery and one rule: fruit that heals at the foot of the Tree, stones that stun a charging Cain, thorns around the Clearing, a tower that crumbles, a river of blood that slows you, burning seals to break, grates that breathe fire, and a throne room swallowed by shadow.
+- Harder: bosses have much more health and enemies and bosses give 40% fewer souls. The deeper a boss, the harder it hits. You now carry at most four first principles; to take another you let one go. What you already own is unchanged.
+
+The Android build installs over 0.6.0 and keeps your saves. Old saves carry over on every platform.
+
+Known limits: the new arenas have been played on a computer but not on a phone yet. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 0.6.0
 - Turkish is back: switch between English and Turkish in Settings. On the first start the game follows your system language. In Turkish the Book shows the original text of the myth.
 - Hearths now strengthen your body: spend souls on permanent health and stamina, 10 levels each. There is one at the Threshold too.

@@ -25,6 +25,7 @@ var y := 0
 var zemin: PackedByteArray        # 1 = yürünür
 var odalar: Array[Dictionary] = []
 var sutunlar: Array[Vector2i] = []
+var dekor := {}                    # boss arenasında sütun yerine çizilecek resim (ArenaHarita.DEKOR)
 var dikenler: Array[Vector2i] = []
 var testiler: Array[Vector2i] = []
 var mesaleler: Array[Vector2i] = []
@@ -108,6 +109,7 @@ func _agac(adet: int) -> void:
 	for i: int in sira:
 		for d: Vector2i in YONLER:
 			var h: Vector2i = odalar[i].izgara + d
+			if bosslu and d == Vector2i.DOWN: continue      # arenaların üst duvarı dekorundur, kapı oradan açılmaz
 			if boss_oda < 0 and not yer.has(h):
 				boss_oda = _oda_ekle(h, "boss")
 				_bagla(i, boss_oda)
@@ -137,7 +139,7 @@ func _oy() -> void:
 	for o in odalar:
 		o.izgara -= az
 		var b := Vector2i(_r.randi_range(12, 19), _r.randi_range(9, 14))
-		if o.tur == "boss": b = Vector2i(20, 15)
+		if o.tur == "boss": b = ArenaHarita.BOY
 		elif o.tur == "inis": b = Vector2i(15, 12)
 		elif o.tur == "giris": b = Vector2i(11, 9)
 		elif o.tur == "ocak": b = Vector2i(13, 10)
@@ -155,6 +157,7 @@ func _oy() -> void:
 					1: kapali = kx + ky < 3
 					2: kapali = pow((xx + 0.5) / b.x * 2 - 1, 2) + pow((yy + 0.5) / b.y * 2 - 1, 2) > 1.1
 					3: kapali = kx < 3 and ky < 3
+				if o.tur == "boss": kapali = ArenaHarita.HARITA[bolge][yy][xx] == "#"
 				if not kapali:
 					_ac(o.alan.position + Vector2i(xx, yy))
 	for i in odalar.size():
@@ -212,7 +215,16 @@ func _icerik(kat_: int) -> void:
 		var o := odalar[i]
 		var b: Vector2i = o.alan.size
 		# sütunlar simetrik; orta eksenler (koridor hattı) hep açık kalır
-		if o.tur in ["savas", "boss"] and (o.tur == "boss" or _r.randf() < 0.55):
+		if o.tur == "boss":
+			for yy in b.y:
+				for xx in b.x:
+					var c: String = ArenaHarita.HARITA[bolge][yy][xx]
+					if ArenaHarita.DEKOR.has(c):
+						var h: Vector2i = o.alan.position + Vector2i(xx, yy)
+						sutunlar.append(h)
+						dekor[h] = ArenaHarita.DEKOR[c]
+						_dolu[h] = "sutun"
+		if o.tur == "savas" and _r.randf() < 0.55:
 			for sx: int in [-1, 1]:
 				for sy: int in [-1, 1]:
 					var h: Vector2i = o.orta + Vector2i(sx * (b.x / 4 + 1), sy * (b.y / 4))
@@ -231,7 +243,7 @@ func _icerik(kat_: int) -> void:
 			if yurunur(h) and not yurunur(h + Vector2i.UP) and not _dolu.has(h):
 				mesaleler.append(h)
 				_dolu[h] = "mesale"
-		for _k in _r.randi_range(2, 5):
+		for _k in 0 if o.tur == "boss" else _r.randi_range(2, 5):
 			var h := _bos(o, "dokuntu")
 			if h.x >= 0: dokuntular.append(h)
 		if o.tur == "inis":

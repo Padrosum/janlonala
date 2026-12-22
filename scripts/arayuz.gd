@@ -150,11 +150,6 @@ func _ilke_satirlari() -> Array[String]:
 	for i: String in Oyun.ILKELER:
 		var n := Oyun.ilkeler.count(i)
 		if n: s.append(Dil.c(Oyun.ILKELER[i].ad) + ("  x%d" % n if n > 1 else ""))
-	var en := 5 if Kit.mobil else 16
-	if s.size() > en:
-		var kalan := s.size() - en + 1
-		s.resize(en - 1)
-		s.append(Dil.c("+%d more") % kalan)
 	return s
 
 func _ciz() -> void:
@@ -321,21 +316,30 @@ func cikis_paneli() -> void:
 	else: alt += Dil.c("This descent ends and your first principles scatter. From the gate you can descend again to any floor you have reached.")
 	panel_ac(Dil.c("RETURN TO THE THRESHOLD"), alt, [{ad = Dil.c("Return"), sec = func(): ana.esige_don()}, {ad = Dil.c("Stay"), sec = func(): pass}])
 
+## Taşınan ilke sayısı sınırlı: yer yoksa yenisi için biri bırakılır ya da hiç alınmaz.
 func ilke_paneli(sonra: Callable) -> void:
 	Ses.cal("me")
+	var dolu: bool = Oyun.ilkeler.size() >= Oyun.ILKE_TOPLAM
 	var s: Array = []
-	var oneri := Oyun.ilke_onerileri()
-	if oneri.is_empty():                       # hepsi dolu: tablet ruh verir
-		var n := int(120 * (1.0 + Oyun.derinlik()))
-		Oyun.ruh_ekle(n)
-		bildir(Dil.c("Nothing left to learn here. The tablet yields souls instead"), Color("9ff0d8"))
-		sonra.call()
-		return
-	for m: String in oneri:
-		s.append({ad = Dil.c(Oyun.ILKELER[m].ad) + (" II" if m in Oyun.ilkeler else ""), alt = Dil.c(Oyun.ILKELER[m].aciklama), sec = func():
-			Oyun.ilke_sec(m)
-			sonra.call()})
-	panel_ac(Dil.c("FIRST PRINCIPLE"), Dil.c("The one who thinks becomes what is thought. It stays with you for this descent."), s, true, false)
+	for m: String in Oyun.ilke_onerileri():
+		s.append(_ilke_karti(m, " II" if m in Oyun.ilkeler else "", func():
+			if dolu: _ilke_birak(m, sonra)
+			else:
+				Oyun.ilke_sec(m)
+				sonra.call()))
+	if dolu: s.append({ad = Dil.c("Keep what you carry"), alt = Dil.c("The tablet falls silent"), sec = sonra})
+	panel_ac(Dil.c("FIRST PRINCIPLE"), Dil.c("You carry %d. To take a new one you must let one go.") % Oyun.ILKE_TOPLAM if dolu else Dil.c("The one who thinks becomes what is thought. It stays with you for this descent."), s, true, false)
+
+func _ilke_birak(yeni: String, sonra: Callable) -> void:
+	var s: Array = []
+	for m: String in Oyun.ilkeler:
+		s.append(_ilke_karti(m, "", func():
+			Oyun.ilke_sec(yeni, m)
+			sonra.call()))
+	panel_ac(Dil.c("LET ONE GO"), Dil.c("It makes room for: %s") % Dil.c(Oyun.ILKELER[yeni].ad), s, true, false)
+
+func _ilke_karti(m: String, ek: String, sec: Callable) -> Dictionary:
+	return {ad = Dil.c(Oyun.ILKELER[m].ad) + ek, alt = Dil.c(Oyun.ILKELER[m].aciklama), sec = sec}
 
 ## Yabancı: insan kılığında gezen koruyucu. Sözleri ilerledikçe değişir; ilk konuşmada bir tılsım verir.
 func yabanci() -> void:

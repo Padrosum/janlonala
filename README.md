@@ -44,8 +44,9 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 | 15-16 | Janlonala | fallen angels, shadows, priests, giants | Lucifer |
 
 - The first time you reach a floor, you read the piece of the myth that belongs there, and its chapter opens in the Book.
+- **Boss arenas**: each of the eight bosses has a hand-made room with its own hazard or help. Maps are in `scripts/arena_harita.gd`, rules in `scripts/arena.gd`, art in `tools/arena_uret.py`.
 - **Hearths**, in the dungeon and at the Threshold, turn souls into permanent health and stamina (10 levels each).
-- Each first principle can be taken twice in a descent; a few only once.
+- You carry at most four first principles in a descent; to take another you let one go. Each can be held twice, a few only once.
 - Your deepest floor is recorded. The gate at the Threshold takes you to any floor you have reached.
 - After clearing a floor you can return to the Threshold with your souls and later continue with your first principles.
 - Beyond Lucifer lies **New Game+**: you keep your items and growth, enemies get stronger, regions and bosses come in a random order on every descent, and the floor record starts over.
@@ -81,9 +82,9 @@ godot --headless -- --tur=/tmp --dokunmatik      # opens every screen in the pho
 Tests use separate temporary saves and never touch the real one.
 
 ## Making a release
-Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (0.6.0 is 600) and the heading in `SURUMLER.md`, then tag the same number:
+Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (0.7.0 is 700) and the heading in `SURUMLER.md`, then tag the same number:
 ```
-git tag v0.6.0 && git push origin v0.6.0
+git tag v0.7.0 && git push origin v0.7.0
 ```
 GitHub Actions runs the tests, exports the Linux (AppImage), Windows and Android builds and publishes the release. If a test fails, nothing is released.
 

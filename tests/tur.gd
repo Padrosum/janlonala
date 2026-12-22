@@ -111,12 +111,14 @@ func _kos() -> void:
 	ar.kapat()
 	await sn(1.5)
 	ana.dunya.oyuncu.kilit = true
-	Oyun.ilkeler = Oyun.ILKELER.keys() + ["kan", "ofke"]
+	Oyun.ilkeler = ["kan", "kan", "ofke", "bereket"]
 	await kare("zindan")
 	ar.duraklat_paneli()
 	await kare("durdu")
 	ar.ilke_paneli(func(): pass)
 	await kare("ilke")
+	ar._ilke_birak("varlik", func(): pass)
+	await kare("ilke-birak")
 	ar.kapat()
 	Oyun.kat = 1
 	Oyun.okunan = range(16)

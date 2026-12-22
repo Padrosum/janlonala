@@ -1,6 +1,82 @@
 extends "res://tests/akis.gd"
 ## Sekiz boss, her saldırı iki evrede, zafer ve Yeni Oyun+.  godot --headless --fixed-fps 60 -- --bosslar
 
+## Her arenanın kendi kuralı gerçekten işliyor mu.
+func _arena(w: Dunya, b: Boss) -> void:
+	var a := w.arena
+	var o := w.oyuncu
+	var yer := func(h: Vector2i): return a.position + a._o(h)
+	b.plan = [[9999.0, func(): pass]]             # boss beklesin
+	b.atilma_h = 0
+	b.sersem = 0
+	b.evre = 1
+	b.position = yer.call(Vector2i(10, 5))
+	for m in w.ust.get_children(): if m is Mermi: m.free()
+	for m in w.alt.get_children(): if m is Tehlike: m.free()
+	Oyun.can = Oyun.can_max()
+	o.yenilmez = 0
+	match b.tur:
+		"fisilti":
+			Oyun.can = 10
+			o.position = yer.call(Vector2i(3, 9))
+			await sn(0.1)
+			bak("meyve iyileştirir, bir kez", Oyun.can > 25 and a.meyveler.size() == 1)
+		"kayin":
+			b.position = yer.call(Vector2i(8, 4))
+			b.atilma = Vector2(-290, 0)
+			b.atilma_h = 0.55
+			await sn(0.3)
+			bak("kayaya çarpan Kayin sersemler", b.sersem > 1 and a.kayalar.size() == 3 and w.z.gecilir(a.bas + Vector2i(5, 4)))
+		"canavar":
+			o.position = yer.call(Vector2i(17, 8))
+			await sn(0.2)
+			bak("diken yaralar", Oyun.can < Oyun.can_max())
+		"nephilim":
+			b.evre = 2
+			a._moloz = 0.1
+			await sn(0.4)
+			bak("2. evrede kule dökülür", w.alt.get_children().any(func(m): return m is Tehlike))
+		"kule":
+			o.position = yer.call(Vector2i(4, 3))
+			var y1 := a.yuruyus()
+			o.position = yer.call(Vector2i(4, 7))
+			bak("kanda yavaş, köprüde değil", y1 < 0.6 and a.yuruyus() == 1.0)
+		"azazel":
+			a.muhur = 1
+			a.muhur_t = 0
+			a.durus = 0
+			b.denge = 0
+			o.position = yer.call(Arena.MUHUR[1])
+			var c := b.can
+			await sn(1.4)
+			bak("mühür kırılınca gard sarsılır", a.muhur == -1 and b.can < c and b.denge > b.denge_esik * 0.2)
+			a.muhur = 2
+			a.muhur_t = 4.9
+			a.durus = 0
+			await sn(0.3)
+			bak("kırılmayan mühür patlar", w.ust.get_children().any(func(m): return m is Mermi))
+		"baal":
+			a.t = 1.4
+			o.position = yer.call(Vector2i(4, 3))
+			await sn(0.2)
+			var c1 := Oyun.can
+			Oyun.can = Oyun.can_max()
+			o.yenilmez = 0
+			o.position = yer.call(Vector2i(15, 3))
+			await sn(0.2)
+			bak("yanan ızgara yaralar, sönük olan yaralamaz", c1 < Oyun.can_max() and is_equal_approx(Oyun.can, Oyun.can_max()))
+		"lucifer":
+			b.evre = 2
+			await sn(3.4)
+			o.yenilmez = 0
+			o.position = yer.call(Vector2i(1, 7))
+			await sn(0.2)
+			bak("gölge kenardan daralır", a.golge == 2.0 and Oyun.can < Oyun.can_max() and not a._golgede(Vector2i(3, 7)))
+	o.position = w.boss_alani.get_center() + Vector2(0, 60)
+	Oyun.can = Oyun.can_max()
+	b.position = w.boss_alani.get_center()
+	b.plan = []
+
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "Boss", "tas", Gorunus.varsayilan())
 	Oyun.okunan = range(16)
@@ -53,6 +129,7 @@ func _kos() -> void:
 					bak("%s / %s evre %d: iz %d, kare %d, konum %s" % [b.tur, s, e, iz, bekle, b.position], false)
 				for d in get_tree().get_nodes_in_group("dusman"):
 					if d is Dusman: d.free()
+		await _arena(w, b)
 		b.evre = 1
 		b.sersem = 0
 		b.can = b.can_en

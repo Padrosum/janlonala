@@ -53,6 +53,11 @@ const ILKELER := {
 
 ## Aynı ilke bir inişte en çok bu kadar kez alınır (`tek` olanlar bir kez).
 const ILKE_SINIR := 2
+## Bir inişte aynı anda taşınabilen toplam ilke.
+const ILKE_TOPLAM := 4
+
+## Düşman ve boss ruhlarının genel oranı.
+const RUH_ORANI := 0.6
 
 ## Beden: ocakta ruhla kalıcı büyüyen can ve dayanıklılık. ad -> [stat artışı, azami seviye, ilk bedel]
 const BEDEN := {can = [8, 10, 60], dayan = [6, 10, 60]}
@@ -327,7 +332,8 @@ func kademe() -> int: return mini(kat / 6, 2)
 
 func yeni_tohum() -> void: tohum = int(arg.tohum) if arg.has("tohum") else randi()
 
-func ilke_sec(ad: String) -> void:
+func ilke_sec(ad: String, birak := "") -> void:
+	ilkeler.erase(birak)
 	ilkeler.append(ad)
 	hesapla()
 	if ILKELER[ad].st.has("testi"): testi += 1
@@ -338,7 +344,7 @@ func ilke_siniri(ad: String) -> int: return 1 if ILKELER[ad].get("tek", false) e
 func _ilke_kirp(l: Array) -> Array:
 	var s := []
 	for i in l:
-		if ILKELER.has(i) and s.count(i) < ilke_siniri(i): s.append(i)
+		if ILKELER.has(i) and s.count(i) < ilke_siniri(i) and s.size() < ILKE_TOPLAM: s.append(i)
 	return s
 
 func ilke_onerileri(adet := 3) -> Array:
