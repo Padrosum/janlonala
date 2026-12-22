@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+- Android, experimental: the whole game on your phone, in landscape. Android 7 or newer.
+- Touch controls: a stick that appears under your left thumb, and buttons for light and heavy attacks, roll, flask, talisman and weapon switch. Hold the weapon button to keep the combo going. You aim at the nearest enemy and can lean the stick to favour another.
+- Every screen has a phone layout with larger text and buttons. Wide screens are filled edge to edge.
+- The back button works, and the game pauses and saves when you leave the app. Vibration and button size are in Settings.
+- On phones, enemy warnings last longer and bosses act a little slower. The desktop balance is unchanged.
+
+To install, open the APK on your phone and allow installing from this source.
+
+Known limits: the Android build passed automated touch tests on a computer but has seen little play on real phones, so please report what you find. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 0.4.1
 - Fixed: with a controller, attacks always went the same way when no enemy was near. You now strike in the direction you walk.
 - The swing trail thickens toward the end of the swing, so you can read which way the blade went.
