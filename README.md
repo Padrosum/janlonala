@@ -36,3 +36,10 @@ godot --headless -- --akis                                            # kayıt g
 godot --headless -- --donus   # menü Geri düğmeleri, zindandan dönüş, kaldığın yerden devam
 ```
 Testler ayrı geçici kayıt kullanır; gerçek kayda dokunmaz.
+
+## Lisans
+Copyright (C) 2026 Adrian Padros
+
+GPL-3.0-or-later: bu programı GNU Genel Kamu Lisansı'nın 3. sürümü ya da (isteğinize göre) sonraki bir sürümü altında dağıtabilir ve değiştirebilirsiniz. Hiçbir garanti verilmez. Tam metin: [LICENSE](LICENSE).
+
+Jersey 10 yazı tipi bunun dışındadır ve SIL Open Font License ile gelir: [OFL-Jersey10.txt](assets/font/OFL-Jersey10.txt).
