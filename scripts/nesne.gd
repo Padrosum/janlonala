@@ -102,7 +102,7 @@ func kullan() -> void:
 				return
 			kullanildi = true
 			Ses.cal("me", -10)
-			dunya.arayuz.bildir(Esya.ad(esya) + " taken   [Tab] bag", Esya.renk(esya))
+			dunya.arayuz.bildir(Esya.ad(esya) + " taken" + ("" if Kit.mobil else "   [Tab] bag"), Esya.renk(esya))
 			queue_free()
 		"kalinti":
 			kullanildi = true

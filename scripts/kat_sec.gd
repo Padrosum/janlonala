@@ -14,22 +14,22 @@ func kur_ekran() -> void:
 	izgara.add_theme_constant_override("v_separation", 12)
 	for k in Oyun.KAT_SAYISI:
 		var acik := k <= Oyun.en_derin
-		var b := Kit.dugme(yazi(k) if acik else "Floor %d\n???" % (k + 1), func(): in_(false, k), 320, acik, 25)
+		var b := Kit.dugme(yazi(k) if acik else "Floor %d\n???" % (k + 1), func(): in_(false, k), 320, acik, 23 if Kit.mobil else 25)
 		b.custom_minimum_size.y = 112
 		izgara.add_child(b)
 		if acik and Oyun.devam.is_empty(): ilk = b
-	koy(izgara, Vector2(60, 215))
-	koy(Kit.etiket("You descend to a chosen floor without first principles." + (" Your unfinished descent is erased." if not Oyun.devam.is_empty() else ""), 24, Kit.SOLUK), Vector2(62, 716))
-	koy(Kit.dugme("Cancel", geri, 200, true, 28), Vector2(1180, 730))
+	koy(izgara, Vector2(60, 218 if Kit.mobil else 215))
+	koy(Kit.etiket("You descend to a chosen floor without first principles." + (" Your unfinished descent is erased." if not Oyun.devam.is_empty() else ""), 24, Kit.SOLUK), Vector2(62, 752 if Kit.mobil else 716))
+	koy(Kit.dugme("Cancel", geri, 200, true, 28), Vector2(1180, 40) if Kit.mobil else Vector2(1180, 730))
 	Kit.odakla(ilk)
 
 func yazi(k: int) -> String:
 	var b: Dictionary = Oyun.KATLAR[k / 2]
 	var s := "Floor %d" % (k + 1)
-	if Oyun.dongu == 0: s += "   " + b.ad
+	if Oyun.dongu == 0: s += ("\n" if Kit.mobil else "   ") + b.ad
 	if Oyun.boss_kati(k): s += "\nBoss" + (": " + Kitap.VARLIK[b.boss][0] if Oyun.dongu == 0 and b.boss in Oyun.yenilen else "")
 	else: s += "\nWarden"
-	if not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == k: s += "\n%d of your souls are here" % Oyun.kalinti.ruh
+	if not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == k: s += "\n%d of your souls are here" % Oyun.kalinti.ruh if not Kit.mobil else "  ·  %d souls" % Oyun.kalinti.ruh
 	return s
 
 func in_(kaldigi: bool, k: int) -> void:

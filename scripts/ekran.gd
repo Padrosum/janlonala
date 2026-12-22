@@ -7,12 +7,19 @@ var kapanir := true
 var karart := 0.82
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	size = Vector2(1440, 810)                  # içerik hep 1440x810; geniş ekranda ortada durur
 	var z := ColorRect.new()
 	z.color = Color(0.035, 0.025, 0.05, karart)
-	z.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(z)
+	_yerles()
+	get_viewport().size_changed.connect(_yerles)
 	kur_ekran()
+
+func _yerles() -> void:
+	var w := get_viewport_rect().size.x
+	position.x = roundf((w - 1440) / 2)
+	get_child(0).position.x = -position.x
+	get_child(0).size = Vector2(w, 810)
 
 func kur_ekran() -> void: pass
 func geri() -> void: arayuz.kapat()

@@ -51,7 +51,7 @@ const ILKELER := {
 	korkma = {ad = "Fear Not!", aciklama = "Once, when you die, you rise with half your health.", st = {diril = 1}, tek = true},
 }
 
-const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false}
+const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, dugme = 1.0}
 
 # --- kalıcı (yuva başına) ---
 var yuva := 1
@@ -97,9 +97,19 @@ func _ready() -> void:
 		arg[p[0]] = p[1] if p.size() > 1 else "1"
 	if not arg.is_empty(): onek = "test_%d_kayit" % OS.get_process_id()     # testler gerçek kaydı bozmasın
 	else: _eski_kaydi_tasi()
+	Kit.mobil = OS.has_feature("mobile") or arg.has("dokunmatik")
+	if Kit.mobil:
+		get_tree().quit_on_go_back = false
+		_oran()
+		get_window().size_changed.connect(_oran)
 	_tuslar()
 	_ayar_yukle()
 	hesapla()
+
+## Telefonda 16:9'dan geniş ekranı doldur; dar ekranda (tablet) kenar bandı kalır.
+func _oran() -> void:
+	var p := get_window()
+	p.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT if p.size.x * 9 > p.size.y * 16 else Window.CONTENT_SCALE_ASPECT_KEEP
 
 func _tuslar() -> void:
 	# [tuş, tuş ya da fare(-1 sol, -2 sağ), kumanda düğmesi]; 0 = yok
@@ -120,7 +130,7 @@ func _tuslar() -> void:
 			if i == 2:
 				o = InputEventJoypadButton.new()
 				o.button_index = k
-			elif k == 0: continue
+			elif k == 0 or (k < 0 and Kit.mobil): continue          # dokunuş fare tıklaması sayılmasın
 			elif k < 0:
 				o = InputEventMouseButton.new()
 				o.button_index = -k
@@ -465,7 +475,7 @@ func ayar_uygula() -> void:
 		var i := AudioServer.get_bus_index(p[0])
 		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, p[1])))
 		AudioServer.set_bus_mute(i, p[1] <= 0.001)
-	if arg.is_empty():
+	if arg.is_empty() and not Kit.mobil:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if ayar.tamekran else DisplayServer.WINDOW_MODE_WINDOWED)
 
 func ayar_kaydet() -> void:

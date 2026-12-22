@@ -51,18 +51,18 @@ func kur_ekran() -> void:
 		var acik: bool = v in yenilen
 		liste.add_child(Kit.dugme(VARLIK[v][0] if acik else "???", func(): ac(VARLIK[v][0], VARLIK[v][1]), 380, acik, 23))
 	var sk := ScrollContainer.new()
-	sk.custom_minimum_size = Vector2(410, 560)
+	sk.custom_minimum_size = Vector2(410, 610 if Kit.mobil else 560)
 	sk.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sk.follow_focus = true
 	sk.add_child(liste)
 	koy(Kit.cerceve(sk), Vector2(50, 135))
 	_govde = Kit.kutu(true, 16)
 	_kay = ScrollContainer.new()
-	_kay.custom_minimum_size = Vector2(860, 560)
+	_kay.custom_minimum_size = Vector2(860, 610 if Kit.mobil else 560)
 	_kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_kay.add_child(_govde)
 	koy(Kit.cerceve(_kay), Vector2(510, 135))
-	koy(Kit.dugme("Back", geri, 200, true, 28), Vector2(50, 746))
+	koy(Kit.dugme("Back", geri, 200, true, 28), Vector2(1206, 40) if Kit.mobil else Vector2(50, 746))
 	if not ilk: ac("Closed pages", "The Book opens as you descend. Every floor holds a piece of the myth.")
 	if ilk:
 		ilk.pressed.emit()

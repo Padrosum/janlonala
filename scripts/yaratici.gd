@@ -47,7 +47,8 @@ func kur_ekran() -> void:
 	_isim.add_theme_stylebox_override("normal", Kit.stil(Color("1c1722"), Color("4a2a1c")))
 	_isim.add_theme_stylebox_override("focus", Kit.stil(Color(0, 0, 0, 0), Kit.ALTIN))
 	o.add_child(_isim)
-	koy(Kit.cerceve(o), Vector2(60, 150))
+	var m := Kit.mobil
+	koy(Kit.cerceve(o), Vector2(14, 126) if m else Vector2(60, 150))
 	# parçalar
 	var p := Kit.kutu(true, 8)
 	for x in Gorunus.PARCALAR:
@@ -55,35 +56,40 @@ func kur_ekran() -> void:
 		var l := Kit.etiket(x[1], 30, Kit.SOLUK)
 		l.custom_minimum_size.x = 100
 		s.add_child(l)
-		s.add_child(Kit.dugme("<", func(): degis(x[0], -1), 48))
+		s.add_child(Kit.dugme("<", func(): degis(x[0], -1), 72 if m else 48))
 		var d := Kit.etiket("", 30, Kit.KEMIK, true)
 		d.custom_minimum_size.x = 190
 		_deger[x[0]] = d
 		s.add_child(d)
-		s.add_child(Kit.dugme(">", func(): degis(x[0], 1), 48))
+		s.add_child(Kit.dugme(">", func(): degis(x[0], 1), 72 if m else 48))
 		p.add_child(s)
 	p.add_child(Kit.dugme("Random", func():
 		g = Gorunus.rastgele()
 		tazele(), 430))
-	koy(Kit.cerceve(p), Vector2(460, 150))
+	koy(Kit.cerceve(p), Vector2(400, 126) if m else Vector2(460, 150))
 	# köken
 	if not ayna:
 		var k := Kit.kutu(true, 8)
 		k.add_child(Kit.etiket("ORIGIN", 34, Kit.ALTIN))
+		var kl: Container = k
+		if m:
+			kl = GridContainer.new()
+			kl.columns = 2
+			k.add_child(kl)
 		for ad: String in Oyun.KOKEN:
-			var b := Kit.dugme(Oyun.KOKEN[ad].ad, func(): koken_sec(ad), 400)
+			var b := Kit.dugme(Oyun.KOKEN[ad].ad, func(): koken_sec(ad), 240 if m else 400, true, 25 if m else 32)
 			b.focus_entered.connect(func(): koken_sec(ad))
 			_koken_d[ad] = b
-			k.add_child(b)
-		_koken_y = Kit.etiket("", 26, Kit.KEMIK, false, 400)
+			kl.add_child(b)
+		_koken_y = Kit.etiket("", 26, Kit.KEMIK, false, 480 if m else 400)
 		_koken_y.custom_minimum_size.y = 200
 		k.add_child(_koken_y)
-		koy(Kit.cerceve(k), Vector2(950, 116))
+		koy(Kit.cerceve(k), Vector2(908, 126) if m else Vector2(950, 116))
 	var alt := Kit.kutu(false, 14)
 	var tamam := Kit.dugme("Save" if ayna else "Awaken", bitir, 250)
 	alt.add_child(tamam)
 	alt.add_child(Kit.dugme("Cancel", geri, 190))
-	koy(alt, Vector2(460, 714))
+	koy(alt, Vector2(908, 36) if m else Vector2(460, 714))
 	koken_sec(koken_)
 	tazele()
 	Kit.odakla(tamam)
@@ -131,6 +137,9 @@ func bitir() -> void:
 	arayuz.ana.oyuna_gir(true)
 
 func _process(d: float) -> void:
+	if Kit.mobil:                                        # ekran klavyesi isim kutusunu örtmesin
+		var kl := DisplayServer.virtual_keyboard_get_height() * 810.0 / maxf(1, get_window().size.y) if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0.0
+		position.y = lerpf(position.y, minf(0, 810 - kl - 630) if kl > 0 else 0.0, minf(1, d * 14))
 	_t += d
 	var kos := fmod(_t, 5.0) > 2.6                       # kâh durur kâh koşar
 	_doku.region = Rect2((4 + int(_t / 0.085) % 6 if kos else int(_t / 0.23) % 4) * 24, 0, 24, 28)

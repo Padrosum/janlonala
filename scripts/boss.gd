@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	if bekle <= 0: _sec(fark.length())
 
 func _plan_isle(delta: float) -> void:
-	pt += delta * (1.2 if evre == 2 else 1.0)
+	pt += delta * (1.2 if evre == 2 else 1.0) * (0.88 if Kit.mobil else 1.0)
 	while not plan.is_empty() and pt >= plan[0][0]:
 		plan.pop_front()[1].call()
 

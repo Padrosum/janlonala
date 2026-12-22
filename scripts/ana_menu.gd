@@ -7,12 +7,19 @@ var _damla: Array[Vector3] = []
 var _t := 0.0
 var _yer: VBoxContainer
 var _cizim: Control
+var _arka: Control
 var _kisi: Texture2D
 
 func kur_ekran() -> void:
 	kapanir = false
 	get_child(0).color = Color("0d0a16")
 	for k in [["menu_gok", 0.0], ["menu_uzak", 5.0], ["menu_orta", 11.0], ["menu_on", 0.0]]:
+		if not _arka:                                 # geniş ekranda manzara büyüyüp kenarlara yayılır
+			_arka = Control.new()
+			_arka.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_arka)
+			_arka_yerles()
+			get_viewport().size_changed.connect(_arka_yerles)
 		if k[0] == "menu_on":                         # yağmur ve karakter ön uçurumun arkasında/üstünde
 			_cizim = Control.new()
 			_cizim.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -22,10 +29,10 @@ func kur_ekran() -> void:
 		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		r.scale = Vector2(3, 3)
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(r)
+		_arka.add_child(r)
 		_katman.append([r, k[1]])
 	_cizim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_cizim)
+	_arka.add_child(_cizim)
 	for i in 110: _damla.append(Vector3(randf() * 1500, randf() * 810, randf_range(0.5, 1.0)))
 	var y := son_yuva()
 	_kisi = Gorunus.doku(Gorunus.duzelt(Oyun.ozet(y).get("gorunus", {})) if y else Gorunus.varsayilan())
@@ -34,11 +41,17 @@ func kur_ekran() -> void:
 	b.add_theme_color_override("font_outline_color", Color("14080f"))
 	koy(b, Vector2(76, 56))
 	koy(Kit.etiket("DESCENT INTO NOTHINGNESS", 42, Color("e8a080")), Vector2(84, 214))
-	_yer = Kit.kutu(true, 10)
-	koy(_yer, Vector2(84, 318))
+	_yer = Kit.kutu(true, 8 if Kit.mobil else 10)
+	koy(_yer, Vector2(84, 292 if Kit.mobil else 318))
 	var alt := Kit.etiket("From the myth of the New Creation   ·   %s" % ProjectSettings.get_setting("application/config/version"), 22, Color("8f6a6a"))
-	koy(alt, Vector2(1010, 770))
+	koy(alt, Vector2(940 if Kit.mobil else 1010, 770))
 	ana_liste()
+
+func _arka_yerles() -> void:
+	var w := get_viewport_rect().size.x
+	var o := w / 1440.0
+	_arka.scale = Vector2(o, o)
+	_arka.position = Vector2((1440 - w) / 2, (810 - 810 * o) / 2)
 
 func son_yuva() -> int:                                  # en son yazılan kayıt
 	var en := 0

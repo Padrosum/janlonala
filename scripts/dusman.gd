@@ -63,6 +63,9 @@ func kur(d: Dunya, ne: String, el_it: bool) -> void:
 func _ready() -> void:
 	add_to_group("dusman")
 	v = TUR[tur]
+	if Kit.mobil:                       # dokunmatikte tepki payı
+		v = v.duplicate()
+		v.hazir *= 1.2
 	var zor := (1.0 + 0.4 * Oyun.derinlik()) * (1.0 + 0.5 * Oyun.dongu)
 	can_en = v.can * zor * (2.2 if elit else 1.0)
 	can = can_en

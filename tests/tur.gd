@@ -1,0 +1,119 @@
+extends Node
+## Ekran turu: her ekranın karesini kaydeder ve taşan parçaları bildirir.  godot -- --tur=/klasor [--dokunmatik]
+var ana: Node
+var n := 0
+var hata := 0
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	ana = get_parent()
+	_kos.call_deferred()
+func sn(s: float) -> void: await get_tree().create_timer(s, true, false, true).timeout
+func kare(ad: String) -> void:
+	await sn(0.45)
+	if ana.arayuz.panel: tasma(ad, ana.arayuz.panel)
+	if DisplayServer.get_name() != "headless": get_viewport().get_texture().get_image().save_png("%s/%02d-%s.png" % [Oyun.arg.tur, n, ad])
+	n += 1
+func tasma(ad: String, p: Control) -> void:
+	for c: Control in p.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or not (c is Label or c is Button or c is PanelContainer): continue
+		var kay := c.get_parent()
+		while kay != p and not kay is ScrollContainer: kay = kay.get_parent()
+		if kay is ScrollContainer: continue
+		var r := Rect2(c.global_position - p.global_position, c.size)
+		if r.position.x < -1 or r.position.y < -1 or r.end.x > 1441 or r.end.y > 811:
+			hata += 1
+			print("  HATA   %s taşıyor: %s '%s' %s" % [ad, c.get_class(), str(c.get("text")).left(24), r])
+	var d := p.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree())
+	for i in d.size():
+		if Kit.mobil and (d[i].size.y < 66 or d[i].size.x < 66):
+			hata += 1
+			print("  HATA   %s küçük düğme: '%s' %s" % [ad, d[i].text.left(20), d[i].size])
+		for j in i:
+			if d[i].get_global_rect().grow(-2).intersects(d[j].get_global_rect().grow(-2)) and d[i].get_parent() == d[j].get_parent():
+				hata += 1
+				print("  HATA   %s üst üste: '%s' / '%s'" % [ad, d[i].text.left(20), d[j].text.left(20)])
+func _kos() -> void:
+	var ar = ana.arayuz
+	Engine.time_scale = 1.0
+	await kare("menu")
+	ar.panel.yuvalar(true)
+	await kare("yuvalar")
+	ar.panel.yarat(1)
+	ar.panel.koken_sec("melez")
+	await kare("yarat")
+	ar.panel.bitir()
+	await sn(1.4)
+	await kare("onsoz")
+	ar.kapat()
+	Oyun.okunan = range(16)
+	Oyun.ruh = 1840
+	Oyun.kul = 196
+	Oyun.canta.clear()
+	seed(4)
+	for i in 13: Oyun.canta.append(Esya.rastgele(2.0, 1.0, i % 3 == 0))
+	Oyun.canta += [Esya.silah("michael"), Esya.silah("surgun"), Esya.tilsim("ates", 2), Esya.tilsim("kan", 2)]
+	Oyun.silahlar[1] = Esya.silah("ana_kemigi")
+	Oyun.etkin = Esya.tilsim("a_korkma")
+	Oyun.agac = {"0.0": 5, "0.1": 2, "1.0": 3, "1.1": 1, "2.0": 2, "3.0": 2, "3.1": 1}
+	Oyun.yenilen = ["fisilti", "kayin", "canavar", "nephilim"]
+	Oyun.hesapla()
+	ana.dunya.oyuncu.position = get_tree().get_nodes_in_group("etkilesim")[1].position + Vector2(0, 14)
+	await kare("esik")
+	ar.ekran_ac(Envanter.new())
+	await kare("canta")
+	ar.panel._sec(13)
+	await kare("canta-silah")
+	ar.ekran_ac(Ors.new())
+	await kare("ors")
+	ar.panel._kip(1)
+	await kare("ors-tarif")
+	ar.panel._sec(Oyun.canta.size() - 2)
+	ar.panel._sec(Oyun.canta.size() - 1)
+	await kare("ors-birlestir")
+	ar.ekran_ac(AgacEkrani.new())
+	await kare("agac")
+	Oyun.en_derin = 15
+	Oyun.kalinti = {kat = 9, ruh = 1234}
+	Oyun.devam = {kat = 4, ilkeler = [], ruh = 0}
+	ar.ekran_ac(KatSec.new())
+	await kare("kapi")
+	Oyun.devam = {}
+	ar.ekran_ac(Ayarlar.new().kur(ar.kapat))
+	await kare("ayarlar")
+	ar.ekran_ac(Kitap.new().kur(ar.kapat))
+	await kare("kitap")
+	ar.yabanci()
+	await kare("yabanci")
+	ar.yardim(ar.kapat)
+	await kare("yardim")
+	ar.zafer_paneli()
+	await kare("zafer")
+	ar.kapat()
+	Oyun.inise_basla()
+	Oyun.okunan = []
+	ana._kur(false)
+	await sn(2.2)
+	await kare("lore")
+	ar.kapat()
+	await sn(1.5)
+	ana.dunya.oyuncu.kilit = true
+	Oyun.ilkeler = Oyun.ILKELER.keys().slice(0, 4)
+	await kare("zindan")
+	ar.duraklat_paneli()
+	await kare("durdu")
+	ar.ilke_paneli(func(): pass)
+	await kare("ilke")
+	ar.kapat()
+	Oyun.kat = 1
+	Oyun.okunan = range(16)
+	ana._kur(false)
+	await sn(0.3)
+	ana.dunya.oyuncu.position = ana.dunya.boss_alani.get_center() + Vector2(0, 60)
+	await sn(3.0)
+	await kare("boss")
+	ana.dunya.boss.vurul(99999, Vector2.ZERO, 0)
+	await sn(4.5)
+	if ar.panel: ar.kapat()
+	await kare("kat-bitti")
+	print("TUR %s: %d hata" % ["TAMAM" if hata == 0 else "BİTTİ", hata])
+	get_tree().quit(1 if hata else 0)
