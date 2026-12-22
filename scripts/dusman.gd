@@ -256,7 +256,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 		denge += denge_h
 		if denge >= v.denge * (1.6 if elit else 1.0) and not infaz and durum != D.SERSEM:
 			_gec(D.SERSEM)
-			dunya.sayi(merkez() + Vector2(0, -12), "GUARD BROKEN", Color("ffd84a"))
+			dunya.sayi(merkez() + Vector2(0, -12), Dil.c("GUARD BROKEN"), Color("ffd84a"))
 		elif durum == D.HAZIR and yaricap < 8 and not elit and t < v.hazir * 0.5: _gec(D.TAKIP)
 	if can <= 0: _ol()
 
@@ -269,7 +269,7 @@ func _ol() -> void:
 	Oyun.can = minf(Oyun.can_max(), Oyun.can + Oyun.stat("calma"))
 	if Oyun.var_mi("dolum") and randf() < 0.07 and Oyun.testi < Oyun.testi_max():
 		Oyun.testi += 1
-		dunya.sayi(merkez(), "+1 FLASK", Color("f7a52b"))
+		dunya.sayi(merkez(), Dil.c("+1 FLASK"), Color("f7a52b"))
 	if Oyun.var_mi("patla"): dunya.patlat.call_deferred(merkez(), 34, 14 * Oyun.hasar_carpani())
 	if v.get("olunce", "") == "halka":
 		for i in 6: dunya.mermi(merkez(), Vector2.from_angle(TAU * i / 6) * 70, hasar * 0.7, "kan", false)

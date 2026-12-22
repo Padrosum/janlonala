@@ -20,13 +20,13 @@ func kur_ekran() -> void:
 	_y.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_y)
-	koy(Kit.dugme("Skip", geri, 140, true, 26), Vector2(1260, 730))
-	var d: Button = koy(Kit.dugme("Next", ileri, 200), Vector2(620, 690))
+	koy(Kit.dugme(Dil.c("Skip"), geri, 140, true, 26), Vector2(1260, 730))
+	var d: Button = koy(Kit.dugme(Dil.c("Next"), ileri, 200), Vector2(620, 690))
 	Kit.odakla(d)
 	goster()
 
 func goster() -> void:
-	_y.text = SAYFA[i]
+	_y.text = Dil.c(SAYFA[i])
 	_y.modulate.a = 0
 	create_tween().tween_property(_y, "modulate:a", 1.0, 0.8)
 
@@ -37,4 +37,4 @@ func ileri() -> void:
 
 func geri() -> void:
 	arayuz.kapat()
-	arayuz.duyuru("THE THRESHOLD", Kit.ALTIN, 2.4, "The gate opens downward. There is no way up.")
+	arayuz.duyuru(Dil.c("THE THRESHOLD"), Kit.ALTIN, 2.4, Dil.c("The gate opens downward. There is no way up."))

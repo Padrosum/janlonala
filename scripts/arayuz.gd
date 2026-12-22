@@ -38,6 +38,7 @@ func _ready() -> void:
 	add_child(cizim)
 	dokunma = Dokunma.new()
 	dokunma.arayuz = self
+	add_child(dokunma.cubuk_kur())
 	add_child(dokunma)
 	_boyut()
 	get_viewport().size_changed.connect(_boyut)
@@ -141,6 +142,21 @@ func _cubuk(r: Rect2, oran: float, iz: float, renk: Color) -> void:
 	cizim.draw_rect(d, renk)
 	cizim.draw_rect(Rect2(d.position, Vector2(d.size.x, 3)), renk.lightened(0.35))
 
+## Çubukların piksel ölçeği: can büyüdükçe uzar ama ekranın üçte birini geçmez.
+func _olcu() -> float: return minf(2.6, (400.0 if Kit.mobil else 520.0) / maxf(Oyun.can_max(), Oyun.dayan_max()))
+
+func _ilke_satirlari() -> Array[String]:
+	var s: Array[String] = []
+	for i: String in Oyun.ILKELER:
+		var n := Oyun.ilkeler.count(i)
+		if n: s.append(Dil.c(Oyun.ILKELER[i].ad) + ("  x%d" % n if n > 1 else ""))
+	var en := 5 if Kit.mobil else 16
+	if s.size() > en:
+		var kalan := s.size() - en + 1
+		s.resize(en - 1)
+		s.append(Dil.c("+%d more") % kalan)
+	return s
+
 func _ciz() -> void:
 	if not is_instance_valid(dunya) or not dunya.oyuncu or (panel and not panel.get_script() == Ekran): return
 	if _flas > 0: cizim.draw_rect(Rect2(0, 0, W, 810), Color(0.6, 0.05, 0.05, _flas * 0.22))
@@ -148,7 +164,7 @@ func _ciz() -> void:
 		cizim.draw_rect(Rect2(0, 0, W, 810), Color(0.7, 0.05, 0.05, 0.25 + 0.15 * sin(Time.get_ticks_msec() * 0.006)), false, 24)
 	for s in _sayilar:
 		_yazi(dunya.ekrana(s.p), s.yazi, 36 if s.yazi.is_valid_int() else 28, Color(s.renk, minf(1, (0.9 - s.t) * 4)), true)
-	var u := 2.6
+	var u := _olcu()
 	_cubuk(Rect2(sol + 36, 34, Oyun.can_max() * u, 18), Oyun.can / Oyun.can_max(), _can_iz / Oyun.can_max(), Color("7a9a30") if dunya.oyuncu.zehir > 0 else Color("b02a30"))
 	var dr := Color("4f8a4a") if _dayan_uyari <= 0 else Color("d1503f")
 	_cubuk(Rect2(sol + 36, 70, Oyun.dayan_max() * u, 12), dunya.oyuncu.dayan / Oyun.dayan_max(), 0, dr)
@@ -156,8 +172,9 @@ func _ciz() -> void:
 		cizim.draw_texture_rect_region(_testi_doku, Rect2(sol + 28 + i * 46, 98, 48, 48), Rect2(0 if i < Oyun.testi else 16, 0, 16, 16))
 	if not Kit.mobil: _kusanilan()                     # telefonda düğmelerin üstünde
 	var orta := W / 2
-	for i in Oyun.ilkeler.size():
-		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + i * (28 if Kit.mobil else 24)), Oyun.ILKELER[Oyun.ilkeler[i]].ad, Kit.boyu(24), Color("6a8fe0"))
+	var ilk := _ilke_satirlari()
+	for i in ilk.size():
+		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + i * (28 if Kit.mobil else 24)), ilk[i], Kit.boyu(24), Color("6a8fe0"))
 	for i in _bildiri.size():
 		var bi := _bildiri[i]
 		_yazi(Vector2(orta, (530 if Kit.mobil else 590) - (_bildiri.size() - 1 - i) * 34), bi.yazi, 32, Color(bi.renk, minf(1, (3.5 - bi.t) * 2)), true)
@@ -166,12 +183,12 @@ func _ciz() -> void:
 	else: _yazi(Vector2(1300, 780), str(roundi(_ruh_g)), 45, KEMIK, true)
 	cizim.draw_circle(Vector2(sol + 44, 173) if Kit.mobil else Vector2(1225, 766), 9, Color("9ff0d8"))
 	if Oyun.iniste: _harita()
-	else: _yazi(Vector2(sag - 180 + (45 if Kit.mobil else 0), 50), "THRESHOLD", 36, BRONZ, true)
+	else: _yazi(Vector2(sag - 180 + (45 if Kit.mobil else 0), 50), Dil.c("THRESHOLD"), 36, BRONZ, true)
 	if is_instance_valid(boss):
 		var bs := sol + 66 + maxf(Oyun.can_max(), Oyun.dayan_max()) * u            # telefonda: can çubuğu ile çanta düğmesi arası
-		var bg := minf(520, harita_sol() - 195 - bs)
-		var bo := (bs + harita_sol() - 195) / 2
-		_yazi(Vector2(bo if Kit.mobil else orta, 46 if Kit.mobil else 712), boss.b.ad, 26 if Kit.mobil else 33, KEMIK, true)
+		var bg := minf(520, harita_sol() - 215 - bs)
+		var bo := (bs + harita_sol() - 215) / 2
+		_yazi(Vector2(bo if Kit.mobil else orta, 46 if Kit.mobil else 712), Dil.c(boss.b.ad), 26 if Kit.mobil else 33, KEMIK, true)
 		_cubuk(Rect2(bo - bg / 2, 62, bg, 16) if Kit.mobil else Rect2(320, 728, 800, 16), boss.can / boss.can_en, _boss_iz, Color("b02a30"))
 	if not panel and not dunya.oyuncu.oldu and (not Kit.mobil or dokunma.kumanda):
 		var n := dunya.yakin_nesne()
@@ -226,9 +243,9 @@ func _harita() -> void:
 	if vurgu:
 		var y := bas.y + z.y * o + 34
 		_ok(Vector2(sag - 260, y - 8), 9, true)
-		_yazi(Vector2(sag - 242, y), "Threshold", 24, CIKIS)
+		_yazi(Vector2(sag - 242, y), Dil.c("Threshold"), 24, CIKIS)
 		_ok(Vector2(sag - 130, y - 8), 9, false)
-		_yazi(Vector2(sag - 112, y), "Finish" if Oyun.son_kat() else "Descend", 24, INIS)
+		_yazi(Vector2(sag - 112, y), Dil.c("Finish") if Oyun.son_kat() else Dil.c("Descend"), 24, INIS)
 	var p := bas + dunya.oyuncu.position / 16.0 * o
 	cizim.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color.WHITE)
 
@@ -282,16 +299,16 @@ func kapat() -> void:
 
 func yardim(geri: Callable) -> void:
 	if Kit.mobil:
-		panel_ac("HOW TO PLAY", "Left thumb: move, anywhere on the left half of the screen\nWeapon button: light attack. Hold it to keep the combo going\nHEAVY: your weapon's special strike        ROLL: you take no damage mid-roll\nYou aim at the nearest enemy; lean the stick to favour another\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls, take the bright stairs.\n\nAt the Threshold: the Tree strengthens you, Semyaza forges weapons and fuses talismans.", [{ad = "Got it", sec = geri}], false, false)
+		panel_ac(Dil.c("HOW TO PLAY"), Dil.c("Left thumb: move, anywhere on the left half of the screen\nWeapon button: light attack. Hold it for the combo, drag from it to aim yourself\nWave: heavy attack     Rushing figure: roll, no damage mid-roll. Or swipe any empty spot to roll that way\nGold corners mark the enemy you will hit. Move, resize or mirror the buttons in Settings\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls, take the bright stairs.\n\nHearths, below and at the Threshold: spend souls on health and stamina.\nAt the Threshold: the Tree strengthens you, Semyaza forges weapons and fuses talismans."), [{ad = Dil.c("Got it"), sec = geri}], false, false)
 		return
-	panel_ac("HOW TO PLAY", "WASD / left stick: move        Mouse / right stick: aim\nLeft click, J / X: light attack (combo)        Right click, K / RB: your weapon's heavy attack\nSpace / B: roll (you take no damage mid-roll)        Q / LB: drink from the flask\nF / Y: active talisman        X / R3: switch weapon        Tab / Back: bag\nE / A: interact        Esc / Start: pause        F11: fullscreen\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls take the bright stairs, at the entrance and at the end of a floor.\nOn odd floors a warden holds the stairs, on even floors a boss. The gate leads to any floor you have reached.\n\nAt the Threshold: the Tree strengthens you for souls, Semyaza forges weapons and fuses talismans.", [{ad = "Got it", sec = geri}], false, false)
+	panel_ac(Dil.c("HOW TO PLAY"), Dil.c("WASD / left stick: move        Mouse / right stick: aim\nLeft click, J / X: light attack (combo)        Right click, K / RB: your weapon's heavy attack\nSpace / B: roll (you take no damage mid-roll)        Q / LB: drink from the flask\nF / Y: active talisman        X / R3: switch weapon        Tab / Back: bag\nE / A: interact        Esc / Start: pause        F11: fullscreen\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls take the bright stairs, at the entrance and at the end of a floor.\nOn odd floors a warden holds the stairs, on even floors a boss. The gate leads to any floor you have reached.\n\nHearths, below and at the Threshold: spend souls on health and stamina.\nAt the Threshold: the Tree strengthens you for souls, Semyaza forges weapons and fuses talismans."), [{ad = Dil.c("Got it"), sec = geri}], false, false)
 
 func duraklat_paneli() -> void:
-	var s: Array = [{ad = "Resume", sec = func(): pass}, {ad = "Bag", sec = func(): ekran_ac(Envanter.new())}, {ad = "Book", sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
-		{ad = "Settings", sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))}, {ad = "How to play", sec = func(): yardim(duraklat_paneli)}]
-	if Oyun.iniste: s.append({ad = "Give up", alt = "Your souls stay on this floor. To return with them, go to the up arrow on the map", sec = func(): ana.vazgec()})
-	s.append({ad = "Save and quit to menu", alt = "The descent is cut short, your souls wait for you on this floor" if Oyun.iniste else "", sec = func(): ana.menuye_don()})
-	panel_ac("PAUSED", "", s)
+	var s: Array = [{ad = Dil.c("Resume"), sec = func(): pass}, {ad = Dil.c("Bag"), sec = func(): ekran_ac(Envanter.new())}, {ad = Dil.c("Book"), sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
+		{ad = Dil.c("Settings"), sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))}, {ad = Dil.c("How to play"), sec = func(): yardim(duraklat_paneli)}]
+	if Oyun.iniste: s.append({ad = Dil.c("Give up"), alt = Dil.c("Your souls stay on this floor. To return with them, go to the up arrow on the map"), sec = func(): ana.vazgec()})
+	s.append({ad = Dil.c("Save and quit to menu"), alt = Dil.c("The descent is cut short, your souls wait for you on this floor") if Oyun.iniste else "", sec = func(): ana.menuye_don()})
+	panel_ac(Dil.c("PAUSED"), "", s)
 
 ## Eşikteki kapı: ulaşılan katlar arasından seçtirir; ilk inişte doğrudan açılır.
 func kapi_paneli() -> void:
@@ -299,46 +316,53 @@ func kapi_paneli() -> void:
 	else: ekran_ac(KatSec.new())
 
 func cikis_paneli() -> void:
-	var alt := "Your souls and items come with you.\n"
-	if dunya.kat_bitti and not Oyun.son_kat(): alt += "You can continue later from floor %d with your first principles." % (Oyun.kat + 2)
-	else: alt += "This descent ends and your first principles scatter. From the gate you can descend again to any floor you have reached."
-	panel_ac("RETURN TO THE THRESHOLD", alt, [{ad = "Return", sec = func(): ana.esige_don()}, {ad = "Stay", sec = func(): pass}])
+	var alt := Dil.c("Your souls and items come with you.\n")
+	if dunya.kat_bitti and not Oyun.son_kat(): alt += Dil.c("You can continue later from floor %d with your first principles.") % (Oyun.kat + 2)
+	else: alt += Dil.c("This descent ends and your first principles scatter. From the gate you can descend again to any floor you have reached.")
+	panel_ac(Dil.c("RETURN TO THE THRESHOLD"), alt, [{ad = Dil.c("Return"), sec = func(): ana.esige_don()}, {ad = Dil.c("Stay"), sec = func(): pass}])
 
 func ilke_paneli(sonra: Callable) -> void:
 	Ses.cal("me")
 	var s: Array = []
-	for m: String in Oyun.ilke_onerileri():
-		s.append({ad = Oyun.ILKELER[m].ad, alt = Oyun.ILKELER[m].aciklama, sec = func():
+	var oneri := Oyun.ilke_onerileri()
+	if oneri.is_empty():                       # hepsi dolu: tablet ruh verir
+		var n := int(120 * (1.0 + Oyun.derinlik()))
+		Oyun.ruh_ekle(n)
+		bildir(Dil.c("Nothing left to learn here. The tablet yields souls instead"), Color("9ff0d8"))
+		sonra.call()
+		return
+	for m: String in oneri:
+		s.append({ad = Dil.c(Oyun.ILKELER[m].ad) + (" II" if m in Oyun.ilkeler else ""), alt = Dil.c(Oyun.ILKELER[m].aciklama), sec = func():
 			Oyun.ilke_sec(m)
 			sonra.call()})
-	panel_ac("FIRST PRINCIPLE", "The one who thinks becomes what is thought. It stays with you for this descent.", s, true, false)
+	panel_ac(Dil.c("FIRST PRINCIPLE"), Dil.c("The one who thinks becomes what is thought. It stays with you for this descent."), s, true, false)
 
 ## Yabancı: insan kılığında gezen koruyucu. Sözleri ilerledikçe değişir; ilk konuşmada bir tılsım verir.
 func yabanci() -> void:
 	var y: Array = Oyun.yenilen
 	var soz: String
-	if "lucifer" in y: soz = "You saw my brother. Was he still laughing?\nI drew back my sword once. If you go down again, you may find him there."
-	elif "baal" in y: soz = "A child escaped that night, did you know? It was raining.\nBeneath you now is the shadow itself. He will call you an animal. Pay him no mind."
-	elif "nephilim" in y: soz = "Do not tell Semyaza. He already knows.\nThe towers' blood ran down into a river. Follow it, but do not listen to it."
-	elif "azazel" in y: soz = "Azazel used to speak with numbers, did you know? The numbers answered him.\nThere is a smell of smoke from below. No one down there is cooking."
-	elif "kule" in y: soz = "I was in human guise when I first saw that tower. I counted for as long as I could.\nMagic corrupts being. Behind the next gate, do not trust your eyes."
-	elif "canavar" in y: soz = "There was an archer in that forest. She loved the light that saved her. Everything began that way.\nTheir son is below."
-	elif "kayin" in y: soz = "I watched over them when they were small, in secret. Both of them.\nLook behind you when you enter the forest."
-	elif "fisilti" in y: soz = "Did it ask you, too? \"Whose garden is this?\" It is a beautiful question. The answer is not.\nSomeone is carrying a stone in the field. I could not make him put it down."
-	elif Oyun.olum > 0: soz = ["You came again. It is what I love most about humans.", "Falling is not a bad thing. Staying there is.", "A child used to climb a tree, fall, and climb again. I miss watching that."].pick_random()
-	else: soz = "Fear not!\nThis is the Threshold. Below is nothingness, above is heaven. Neither wants you yet.\nFeed the tree, show your weapon to the one in chains, then descend."
+	if "lucifer" in y: soz = Dil.c("You saw my brother. Was he still laughing?\nI drew back my sword once. If you go down again, you may find him there.")
+	elif "baal" in y: soz = Dil.c("A child escaped that night, did you know? It was raining.\nBeneath you now is the shadow itself. He will call you an animal. Pay him no mind.")
+	elif "nephilim" in y: soz = Dil.c("Do not tell Semyaza. He already knows.\nThe towers' blood ran down into a river. Follow it, but do not listen to it.")
+	elif "azazel" in y: soz = Dil.c("Azazel used to speak with numbers, did you know? The numbers answered him.\nThere is a smell of smoke from below. No one down there is cooking.")
+	elif "kule" in y: soz = Dil.c("I was in human guise when I first saw that tower. I counted for as long as I could.\nMagic corrupts being. Behind the next gate, do not trust your eyes.")
+	elif "canavar" in y: soz = Dil.c("There was an archer in that forest. She loved the light that saved her. Everything began that way.\nTheir son is below.")
+	elif "kayin" in y: soz = Dil.c("I watched over them when they were small, in secret. Both of them.\nLook behind you when you enter the forest.")
+	elif "fisilti" in y: soz = Dil.c("Did it ask you, too? \"Whose garden is this?\" It is a beautiful question. The answer is not.\nSomeone is carrying a stone in the field. I could not make him put it down.")
+	elif Oyun.olum > 0: soz = [Dil.c("You came again. It is what I love most about humans."), Dil.c("Falling is not a bad thing. Staying there is."), Dil.c("A child used to climb a tree, fall, and climb again. I miss watching that.")].pick_random()
+	else: soz = Dil.c("Fear not!\nThis is the Threshold. Below is nothingness, above is heaven. Neither wants you yet.\nFeed the tree, show your weapon to the one in chains, then descend.")
 	var hediye: bool = Oyun.etkin == null and not Oyun.canta.any(func(e): return Esya.etkin_mi(e)) and not Oyun.canta_dolu()
 	var s: Array = []
-	if hediye: s.append({ad = "Take what is offered", alt = "Active talisman: Raphael's Breath", sec = func():
+	if hediye: s.append({ad = Dil.c("Take what is offered"), alt = Dil.c("Active talisman: Raphael's Breath"), sec = func():
 		Oyun.etkin = Esya.tilsim("a_sifa")
 		Oyun.hesapla()
 		Oyun.kaydet()
 		Ses.cal("me")
-		bildir("Raphael's Breath equipped" + ("" if Kit.mobil else "   [F] to use"), Esya.renk(Oyun.etkin))})
-	s.append({ad = "Leave", sec = func(): pass})
-	panel_ac("THE STRANGER", soz, s)
+		bildir(Dil.c("Raphael's Breath equipped") + ("" if Kit.mobil else Dil.c("   [F] to use")), Esya.renk(Oyun.etkin))})
+	s.append({ad = Dil.c("Leave"), sec = func(): pass})
+	panel_ac(Dil.c("THE STRANGER"), soz, s)
 
 func zafer_paneli() -> void:
-	panel_ac("THE SHADOW HAS LIFTED", "The throne of Janlonala is empty. The one made of earth came a step closer to the stars.\nBut nothingness does not love a void. Below, it is filling again.\n\nDeaths: %d     Time: %d min" % [Oyun.olum, int(Oyun.sure) / 60], [
-		{ad = "New Game+%d" % Oyun.dongu, alt = "Your items, tree and souls remain. Enemies grow stronger and bosses come in a random order on every descent.", sec = func(): ana.inise_basla()},
-		{ad = "Prepare at the Threshold first", alt = "New Game+%d begins when you go down through the gate" % Oyun.dongu, sec = func(): pass}], false, false)
+	panel_ac(Dil.c("THE SHADOW HAS LIFTED"), Dil.c("The throne of Janlonala is empty. The one made of earth came a step closer to the stars.\nBut nothingness does not love a void. Below, it is filling again.\n\nDeaths: %d     Time: %d min") % [Oyun.olum, int(Oyun.sure) / 60], [
+		{ad = Dil.c("New Game+%d") % Oyun.dongu, alt = Dil.c("Your items, tree and souls remain. Enemies grow stronger and bosses come in a random order on every descent."), sec = func(): ana.inise_basla()},
+		{ad = Dil.c("Prepare at the Threshold first"), alt = Dil.c("New Game+%d begins when you go down through the gate") % Oyun.dongu, sec = func(): pass}], false, false)

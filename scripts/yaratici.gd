@@ -26,7 +26,7 @@ func kur_ekran() -> void:
 	g = Oyun.gorunus.duplicate() if ayna else Gorunus.rastgele()
 	koken_ = Oyun.koken if ayna else "tas"
 	if not ayna: get_child(0).color = Color("100b16")
-	baslik("MIRROR" if ayna else "WHO WERE YOU?", "Nothingness does not remember you. Remember yourself.")
+	baslik(Dil.c("MIRROR") if ayna else Dil.c("WHO WERE YOU?"), Dil.c("Nothingness does not remember you. Remember yourself."))
 	# önizleme
 	var o := Kit.kutu(true, 14)
 	_on = TextureRect.new()
@@ -37,7 +37,7 @@ func kur_ekran() -> void:
 	_on.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	o.add_child(_on)
 	_isim = LineEdit.new()
-	_isim.placeholder_text = "Your name"
+	_isim.placeholder_text = Dil.c("Your name")
 	_isim.max_length = 16
 	_isim.text = Oyun.isim if ayna else ""
 	_isim.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -53,7 +53,7 @@ func kur_ekran() -> void:
 	var p := Kit.kutu(true, 8)
 	for x in Gorunus.PARCALAR:
 		var s := Kit.kutu(false, 8)
-		var l := Kit.etiket(x[1], 30, Kit.SOLUK)
+		var l := Kit.etiket(Dil.c(x[1]), 30, Kit.SOLUK)
 		l.custom_minimum_size.x = 100
 		s.add_child(l)
 		s.add_child(Kit.dugme("<", func(): degis(x[0], -1), 72 if m else 48))
@@ -63,21 +63,21 @@ func kur_ekran() -> void:
 		s.add_child(d)
 		s.add_child(Kit.dugme(">", func(): degis(x[0], 1), 72 if m else 48))
 		p.add_child(s)
-	p.add_child(Kit.dugme("Random", func():
+	p.add_child(Kit.dugme(Dil.c("Random"), func():
 		g = Gorunus.rastgele()
 		tazele(), 430))
 	koy(Kit.cerceve(p), Vector2(400, 126) if m else Vector2(460, 150))
 	# köken
 	if not ayna:
 		var k := Kit.kutu(true, 8)
-		k.add_child(Kit.etiket("ORIGIN", 34, Kit.ALTIN))
+		k.add_child(Kit.etiket(Dil.c("ORIGIN"), 34, Kit.ALTIN))
 		var kl: Container = k
 		if m:
 			kl = GridContainer.new()
 			kl.columns = 2
 			k.add_child(kl)
 		for ad: String in Oyun.KOKEN:
-			var b := Kit.dugme(Oyun.KOKEN[ad].ad, func(): koken_sec(ad), 240 if m else 400, true, 25 if m else 32)
+			var b := Kit.dugme(Dil.c(Oyun.KOKEN[ad].ad), func(): koken_sec(ad), 240 if m else 400, true, 25 if m else 32)
 			b.focus_entered.connect(func(): koken_sec(ad))
 			_koken_d[ad] = b
 			kl.add_child(b)
@@ -86,9 +86,9 @@ func kur_ekran() -> void:
 		k.add_child(_koken_y)
 		koy(Kit.cerceve(k), Vector2(908, 126) if m else Vector2(950, 116))
 	var alt := Kit.kutu(false, 14)
-	var tamam := Kit.dugme("Save" if ayna else "Awaken", bitir, 250)
+	var tamam := Kit.dugme(Dil.c("Save") if ayna else Dil.c("Awaken"), bitir, 250)
 	alt.add_child(tamam)
-	alt.add_child(Kit.dugme("Cancel", geri, 190))
+	alt.add_child(Kit.dugme(Dil.c("Cancel"), geri, 190))
 	koy(alt, Vector2(908, 36) if m else Vector2(460, 714))
 	koken_sec(koken_)
 	tazele()
@@ -115,13 +115,13 @@ func koken_sec(ad: String) -> void:
 	koken_ = ad
 	var k: Dictionary = Oyun.KOKEN[ad]
 	for b: String in _koken_d: _koken_d[b].add_theme_stylebox_override("normal", Kit.stil(Color("3a2a38") if b == ad else Color("221c2a"), Kit.ALTIN if b == ad else Color("4a2a1c")))
-	var y: String = k.aciklama + "\n\nWeapon: " + Esya.SILAH[k.silah].ad + "\nTalisman: " + Esya.TILSIM[k.tilsim].ad + (", " + Esya.TILSIM[k.etkin].ad if k.has("etkin") else "")
+	var y: String = Dil.c(k.aciklama) + Dil.c("\n\nWeapon: ") + Dil.c(Esya.SILAH[k.silah].ad) + Dil.c("\nTalisman: ") + Dil.c(Esya.TILSIM[k.tilsim].ad) + (", " + Dil.c(Esya.TILSIM[k.etkin].ad) if k.has("etkin") else "")
 	var st: Array = k.st.keys().map(func(s): return Esya.stat_yazi(s, k.st[s]).replace("+-", "-"))
 	_koken_y.text = y + "\n" + ", ".join(st)
 
 func bitir() -> void:
 	var ad := _isim.text.strip_edges()
-	if ad == "": ad = "Nameless"
+	if ad == "": ad = Dil.c("Nameless")
 	if ayna:
 		Oyun.isim = ad
 		Oyun.gorunus = g

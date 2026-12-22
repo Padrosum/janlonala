@@ -1,24 +1,25 @@
 class_name Boss
 extends Canli
 ## Sekiz boss. Her saldırı `plan`a zamanlanmış adımlar yazar; adımlar sırayla işler.
-## Canı %50'nin altına inince 2. evre: daha hızlı ve yeni saldırılar.
+## Canı %50'nin altına inince 2. evre: daha hızlı ve yeni saldırılar. Tek patlamayla evre atlanmaz.
+## Lucifer %25'te son nefesine geçer. Gardı her kırılışında daha zor kırılır.
 
 const BILGI := {
-	fisilti = {ad = "THE WHISPER, FIRST TEMPTER", can = 460, hiz = 46, ruh = 300, saldirilar = ["surun", "elma", "yelpaze", "supur"], mermi = "yilan",
+	fisilti = {ad = "THE WHISPER, FIRST TEMPTER", can = 420, carpma = 16, hiz = 46, ruh = 300, saldirilar = ["surun", "elma", "yelpaze", "supur"], mermi = "yilan",
 		sozler = ["\"Whose garden is this, to whom does it belong?\"", "\"He does not want you to be wise. I do!\""]},
-	kayin = {ad = "CAIN, FIRST BLOOD", can = 560, hiz = 48, ruh = 380, saldirilar = ["kaya", "cekic", "hucum", "ciglik"], mermi = "tas",
+	kayin = {ad = "CAIN, FIRST BLOOD", can = 560, carpma = 20, hiz = 48, ruh = 380, saldirilar = ["kaya", "cekic", "hucum", "ciglik"], mermi = "tas",
 		sozler = ["\"Am I my brother's keeper?\"", "\"Silence it! It is screaming from under the soil!\""]},
-	canavar = {ad = "THE MONSTER OF THE WOODS", can = 640, hiz = 62, ruh = 460, saldirilar = ["sicra", "pence", "hucum", "cagir"], mermi = "kan", cagir = "akrep",
+	canavar = {ad = "THE MONSTER OF THE WOODS", can = 580, carpma = 18, hiz = 62, ruh = 460, saldirilar = ["sicra", "pence", "hucum", "cagir"], mermi = "kan", cagir = "akrep",
 		sozler = ["Something between the trees had seen you long ago.", "The forest fell silent."]},
-	nephilim = {ad = "THE FIRST NEPHILIM, KILLER OF HIS MOTHER", can = 740, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
+	nephilim = {ad = "THE FIRST NEPHILIM, KILLER OF HIS MOTHER", can = 840, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
 		sozler = ["\"Mother... you again?\"", "\"Monster. That is what she called me. MONSTER!\""]},
-	kule = {ad = "THE CORPSE TOWER, A THOUSAND CRIES", can = 860, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
+	kule = {ad = "THE CORPSE TOWER, A THOUSAND CRIES", can = 1000, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
 		sozler = ["\"Count us. Count us. Count us.\"", "\"THERE IS ROOM FOR ONE MORE.\""]},
-	azazel = {ad = "AZAZEL, TEACHER OF MAGIC", can = 900, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin"], mermi = "buyu",
+	azazel = {ad = "AZAZEL, TEACHER OF MAGIC", can = 1170, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin", "muhur"], mermi = "buyu",
 		sozler = ["\"Sit. The lesson begins.\"", "\"Creation was a sentence. I corrected it.\""]},
-	baal = {ad = "BAAL, THE PRICE OF ABUNDANCE", can = 1050, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
+	baal = {ad = "BAAL, THE PRICE OF ABUNDANCE", can = 900, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
 		sozler = ["\"You came to ask for abundance. What did you bring in return?\"", "\"One child was missing that night. You fed me stone!\""]},
-	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 1400, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
+	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 1820, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
 		sozler = ["\"One more animal made of earth who aspires to reach the stars.\"", "\"Will you take my life for an animal or two, O my brother?!\""]},
 }
 
@@ -32,7 +33,11 @@ var plan: Array = []            # [[zaman, Callable], ...]
 var pt := 0.0
 var bekle := 1.0
 var son_saldiri := ""
+var onceki := ""                 # beş ve daha çok saldırısı olanlarda son iki saldırı yinelenmez
 var denge := 0.0
+var denge_esik := 150.0
+var korun := 0.0                 # evre değişirken kısa süre az hasar alır
+var son_nefes := false
 var sersem := 0.0
 var yanma := 0.0
 var _yanma_t := 0.0
@@ -63,13 +68,14 @@ func uyan() -> void:
 	poz = 1
 	Ses.cal("kukre", -2, 0.02)
 	dunya.sars(9)
-	dunya.arayuz.soz(b.sozler[0])
+	dunya.arayuz.soz(Dil.c(b.sozler[0]))
 	plan = [[1.3, func(): poz = 0]]
 	pt = 0
 
 func _physics_process(delta: float) -> void:
 	_gorunum()
 	if not uyanik or oldu: return
+	korun -= delta
 	if yanma > 0:
 		yanma -= delta
 		_yanma_t -= delta
@@ -98,7 +104,7 @@ func _physics_process(delta: float) -> void:
 		if _iz <= 0:
 			_iz = 0.05
 			dunya.golge_iz(govde, global_position)
-		if o.merkez().distance_to(merkez()) < yaricap + 9: o.hasar_al(22 * guc, merkez(), 230)
+		if o.merkez().distance_to(merkez()) < yaricap + 9: o.hasar_al(b.get("carpma", 22) * guc, merkez(), 230)
 		_plan_isle(delta)
 		return
 	if not plan.is_empty():
@@ -121,17 +127,26 @@ func _adim(z: float, f: Callable) -> void:
 func _bitir(z: float, dinlen: float) -> void:
 	_adim(z, func():
 		poz = 0
-		bekle = dinlen * (0.7 if evre == 2 else 1.0))
+		bekle = dinlen * (0.45 if son_nefes else (0.7 if evre == 2 else 1.0)))
 	plan.sort_custom(func(x, y): return x[0] < y[0])
 
-func _sec(uzak: float) -> void:
-	var s: Array = b.saldirilar.filter(func(a): return a != son_saldiri)
+## Şu an seçilebilecek saldırılar; hiç boş dönmez.
+func _secenek(uzak: float) -> Array:
+	var s: Array = b.saldirilar.filter(func(a): return a != son_saldiri and (a != onceki or b.saldirilar.size() < 5))          # az saldırılı bossta sıra ezberlenmesin
 	if uzak > 85: s = s.filter(func(a): return a not in ["cekic", "supur", "pence"])
-	if get_tree().get_nodes_in_group("dusman").size() > 2: s.erase("cagir")
-	son_saldiri = s.pick_random()
+	if get_tree().get_nodes_in_group("dusman").size() > 1: s.erase("cagir")          # yardımcılar ölmeden yenisi gelmez
+	return b.saldirilar.filter(func(a): return a != "cagir") if s.is_empty() else s
+
+func _sec(uzak: float) -> void:
+	var yeni: String = _secenek(uzak).pick_random()
+	onceki = son_saldiri
+	son_saldiri = yeni
 	pt = 0
 	plan = []
 	call("_s_" + son_saldiri)
+	if son_nefes and son_saldiri not in ["halka", "sarmal"]:          # her saldırının altına seyrek bir halka
+		_adim(0.5, func(): _halka(9, 66, 11, b.mermi, randf() * TAU))
+		plan.sort_custom(func(x, y): return x[0] < y[0])
 
 func _hazirlan() -> void:
 	poz = 1
@@ -149,7 +164,7 @@ func _halka(n: int, hiz: float, h: float, ne: String, kay := 0.0) -> void:
 # --- Fısıltı ---
 ## Zikzak çizerek sürünür, geçtiği yerde zehir bırakır.
 func _s_surun() -> void:
-	var n := 5 if evre == 2 else 3
+	var n := 4 if evre == 2 else 3
 	var y: float = [-1.0, 1.0].pick_random()
 	for k in n:
 		var z := k * 0.72
@@ -161,7 +176,7 @@ func _s_surun() -> void:
 			poz = 2
 			atilma_h = 0.32
 			Ses.cal("yuvarlan", -4)
-			dunya.tehlike(merkez(), 22, 0.7, 12 * guc, null, 2.5))
+			dunya.tehlike(merkez(), 22, 0.7, 9 * guc, null, 2.0))
 	_bitir(n * 0.72 + 0.1, 1.1)
 
 ## Yere düşen yasak meyveler: patlayınca tohum saçar.
@@ -212,7 +227,7 @@ func _s_sicra() -> void:
 		_adim(z, func():
 			_hazirlan()
 			yer[0] = dunya.hedef()
-			dunya.tehlike(yer[0], 40, 0.85 / (1.2 if evre == 2 else 1.0), 26 * guc))
+			dunya.tehlike(yer[0], 40, 0.85 / (1.2 if evre == 2 else 1.0), 21 * guc))
 		_adim(z + 0.5, func():
 			poz = 2
 			atilma = (yer[0] - merkez()) / 0.3
@@ -286,6 +301,19 @@ func _s_gudum() -> void:
 			m.gudum = 1.5
 			m.omur = 3.2)
 	_bitir(1.0 + (9 if evre == 2 else 6) * 0.2, 1.2)
+
+## Oyuncunun çevresine tek açığı olan bir mühür çizer, sonra ortasını patlatır: açıktan çık ya da halka sönünce yuvarlan.
+func _s_muhur() -> void:
+	_hazirlan()
+	for k in evre:
+		_adim(0.2 + k * 1.5, func():
+			var m := dunya.hedef()
+			var acik := randi() % 9
+			for j in 9:
+				if j != acik: dunya.tehlike(m + Vector2.from_angle(TAU * j / 9) * 46, 17, 0.8, 18 * guc)
+			dunya.tehlike(m, 32, 1.35, 22 * guc))
+		_adim(1.0 + k * 1.5, func(): poz = 2)
+	_bitir(0.3 + evre * 1.5, 0.9)
 
 # --- Nephilim ---
 func _s_cekic() -> void:
@@ -365,7 +393,7 @@ func _s_sarmal() -> void:
 	for i in 26:
 		_adim(0.7 + i * 0.09, func():
 			if i % 4 == 0: Ses.cal("buyu", -14)
-			for j in kol: _ates(kay + y * i * 0.19 + TAU * j / kol, 88, 13, b.mermi))
+			for j in kol: _ates(kay + y * i * 0.19 + TAU * j / kol, 88, 11 if tur == "baal" else 13, b.mermi))
 	_bitir(3.6, 1.1)
 
 func _s_alev() -> void:
@@ -424,7 +452,11 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 	if sersem > 0 and not sessiz:
 		n *= 1.6 + Oyun.stat("infaz")
 		kritik = true
+	if korun > 0 and n < 9999: n *= 0.2
 	can -= n
+	if n < 9999:                        # evre eşiği atlanmaz
+		if evre == 1: can = maxf(can, can_en * 0.499)
+		elif tur == "lucifer" and not son_nefes: can = maxf(can, can_en * 0.249)
 	dunya.sayi(merkez() + Vector2(randf_range(-10, 10), -14), str(int(ceil(n))), Color("ffd84a") if kritik else Color("f0e4c3"))
 	if not sessiz:
 		parla()
@@ -432,16 +464,19 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 		dunya.parca(merkez(), Color("a32c33"), 8, 0)
 		if sersem <= 0:
 			denge += denge_h
-			if denge >= 150 and atilma_h <= 0:
+			if denge >= denge_esik and atilma_h <= 0:
 				denge = 0
+				denge_esik *= 1.1
 				sersem = 2.4
 				plan = []
 				poz = 0
 				bekle = 0.4
-				dunya.sayi(merkez() + Vector2(0, -34), "GUARD BROKEN", Color("ffd84a"))
+				dunya.sayi(merkez() + Vector2(0, -34), Dil.c("GUARD BROKEN"), Color("ffd84a"))
 	if can <= 0: _ol()
-	elif evre == 1 and can < can_en * 0.5:
+	elif (evre == 1 and can < can_en * 0.5) or (tur == "lucifer" and not son_nefes and can < can_en * 0.25):
+		if evre == 2: son_nefes = true
 		evre = 2
+		korun = 1.2
 		sersem = 0
 		atilma_h = 0
 		plan = []
@@ -449,7 +484,7 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 		poz = 1
 		Ses.cal("kukre", 0, 0.02)
 		dunya.sars(10)
-		dunya.arayuz.soz(b.sozler[1])
+		dunya.arayuz.soz(Dil.c("\"Then fall with me!\"") if son_nefes else Dil.c(b.sozler[1]))
 		_halka(16, 70, 12, b.mermi)
 		_bitir(1.2, 0.4)
 
@@ -468,4 +503,4 @@ func _gorunum() -> void:
 	# oyuncu arkada kalınca saydamlaş ki kaybolmasın
 	var f := dunya.oyuncu.position - position if dunya.oyuncu else Vector2.ZERO
 	govde.self_modulate.a = move_toward(govde.self_modulate.a, 0.5 if f.y < 0 and f.y > -66 and absf(f.x) < 34 else 1.0, 0.08)
-	govde.modulate = Color(0.6, 0.6, 0.9) if sersem > 0 else (Color(1.25, 0.9, 0.9) if evre == 2 else Color.WHITE)
+	govde.modulate = Color(0.6, 0.6, 0.9) if sersem > 0 else (Color(1.5, 0.75, 0.85) if son_nefes else (Color(1.25, 0.9, 0.9) if evre == 2 else Color.WHITE))

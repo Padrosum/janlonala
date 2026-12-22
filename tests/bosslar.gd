@@ -26,6 +26,12 @@ func _kos() -> void:
 		w.oyuncu.position = w.boss_alani.get_center() + Vector2(0, 60)
 		await sn(1.6)
 		bak("%d. kat %s uyandı, can %d" % [i + 1, b.tur, b.can_en], b.uyanik and is_equal_approx(b.can_en, b.b.can))
+		for p in b.b.saldirilar:
+			for q in b.b.saldirilar:
+				for uzak in [10.0, 200.0]:
+					b.son_saldiri = p
+					b.onceki = q
+					if b._secenek(uzak).is_empty() or p in b._secenek(uzak): bak("%s: %s/%s sonrası %d uzakta saldırı seçemiyor" % [b.tur, q, p, uzak], false)
 		for e in [1, 2]:
 			b.evre = e
 			for s: String in b.b.saldirilar:
@@ -47,6 +53,15 @@ func _kos() -> void:
 					bak("%s / %s evre %d: iz %d, kare %d, konum %s" % [b.tur, s, e, iz, bekle, b.position], false)
 				for d in get_tree().get_nodes_in_group("dusman"):
 					if d is Dusman: d.free()
+		b.evre = 1
+		b.sersem = 0
+		b.can = b.can_en
+		b.vurul(5000, Vector2.ZERO, 0)
+		if b.evre != 2 or not is_equal_approx(b.can, b.can_en * 0.499): bak("%s tek vuruşta evre atlamaz" % b.tur, false)
+		if b.tur == "lucifer":
+			b.korun = 0
+			b.vurul(5000, Vector2.ZERO, 0)
+			bak("Lucifer son nefes", b.son_nefes and not b.oldu and is_equal_approx(b.can, b.can_en * 0.249))
 		b.vurul(999999, Vector2.ZERO, 0)
 		await sn(3.2)
 		var g := get_tree().get_nodes_in_group("etkilesim").filter(func(x): return x.tur == "ganimet" and w.boss_alani.has_point(x.position)).map(func(x): return x.esya.ad)

@@ -51,7 +51,13 @@ const ILKELER := {
 	korkma = {ad = "Fear Not!", aciklama = "Once, when you die, you rise with half your health.", st = {diril = 1}, tek = true},
 }
 
-const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, dugme = 1.0}
+## Aynı ilke bir inişte en çok bu kadar kez alınır (`tek` olanlar bir kez).
+const ILKE_SINIR := 2
+
+## Beden: ocakta ruhla kalıcı büyüyen can ve dayanıklılık. ad -> [stat artışı, azami seviye, ilk bedel]
+const BEDEN := {can = [8, 10, 60], dayan = [6, 10, 60]}
+
+const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, dugme = 1.0, saydam = 1.0, solak = false, yer = {}, dil = ""}
 
 # --- kalıcı (yuva başına) ---
 var yuva := 1
@@ -60,6 +66,7 @@ var koken := "tas"
 var gorunus := Gorunus.varsayilan()
 var ruh := 0
 var kul := 0                     # parçalanan eşyadan çıkan; örste harcanır
+var beden := {can = 0, dayan = 0}   # BEDEN seviyeleri
 var agac := {}                   # Yasak Ağaç: "dal.düğüm" -> rütbe
 var canta: Array = []
 var silahlar: Array = [null, null]
@@ -84,7 +91,7 @@ var can := 100.0
 var testi := 3
 var dirildi := false
 
-var ayar := VARSAYILAN_AYAR.duplicate()
+var ayar := VARSAYILAN_AYAR.duplicate(true)
 var arg := {}
 var onek := "kayit"
 var yuklu := false
@@ -150,6 +157,7 @@ func hesapla() -> void:
 	_topla(KOKEN[koken].st, 1)
 	for d in Agac.DAL.size():
 		for i in Agac.DAL[d].dugum.size(): _topla(Agac.DAL[d].dugum[i].st, int(agac.get(Agac.kimlik(d, i), 0)))
+	for b: String in BEDEN: _topla({b: BEDEN[b][0]}, beden[b])
 	for i: String in ilkeler: _topla(ILKELER[i].st, 1)
 	for p in pasif.slice(0, pasif_sayisi()):
 		if p != null: _topla(Esya.statlar(p), 1)
@@ -263,6 +271,17 @@ func agac_al(d: int, i: int) -> bool:
 	kaydet()
 	return true
 
+func beden_bedeli(ad: String) -> int: return int(BEDEN[ad][2] * (1.0 + 0.45 * beden[ad]))
+
+func beden_al(ad: String) -> bool:
+	if beden[ad] >= BEDEN[ad][1] or ruh < beden_bedeli(ad): return false
+	ruh -= beden_bedeli(ad)
+	beden[ad] += 1
+	hesapla()
+	if ad == "can": can = minf(can_max(), can + BEDEN.can[0])
+	kaydet()
+	return true
+
 func agac_sifirla() -> void:
 	ruh += Agac.harcanan(agac)
 	agac = {}
@@ -296,7 +315,7 @@ func _sirala() -> void:
 		while sira == range(KATLAR.size()): sira.shuffle()
 
 func kat_bilgi(k := kat) -> Dictionary: return KATLAR[sira[k / 2]]
-func kat_alt(k := kat) -> String: return kat_bilgi(k).alt2 if k % 2 else kat_bilgi(k).alt
+func kat_alt(k := kat) -> String: return Dil.c(kat_bilgi(k).alt2 if k % 2 else kat_bilgi(k).alt)
 func boss_kati(k := kat) -> bool: return k % 2 == 1
 func son_kat() -> bool: return kat >= KAT_SAYISI - 1
 ## Mit parçasının sırası: bölge ve katın bölgedeki yeri
@@ -313,8 +332,17 @@ func ilke_sec(ad: String) -> void:
 	hesapla()
 	if ILKELER[ad].st.has("testi"): testi += 1
 
+func ilke_siniri(ad: String) -> int: return 1 if ILKELER[ad].get("tek", false) else ILKE_SINIR
+
+## Eski kayıtlardaki fazlalıkları at.
+func _ilke_kirp(l: Array) -> Array:
+	var s := []
+	for i in l:
+		if ILKELER.has(i) and s.count(i) < ilke_siniri(i): s.append(i)
+	return s
+
 func ilke_onerileri(adet := 3) -> Array:
-	var h: Array = ILKELER.keys().filter(func(m): return not (ILKELER[m].get("tek", false) and m in ilkeler))
+	var h: Array = ILKELER.keys().filter(func(m): return ilkeler.count(m) < ilke_siniri(m))
 	h.shuffle()
 	return h.slice(0, adet)
 
@@ -358,6 +386,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	gorunus = gorunus_
 	ruh = eski_ruh
 	kul = 0
+	beden = {can = 0, dayan = 0}
 	agac = {}
 	canta = []
 	silahlar = [Esya.silah(KOKEN[koken].silah), null]
@@ -387,7 +416,7 @@ func kaydet() -> void:
 	if iniste and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
 		k = {kat = kat, ruh = ruh}
 		r = 0
-	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, agac = agac, canta = canta, silahlar = silahlar, el = el,
+	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, silahlar = silahlar, el = el,
 		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
@@ -407,11 +436,13 @@ func yukle(y: int) -> bool:
 				iade += int(60 * pow(1.18, n))
 				n += 1
 		for s in d.get("acik", []): iade += {mizrak = 250, gurz = 350}.get(s, 0)
-		yeni_oyun(y, "Nameless", "tas", Gorunus.varsayilan(), iade)
+		yeni_oyun(y, Dil.c("Nameless"), "tas", Gorunus.varsayilan(), iade)
 	else:
-		yeni_oyun(y, str(d.get("isim", "Nameless")), d.koken if KOKEN.has(d.get("koken", "")) else "tas", Gorunus.duzelt(d.get("gorunus", {})), int(d.get("ruh", 0)))
+		yeni_oyun(y, str(d.get("isim", Dil.c("Nameless"))), d.koken if KOKEN.has(d.get("koken", "")) else "tas", Gorunus.duzelt(d.get("gorunus", {})), int(d.get("ruh", 0)))
 		kul = int(d.get("kul", 0))
 		for k: String in d.get("agac", {}): agac[k] = int(d.agac[k])
+		var bd: Dictionary = d.get("beden", {})
+		for b: String in BEDEN: beden[b] = clampi(int(bd.get(b, 0)), 0, BEDEN[b][1])
 		canta = d.get("canta", []).map(Esya.duzelt).filter(func(e): return not e.is_empty())
 		silahlar = _yuvalar(d.get("silahlar", []), 2)
 		pasif = _yuvalar(d.get("pasif", []), 3)
@@ -423,7 +454,7 @@ func yukle(y: int) -> bool:
 	var k: Dictionary = d.get("kalinti", {})
 	kalinti = {kat = int(k.kat), ruh = int(k.ruh)} if k.has("kat") and k.has("ruh") else {}
 	var dv: Dictionary = d.get("devam", {})
-	devam = {kat = clampi(int(dv.kat), 0, KAT_SAYISI - 1), ilkeler = dv.get("ilkeler", []).filter(func(i): return ILKELER.has(i)), dirildi = bool(dv.get("dirildi", false))} if dv.has("kat") else {}
+	devam = {kat = clampi(int(dv.kat), 0, KAT_SAYISI - 1), ilkeler = _ilke_kirp(dv.get("ilkeler", [])), dirildi = bool(dv.get("dirildi", false))} if dv.has("kat") else {}
 	dongu = int(d.get("dongu", 0))
 	var sr: Array = d.get("sira", []).map(func(x): return int(x))
 	var srt := sr.duplicate()
@@ -464,9 +495,12 @@ func _ayar_yukle() -> void:
 		if d is Dictionary:
 			for k: String in ayar:
 				if d.has(k): ayar[k] = d[k]
+	if arg.has("dil"): ayar.dil = arg.dil
+	elif ayar.dil not in ["en", "tr"]: ayar.dil = "tr" if arg.is_empty() and OS.get_locale_language() == "tr" else "en"          # ilk açılış: sistem dili
 	ayar_uygula()
 
 func ayar_uygula() -> void:
+	Dil.turkce = ayar.dil == "tr"
 	if AudioServer.bus_count < 3:
 		for ad in ["Muzik", "Efekt"]:
 			AudioServer.add_bus()

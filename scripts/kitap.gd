@@ -25,7 +25,7 @@ func geri() -> void: _geri.call()
 func kur_ekran() -> void:
 	karart = 0.95
 	get_child(0).color.a = 0.95
-	baslik("BOOK", "The New Creation")
+	baslik(Dil.c("BOOK"), Dil.c("The New Creation"))
 	var liste := Kit.kutu(true, 6)
 	var okunan: Array = Oyun.okunan
 	if not Oyun.yuklu:
@@ -42,14 +42,14 @@ func kur_ekran() -> void:
 			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			liste.add_child(d)
 			if not ilk and acik: ilk = d
-	liste.add_child(Kit.etiket("THE FALLEN", 22, Kit.ALTIN))
+	liste.add_child(Kit.etiket(Dil.c("THE FALLEN"), 22, Kit.ALTIN))
 	var yenilen: Array = Oyun.yenilen
 	if not Oyun.yuklu:                                      # ana menüden: bütün kayıtlardaki zaferler
 		yenilen = []
 		for y in [1, 2, 3]: yenilen += Oyun.ozet(y).get("yenilen", [])
 	for v: String in VARLIK:
 		var acik: bool = v in yenilen
-		liste.add_child(Kit.dugme(VARLIK[v][0] if acik else "???", func(): ac(VARLIK[v][0], VARLIK[v][1]), 380, acik, 23))
+		liste.add_child(Kit.dugme(Dil.c(VARLIK[v][0]) if acik else "???", func(): ac(Dil.c(VARLIK[v][0]), Dil.c(VARLIK[v][1])), 380, acik, 23))
 	var sk := ScrollContainer.new()
 	sk.custom_minimum_size = Vector2(410, 610 if Kit.mobil else 560)
 	sk.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -62,8 +62,8 @@ func kur_ekran() -> void:
 	_kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_kay.add_child(_govde)
 	koy(Kit.cerceve(_kay), Vector2(510, 135))
-	koy(Kit.dugme("Back", geri, 200, true, 28), Vector2(1206, 40) if Kit.mobil else Vector2(50, 746))
-	if not ilk: ac("Closed pages", "The Book opens as you descend. Every floor holds a piece of the myth.")
+	koy(Kit.dugme(Dil.c("Back"), geri, 200, true, 28), Vector2(1206, 40) if Kit.mobil else Vector2(50, 746))
+	if not ilk: ac(Dil.c("Closed pages"), Dil.c("The Book opens as you descend. Every floor holds a piece of the myth."))
 	if ilk:
 		ilk.pressed.emit()
 		Kit.odakla(ilk)
@@ -71,7 +71,7 @@ func kur_ekran() -> void:
 ## Markdown başlıklarından [başlık, metin] listesi; metin boşsa çağ adı.
 static func bolumler() -> Array:
 	var b: Array = []
-	for s in FileAccess.get_file_as_string("res://lore/new-creation.md").split("\n"):
+	for s in FileAccess.get_file_as_string("res://lore/%s.md" % ("yeni-yaratilis" if Dil.turkce else "new-creation")).split("\n"):
 		if s.begins_with("### "): b.append([s.substr(4).strip_edges(), ""])
 		elif s.begins_with("## "): b.append([s.substr(3).strip_edges(), ""])
 		elif s.strip_edges() != "" and not b.is_empty(): b[-1][1] += ("\n\n" if b[-1][1] != "" else "") + s.strip_edges()

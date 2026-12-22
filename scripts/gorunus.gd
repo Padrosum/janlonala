@@ -31,7 +31,7 @@ static func secenek_sayisi(parca: String) -> int:
 	return BASLAR.size() if parca == "bas" else RENK[parca].size()
 
 static func ad(parca: String, i: int) -> String:
-	return BASLAR[i] if parca == "bas" else RENK[parca][i][0]
+	return Dil.c(BASLAR[i] if parca == "bas" else RENK[parca][i][0])
 
 static func rastgele() -> Dictionary:
 	var g := {}

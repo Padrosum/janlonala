@@ -52,7 +52,8 @@ func _kos() -> void:
 	await sn(0.4)
 	bak("çubuk sağa yürütür", o.position.x > bas.x + 10 and absf(o.position.y - bas.y) < 2)
 	surukle(0, Vector2(500, 600))
-	bak("parmak uzaklaşınca taban izler", dk._taban.x > 400 and is_equal_approx(dk.yon.x, 1.0))
+	await sn(0.05)
+	bak("parmak uzaklaşınca taban izler", dk.cubuk._base.global_position.x + Dokunma.CUBUK > 380 and dk.yon.x > 0.99)
 	# çubuk basılıyken ikinci parmakla yuvarlan
 	await sn(0.1)
 	dokun(1, l.yuvarlan[0], true)
@@ -60,6 +61,7 @@ func _kos() -> void:
 	bak("yürürken yuvarlanma", o.durum == Oyuncu.D.YUVARLAN and o.yuvarlan_yon.x > 0.9)
 	dokun(1, l.yuvarlan[0], false)
 	dokun(0, Vector2(500, 600), false)
+	await sn(0.05)
 	bak("bırakınca durur", dk.yon == Vector2.ZERO)
 	await sn(1.2)
 	# düşman yokken vuruş yürünen yöne gider
@@ -89,8 +91,25 @@ func _kos() -> void:
 	await sn(1.6)
 	bak("nişan yakındaki düşmana döner, basılı tutmak kombo sürdürür", o.bakis.x < 0 and (not is_instance_valid(d) or d.can < can - Esya.silah_hasari(Oyun.silah())))
 	dokun(2, l.hafif[0], false)
+	bak("nişan alınan düşman işaretlenir", not is_instance_valid(d) or d.oldu or dk.hedef == d)
+	await sn(0.9)
+	# saldırı düğmesinden sürükleyince nişan elle: düşman solda, vuruş yukarı
+	d = ana.dunya.dusman_ekle("ceset", o.position + Vector2(-30, 0), false)
+	dokun(2, l.hafif[0], true)
+	surukle(2, l.hafif[0] + Vector2(0, -70))
+	await sn(0.6)
+	bak("saldırı düğmesinden sürüklemek elle nişan alır", dk.nisan == Vector2.UP and o.bakis.dot(Vector2.UP) > 0.97)
+	dokun(2, l.hafif[0] + Vector2(0, -70), false)
+	bak("bırakınca kendiliğinden nişana döner", dk.nisan == Vector2.ZERO)
 	for x in get_tree().get_nodes_in_group("dusman"): x.free()
 	await sn(1.5)
+	# boş yerde kaydırınca o yöne yuvarlan; yavaş sürükleme sayılmaz
+	dokun(4, Vector2(760, 330), true)
+	surukle(4, Vector2(760, 250))
+	await sn(0.06)
+	bak("kaydırınca o yöne yuvarlanır", o.durum == Oyuncu.D.YUVARLAN and o.yuvarlan_yon.dot(Vector2.UP) > 0.97)
+	dokun(4, Vector2(760, 250), false)
+	await sn(1.2)
 	dokun(2, l.agir[0], true)
 	await sn(0.08)
 	bak("ağır saldırı", o.durum == Oyuncu.D.SALDIRI and o.agir)
@@ -146,6 +165,34 @@ func _kos() -> void:
 	ar.panel.al(1, 0)
 	bak("ağaç: ikincisi alır", Oyun.ruh < 5000)
 	ar.kapat()
+	# düğme düzeni: taşı, çakışanı geri al, sol el, kayıt biçimi
+	ar.ekran_ac(DugmeDuzeni.new().kur(ar.kapat))
+	await sn(0.05)
+	var ilk: Vector2 = dk.dugmeler(true).ic[0]
+	dokun(0, ilk, true)
+	surukle(0, ilk + Vector2(-90, -60))
+	dokun(0, ilk + Vector2(-90, -60), false)
+	bak("düğme taşınır", dk.dugmeler(true).ic[0].distance_to(ilk + Vector2(-90, -60)) < 1)
+	var yeni: Vector2 = dk.dugmeler(true).ic[0]
+	dokun(0, yeni, true)
+	surukle(0, dk.dugmeler(true).agir[0])
+	dokun(0, dk.dugmeler(true).agir[0], false)
+	bak("üst üste bırakılan düğme geri döner", dk.dugmeler(true).ic[0].distance_to(yeni) < 1)
+	Oyun.ayar.solak = true
+	bak("sol el: düğmeler sola geçer", dk.dugmeler(true).values().all(func(b): return b[0].x < ar.W / 2 and b[0].x - b[1] >= 0))
+	ar.kapat()
+	await sn(0.1)
+	dokun(0, Vector2(1200, 600), true)
+	surukle(0, Vector2(1100, 600))
+	await sn(0.05)
+	bak("sol el: çubuk sağda çalışır", dk.yon.x < -0.99)
+	dokun(0, Vector2(1100, 600), false)
+	Oyun.ayar = JSON.parse_string(JSON.stringify(Oyun.ayar))
+	bak("düzen kayıttan aynı döner", dk.dugmeler(true).ic[0].x < ar.W / 2 and Dokunma.yeri("ic").distance_to(dk.koseye(dk.dugmeler(true).ic[0])) < 1)
+	Oyun.ayar.merge({solak = false, yer = {}, dugme = 1.3}, true)
+	l = dk.dugmeler()
+	bak("en büyük boyda ekranda ve çakışmıyor", l.values().all(func(b): return b[0].x + b[1] <= ar.W and b[0].x - b[1] > ar.W * 0.46) and l.keys().all(func(p): return l.keys().all(func(q): return p == q or l[p][0].distance_to(l[q][0]) >= l[p][1] + l[q][1])))
+	Oyun.ayar.dugme = 1.0
 	# kumanda
 	var j := InputEventJoypadButton.new()
 	j.pressed = true

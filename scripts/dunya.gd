@@ -159,6 +159,7 @@ func _yerlestir() -> void:
 		nesne("semyaza", _p(Vector2i(19, 10)))
 		nesne("agac", _p(Vector2i(6, 11)) + Vector2(4, 0))
 		nesne("ayna", _p(Vector2i(16, 7)))
+		nesne("beden", _p(Vector2i(15, 10)))
 		return
 	nesne("cikis", _p(z.odalar[0].orta + Vector2i(-3, -2)))
 	for h in z.testiler: nesne("testi", _p(h))
@@ -209,7 +210,7 @@ func _yol_ac() -> void:
 	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
 	nesne("cikis", o + Vector2(-56, 0))
 	nesne("merdiven", o + Vector2(56, 0))
-	arayuz.duyuru("THE WAY IS OPEN", Color("f3cf72"), 2.0, "The warden has fallen")
+	arayuz.duyuru(Dil.c("THE WAY IS OPEN"), Color("f3cf72"), 2.0, Dil.c("The warden has fallen"))
 	Ses.cal("kapi", -4)
 
 func dusman_ekle(tur: String, p: Vector2, elit: bool) -> Dusman:
@@ -310,7 +311,7 @@ func boss_oldu(b: Boss) -> void:
 	parca(b.merkez(), Color("c5f5dc"), 70, -30)
 	ruh_uc(b.merkez(), int(b.b.ruh * b.olcek))
 	arayuz.boss_goster(null)
-	arayuz.duyuru("THE SHADOW HAS LIFTED" if Oyun.son_kat() else "THE GATE IS OPEN", Color("f3cf72"), 3.0)
+	arayuz.duyuru(Dil.c("THE SHADOW HAS LIFTED") if Oyun.son_kat() else Dil.c("THE GATE IS OPEN"), Color("f3cf72"), 3.0)
 	_sis_govde.queue_free()
 	_sis.queue_free()
 	Oyun.can = Oyun.can_max()
@@ -339,7 +340,7 @@ func dinlen(n: Nesne) -> void:
 	Oyun.testi = Oyun.testi_max()
 	oyuncu.zehir = 0
 	parca(n.global_position + Vector2(0, -10), Color("f7a52b"), 30, -50)
-	arayuz.duyuru("THE HEARTH BURNS", Color("f7a52b"), 1.6)
+	arayuz.duyuru(Dil.c("THE HEARTH BURNS"), Color("f7a52b"), 1.6)
 	for d in get_tree().get_nodes_in_group("dusman"):
 		if d is Dusman:
 			d.oldu = false
@@ -371,12 +372,12 @@ func en_yakin_dusman(p: Vector2, menzil: float) -> Canli:
 	return en
 
 ## Dokunmatik nişan: yakındakini seçer, yürünen yöndekini kayırır.
-func nisan_hedefi(p: Vector2, yon: Vector2, menzil: float) -> Canli:
+func nisan_hedefi(p: Vector2, yon: Vector2, menzil: float, onceki = null) -> Canli:
 	var en: Canli = null
 	var puan := INF
 	for d in get_tree().get_nodes_in_group("dusman"):
 		var f: Vector2 = d.merkez() - p
-		var s := f.length() - 45.0 * f.normalized().dot(yon)
+		var s := f.length() - 45.0 * f.normalized().dot(yon) - (16.0 if is_same(d, onceki) else 0.0)          # hedef iki düşman arasında titremesin
 		if f.length() < menzil and not d.oldu and s < puan and gorus(p, d.merkez()):
 			puan = s
 			en = d
@@ -643,7 +644,7 @@ func ganimet_dusur(d: Dusman) -> void:
 	elif randf() < 0.22:
 		var k := randi_range(1, 3) + Oyun.kat / 2
 		Oyun.kul += k
-		sayi(d.merkez() + Vector2(0, -8), "+%d ash" % k, Color("9a97a3"))
+		sayi(d.merkez() + Vector2(0, -8), Dil.c("+%d ash") % k, Color("9a97a3"))
 
 func _sahip(ad: String) -> bool:
 	return (Oyun.canta + Oyun.silahlar + Oyun.pasif + [Oyun.etkin]).any(func(e): return e != null and e.ad == ad)
