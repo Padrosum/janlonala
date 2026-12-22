@@ -57,7 +57,7 @@ func _kos() -> void:
 	bak("ilk oyun sırası mitin sırası", gorulen == Oyun.KATLAR.map(func(k): return k.boss))
 	bak("zafer: Yeni Oyun+1, kat kaydı sıfırlandı", ana.dunya.esik and Oyun.dongu == 1 and Oyun.en_derin == 0 and Oyun.yenilen.size() == 8)
 	var d: Button = ana.arayuz.panel.find_children("*", "Button", true, false)[0]
-	bak("panelde Yeni Oyun+ düğmesi", d.text.begins_with("Yeni Oyun+1"))
+	bak("panelde Yeni Oyun+ düğmesi", d.text.begins_with("New Game+1"))
 	d.pressed.emit()
 	await sn(1.7)
 	bak("Yeni Oyun+ başladı", Oyun.iniste and Oyun.kat == 0 and ana.dunya.z.bolge == Oyun.sira[0])

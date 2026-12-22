@@ -31,4 +31,4 @@ func koy(c: Control, p: Vector2) -> Control:
 	add_child(c)
 	return c
 
-func servet() -> String: return "Ruh %d     Kül %d" % [Oyun.ruh, Oyun.kul]
+func servet() -> String: return "Souls %d     Ash %d" % [Oyun.ruh, Oyun.kul]

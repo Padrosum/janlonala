@@ -1,5 +1,5 @@
 extends "res://tests/akis.gd"
-## Menü "Geri" düğmeleri ve zindandan dönüş.  godot --headless -- --donus [--foto=/klasor]
+## Menü "Back" düğmeleri ve zindandan dönüş.  godot --headless -- --donus [--foto=/klasor]
 ## Düğmelere gerçekten basar; ekranlara arka kapıdan girmez.
 
 func bas(yazi: String) -> bool:
@@ -21,52 +21,52 @@ func foto(ad: String) -> void:
 func _kos() -> void:
 	var ar = ana.arayuz
 	await sn(0.2)
-	for e in ["Kitap", "Ayarlar"]:
+	for e in ["Book", "Settings"]:
 		for yol in ["düğme", "Esc"]:
 			bas(e)
 			await sn(0.1)
 			var acildi: bool = not ar.panel is AnaMenu
 			if yol == "Esc": esc()
-			else: bas("Geri")
+			else: bas("Back")
 			await sn(0.1)
 			bak("%s açılıp %s ile geri döndü" % [e, yol], acildi and ar.panel is AnaMenu)
-	bas("Yeni Oyun")
-	bas("Geri")
-	bak("Yeni Oyun > Geri", bas("Yeni Oyun"))
+	bas("New Game")
+	bas("Back")
+	bak("Yeni Oyun > Geri", bas("New Game"))
 	bas("1.")
 	await sn(0.1)
-	bas("Vazgeç")
+	bas("Cancel")
 	await sn(0.1)
 	bak("Karakter yaratma > Vazgeç", ar.panel is AnaMenu)
-	bas("Yeni Oyun")
+	bas("New Game")
 	bas("1.")
 	await sn(0.1)
-	bas("Uyan")
+	bas("Awaken")
 	await sn(1.6)
-	bas("Geç")
-	for e in ["Kitap", "Ayarlar", "Nasıl"]:
+	bas("Skip")
+	for e in ["Book", "Settings", "How"]:
 		esc()
 		await sn(0.1)
 		bas(e)
 		await sn(0.1)
-		bas("Tamam" if e == "Nasıl" else "Geri")
+		bas("Got it" if e == "How" else "Back")
 		await sn(0.1)
-		bak("Duraklat > %s > geri" % e, bas("Devam et"))
+		bak("Duraklat > %s > geri" % e, bas("Resume"))
 	# girişten dönüş
 	bul("kapi").kullan()
 	await sn(1.7)
 	bak("ilk inişte mit parçası okundu", ar.panel is Lore and Oyun.okunan == [0])
 	await sn(2.3)
 	foto("mit")
-	bas("Yürü")
+	bas("Walk on")
 	Oyun.ruh = 300
 	Oyun.ilke_sec("ofke")
 	await sn(3.0)
 	foto("giris")
 	bul("cikis").kullan()
-	bak("Kal deyince kalındı", bas("Kal") and Oyun.iniste)
+	bak("Kal deyince kalındı", bas("Stay") and Oyun.iniste)
 	bul("cikis").kullan()
-	bas("Dön")
+	bas("Return")
 	await sn(1.7)
 	bak("girişten dönüş: ruhlar seninle, iniş bitti", ana.dunya.esik and Oyun.ruh == 300 and Oyun.devam.is_empty() and Oyun.ilkeler.is_empty() and Oyun.olum == 0)
 	# bekçi, sonraki kat, dönüş ve kat seçimi
@@ -85,7 +85,7 @@ func _kos() -> void:
 	foto("bekci")
 	bul("merdiven").kullan()
 	await sn(1.7)
-	bas("Yürü")
+	bas("Walk on")
 	bak("2. katta boss var", Oyun.kat == 1 and ana.dunya.boss != null and Oyun.okunan == [0, 1])
 	w = ana.dunya
 	w.oyuncu.position = w.boss_alani.get_center() + Vector2(0, 50)
@@ -95,22 +95,22 @@ func _kos() -> void:
 	foto("boss")
 	var r := Oyun.ruh
 	get_tree().get_nodes_in_group("etkilesim").filter(func(n): return n.tur == "cikis" and w.boss_alani.has_point(n.position))[0].kullan()
-	bas("Dön")
+	bas("Return")
 	await sn(1.7)
 	bak("boss sonrası dönüş", ana.dunya.esik and Oyun.ruh == r)
 	bak("devam ve kat kaydı kayıttan döndü", Oyun.yukle(1) and Oyun.devam == {kat = 2, ilkeler = ["ofke"], dirildi = false} and Oyun.en_derin == 2 and Oyun.ruh == r)
 	bul("kapi").kullan()
-	bak("kapı kat seçtiriyor: üçü açık, dördüncüsü kapalı", ar.panel is KatSec and not bas("4. kat"))
+	bak("kapı kat seçtiriyor: üçü açık, dördüncüsü kapalı", ar.panel is KatSec and not bas("Floor 4"))
 	await sn(0.2)
 	foto("kapi")
-	bas("Kaldığın")
+	bas("Where you")
 	await sn(1.7)
-	bas("Yürü")
+	bas("Walk on")
 	bak("3. kattan ilkelerle devam", Oyun.iniste and Oyun.kat == 2 and Oyun.ilkeler == ["ofke"] and Oyun.devam.is_empty())
 	ana.vazgec()
 	await sn(1.7)
 	bul("kapi").kullan()
-	bas("2. kat")
+	bas("Floor 2")
 	await sn(1.7)
 	bak("seçilen kata inildi", Oyun.iniste and Oyun.kat == 1 and Oyun.ilkeler.is_empty() and ana.dunya.boss.tur == "fisilti")
 	print("DÖNÜŞ: %d hata" % hata)

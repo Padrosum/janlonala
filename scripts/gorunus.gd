@@ -2,25 +2,25 @@ class_name Gorunus
 extends RefCounted
 ## Karakter kişileştirme: baş çeşidi + beş renk. Sprite'taki anahtar renkler seçilenlerle değiştirilir.
 
-const BASLAR := ["Kukuleta", "Uzun saç", "Kısa saç", "Miğfer", "Boynuzlu maske"]
-const PARCALAR := [["bas", "Baş"], ["pelerin", "Pelerin"], ["atki", "Atkı"], ["ten", "Ten"], ["sac", "Saç"], ["goz", "Göz"]]
+const BASLAR := ["Hood", "Long hair", "Short hair", "Helmet", "Horned mask"]
+const PARCALAR := [["bas", "Head"], ["pelerin", "Cloak"], ["atki", "Scarf"], ["ten", "Skin"], ["sac", "Hair"], ["goz", "Eyes"]]
 const ANAHTAR := {
 	pelerin = ["3d1220", "6e1b2a", "a32c33", "d1503f"], atki = ["151a45", "22307a", "3452b4", "6a8fe0"],
 	ten = ["6b3f2e", "96603f", "c48a5c", "e6b98a"], sac = ["1c1410", "33241b", "4d3828", "6b5038"], goz = ["f3cf73"],
 }
 const KUMAS := [
-	["Kan", "3d1220", "6e1b2a", "a32c33", "d1503f"], ["Gökyüzü", "151a45", "22307a", "3452b4", "6a8fe0"],
-	["Kül", "232129", "3c3a45", "5f5c69", "8d8996"], ["Bahçe", "16281c", "28482c", "42713c", "77a354"],
-	["Kemik", "5a4a48", "8f7d6c", "c9b795", "f0e4c3"], ["Alaca", "221430", "432457", "6f3d86", "a368b4"],
-	["Güneş", "4f2c12", "8a4f1a", "cd8a2c", "f5c95c"], ["Gece", "0f0c16", "1c1826", "2d2839", "494257"],
+	["Blood", "3d1220", "6e1b2a", "a32c33", "d1503f"], ["Sky", "151a45", "22307a", "3452b4", "6a8fe0"],
+	["Ash", "232129", "3c3a45", "5f5c69", "8d8996"], ["Garden", "16281c", "28482c", "42713c", "77a354"],
+	["Bone", "5a4a48", "8f7d6c", "c9b795", "f0e4c3"], ["Dusk", "221430", "432457", "6f3d86", "a368b4"],
+	["Sun", "4f2c12", "8a4f1a", "cd8a2c", "f5c95c"], ["Night", "0f0c16", "1c1826", "2d2839", "494257"],
 ]
 const RENK := {
 	pelerin = KUMAS, atki = KUMAS,
-	ten = [["Bakır", "6b3f2e", "96603f", "c48a5c", "e6b98a"], ["Açık", "8a5a4a", "bd8a70", "e2b698", "f8dcc4"], ["Kumral", "5a3424", "805036", "ab7650", "cf9d74"],
-		["Koyu", "2e1a16", "4a2c22", "6b4433", "8f6249"], ["Toprak", "42261c", "633c2a", "8a5a3e", "b07e5a"], ["Solgun", "4c4654", "787080", "a8a0ae", "d6d0da"]],
-	sac = [["Kestane", "1c1410", "33241b", "4d3828", "6b5038"], ["Kömür", "0c0a10", "18141e", "292430", "413a4a"], ["Kızıl", "4a160c", "7a2a14", "ab4622", "d87440"],
-		["Buğday", "6a4a1c", "9c7430", "cfa650", "f0d488"], ["Kır", "55525e", "85828f", "b5b2bc", "e4e2e8"], ["Kan", "3a0a14", "6a1220", "9c1f2c", "cc3a40"]],
-	goz = [["Altın", "f3cf73"], ["Buz", "9fe6ff"], ["Köz", "ff6a30"], ["Zümrüt", "7dfc8a"], ["Kan", "ff3048"], ["Ak", "ffffff"]],
+	ten = [["Copper", "6b3f2e", "96603f", "c48a5c", "e6b98a"], ["Fair", "8a5a4a", "bd8a70", "e2b698", "f8dcc4"], ["Tawny", "5a3424", "805036", "ab7650", "cf9d74"],
+		["Dark", "2e1a16", "4a2c22", "6b4433", "8f6249"], ["Earth", "42261c", "633c2a", "8a5a3e", "b07e5a"], ["Pale", "4c4654", "787080", "a8a0ae", "d6d0da"]],
+	sac = [["Chestnut", "1c1410", "33241b", "4d3828", "6b5038"], ["Coal", "0c0a10", "18141e", "292430", "413a4a"], ["Red", "4a160c", "7a2a14", "ab4622", "d87440"],
+		["Wheat", "6a4a1c", "9c7430", "cfa650", "f0d488"], ["Grey", "55525e", "85828f", "b5b2bc", "e4e2e8"], ["Blood", "3a0a14", "6a1220", "9c1f2c", "cc3a40"]],
+	goz = [["Gold", "f3cf73"], ["Ice", "9fe6ff"], ["Ember", "ff6a30"], ["Emerald", "7dfc8a"], ["Blood", "ff3048"], ["White", "ffffff"]],
 }
 static var _bellek := {}
 

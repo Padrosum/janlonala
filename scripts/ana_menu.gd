@@ -33,11 +33,11 @@ func kur_ekran() -> void:
 	b.add_theme_constant_override("outline_size", 18)
 	b.add_theme_color_override("font_outline_color", Color("14080f"))
 	koy(b, Vector2(76, 56))
-	koy(Kit.etiket("YOKLUĞA İNİŞ", 42, Color("e8a080")), Vector2(84, 214))
+	koy(Kit.etiket("DESCENT INTO NOTHINGNESS", 42, Color("e8a080")), Vector2(84, 214))
 	_yer = Kit.kutu(true, 10)
 	koy(_yer, Vector2(84, 318))
-	var alt := Kit.etiket("Yeni Yaratılış mitinden   ·   %s" % ProjectSettings.get_setting("application/config/version"), 22, Color("8f6a6a"))
-	koy(alt, Vector2(1190, 770))
+	var alt := Kit.etiket("From the myth of the New Creation   ·   %s" % ProjectSettings.get_setting("application/config/version"), 22, Color("8f6a6a"))
+	koy(alt, Vector2(1010, 770))
 	ana_liste()
 
 func son_yuva() -> int:                                  # en son yazılan kayıt
@@ -60,31 +60,31 @@ func _liste(d: Array, genis := 380) -> void:
 func ana_liste() -> void:
 	var y := son_yuva()
 	var l: Array = []
-	if y: l.append(["Devam Et", func(): devam(y)])
-	l.append(["Yeni Oyun", func(): yuvalar(true)])
-	if y: l.append(["Kayıtlar", func(): yuvalar(false)])
-	l += [["Kitap", func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], ["Ayarlar", func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))], ["Çıkış", func(): get_tree().quit()]]
+	if y: l.append(["Continue", func(): devam(y)])
+	l.append(["New Game", func(): yuvalar(true)])
+	if y: l.append(["Saves", func(): yuvalar(false)])
+	l += [["Book", func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], ["Settings", func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))], ["Quit", func(): get_tree().quit()]]
 	_liste(l)
 
 func _kat(d: Dictionary) -> int: return int(d.get("en_derin", 0)) * (1 if int(d.get("surum", 1)) >= 4 else 2) + 1
 
 func _ozet(y: int) -> String:
-	if not Oyun.dolu(y): return "%d.  Boş" % y
+	if not Oyun.dolu(y): return "%d.  Empty" % y
 	var d := Oyun.ozet(y)
-	if d.is_empty(): return "%d.  Okunamayan kayıt" % y
-	return "%d.  %s\n%s   ·   %d ruh   ·   %d ölüm   ·   %d dk   ·   %d. kat%s" % [y, d.get("isim", "İsimsiz"), Oyun.KOKEN.get(d.get("koken", "tas"), Oyun.KOKEN.tas).ad if d.has("koken") else "Eski sürüm kaydı", int(d.get("ruh", 0)), int(d.get("olum", 0)), int(d.get("sure", 0)) / 60, _kat(d), "   ·   YO+%d" % int(d.dongu) if int(d.get("dongu", 0)) > 0 else ""]
+	if d.is_empty(): return "%d.  Unreadable save" % y
+	return "%d.  %s\n%s   ·   %d souls   ·   %d deaths   ·   %d min   ·   floor %d%s" % [y, d.get("isim", "Nameless"), Oyun.KOKEN.get(d.get("koken", "tas"), Oyun.KOKEN.tas).ad if d.has("koken") else "Save from an older version", int(d.get("ruh", 0)), int(d.get("olum", 0)), int(d.get("sure", 0)) / 60, _kat(d), "   ·   NG+%d" % int(d.dongu) if int(d.get("dongu", 0)) > 0 else ""]
 
 func yuvalar(yeni: bool) -> void:
 	var l: Array = []
 	for y: int in [1, 2, 3]:
 		if yeni: l.append([_ozet(y), func(): if Oyun.dolu(y): uzerine(y) else: yarat(y), true, 28])
 		else: l.append([_ozet(y), func(): yuva_sec(y), not Oyun.ozet(y).is_empty(), 28])
-	l.append(["Geri", ana_liste])
+	l.append(["Back", ana_liste])
 	_liste(l, 620)
 
-func yuva_sec(y: int) -> void: _liste([["Devam Et", func(): devam(y)], ["Bu kaydı sil", func(): sil(y)], ["Geri", func(): yuvalar(false)]])
-func uzerine(y: int) -> void: _liste([["Vazgeç", func(): yuvalar(true)], ["%d. kaydın üzerine yaz" % y, func(): yarat(y)]], 520)
-func sil(y: int) -> void: _liste([["Vazgeç", func(): yuvalar(false)], ["%d. kaydı kalıcı olarak sil" % y, func():
+func yuva_sec(y: int) -> void: _liste([["Continue", func(): devam(y)], ["Delete this save", func(): sil(y)], ["Back", func(): yuvalar(false)]])
+func uzerine(y: int) -> void: _liste([["Cancel", func(): yuvalar(true)], ["Overwrite save %d" % y, func(): yarat(y)]], 520)
+func sil(y: int) -> void: _liste([["Cancel", func(): yuvalar(false)], ["Delete save %d permanently" % y, func():
 	Oyun.sil(y)
 	ana_liste()]], 520)
 

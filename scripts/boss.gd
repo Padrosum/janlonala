@@ -4,22 +4,22 @@ extends Canli
 ## Canı %50'nin altına inince 2. evre: daha hızlı ve yeni saldırılar.
 
 const BILGI := {
-	fisilti = {ad = "FISILTI, İLK AYARTAN", can = 460, hiz = 46, ruh = 300, saldirilar = ["surun", "elma", "yelpaze", "supur"], mermi = "yilan",
-		sozler = ["\"Bu bahçe kimin, kime ait?\"", "\"Bilgin olmanı istemiyor. Ben istiyorum!\""]},
-	kayin = {ad = "KAYİN, İLK KAN", can = 560, hiz = 48, ruh = 380, saldirilar = ["kaya", "cekic", "hucum", "ciglik"], mermi = "tas",
-		sozler = ["\"Kardeşimin bekçisi miyim ben?\"", "\"Sustur şunu! Toprağın altından bağırıyor!\""]},
-	canavar = {ad = "ORMANIN CANAVARI", can = 640, hiz = 62, ruh = 460, saldirilar = ["sicra", "pence", "hucum", "cagir"], mermi = "kan", cagir = "akrep",
-		sozler = ["Ağaçların arasından bir şey seni çoktan görmüştü.", "Orman sustu."]},
-	nephilim = {ad = "İLK NEPHİLİM, ANASININ KATİLİ", can = 740, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
-		sozler = ["\"Anne... yine mi sen?\"", "\"Canavar. Bana böyle dedi. CANAVAR!\""]},
-	kule = {ad = "CESET KULESİ, BİN FERYAT", can = 860, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
-		sozler = ["\"Bizi say. Bizi say. Bizi say.\"", "\"BİR KİŞİLİK YER VAR.\""]},
-	azazel = {ad = "AZAZEL, BÜYÜYÜ ÖĞRETEN", can = 900, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin"], mermi = "buyu",
-		sozler = ["\"Otur. Ders başlıyor.\"", "\"Yaratılış bir cümleydi. Ben onu düzelttim.\""]},
-	baal = {ad = "BAAL, BEREKETİN BEDELİ", can = 1050, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
-		sozler = ["\"Bereket istemeye geldin. Karşılığında ne getirdin?\"", "\"O gece bir çocuk eksikti. Taş yedirdiniz bana!\""]},
-	lucifer = {ad = "LUCIFER, GÖLGEYE ATILAN", can = 1400, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
-		sozler = ["\"Topraktan olup yıldızlara ulaşmayı amaçlayan bir hayvan daha.\"", "\"Bir iki hayvan için canımı mı alacaksın, ey kardeşim?!\""]},
+	fisilti = {ad = "THE WHISPER, FIRST TEMPTER", can = 460, hiz = 46, ruh = 300, saldirilar = ["surun", "elma", "yelpaze", "supur"], mermi = "yilan",
+		sozler = ["\"Whose garden is this, to whom does it belong?\"", "\"He does not want you to be wise. I do!\""]},
+	kayin = {ad = "CAIN, FIRST BLOOD", can = 560, hiz = 48, ruh = 380, saldirilar = ["kaya", "cekic", "hucum", "ciglik"], mermi = "tas",
+		sozler = ["\"Am I my brother's keeper?\"", "\"Silence it! It is screaming from under the soil!\""]},
+	canavar = {ad = "THE MONSTER OF THE WOODS", can = 640, hiz = 62, ruh = 460, saldirilar = ["sicra", "pence", "hucum", "cagir"], mermi = "kan", cagir = "akrep",
+		sozler = ["Something between the trees had seen you long ago.", "The forest fell silent."]},
+	nephilim = {ad = "THE FIRST NEPHILIM, KILLER OF HIS MOTHER", can = 740, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
+		sozler = ["\"Mother... you again?\"", "\"Monster. That is what she called me. MONSTER!\""]},
+	kule = {ad = "THE CORPSE TOWER, A THOUSAND CRIES", can = 860, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
+		sozler = ["\"Count us. Count us. Count us.\"", "\"THERE IS ROOM FOR ONE MORE.\""]},
+	azazel = {ad = "AZAZEL, TEACHER OF MAGIC", can = 900, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin"], mermi = "buyu",
+		sozler = ["\"Sit. The lesson begins.\"", "\"Creation was a sentence. I corrected it.\""]},
+	baal = {ad = "BAAL, THE PRICE OF ABUNDANCE", can = 1050, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
+		sozler = ["\"You came to ask for abundance. What did you bring in return?\"", "\"One child was missing that night. You fed me stone!\""]},
+	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 1400, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
+		sozler = ["\"One more animal made of earth who aspires to reach the stars.\"", "\"Will you take my life for an animal or two, O my brother?!\""]},
 }
 
 @onready var govde: Sprite2D = $Govde
@@ -438,7 +438,7 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 				plan = []
 				poz = 0
 				bekle = 0.4
-				dunya.sayi(merkez() + Vector2(0, -34), "DENGE KIRILDI", Color("ffd84a"))
+				dunya.sayi(merkez() + Vector2(0, -34), "GUARD BROKEN", Color("ffd84a"))
 	if can <= 0: _ol()
 	elif evre == 1 and can < can_en * 0.5:
 		evre = 2

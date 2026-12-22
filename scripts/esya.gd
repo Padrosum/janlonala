@@ -4,7 +4,7 @@ extends RefCounted
 ##   silah  {t="silah", ad, nadir, sv, oz=[[stat, değer]...], yuva=[tılsım ya da null]}
 ##   tılsım {t="tilsim", ad, rutbe=1..3}
 
-const NADIR := ["Sıradan", "İşlenmiş", "Kutlu", "Kadim", "Efsane"]
+const NADIR := ["Common", "Wrought", "Blessed", "Ancient", "Legendary"]
 const NADIR_RENK := ["c9b795", "77b05a", "6a8fe0", "b06ad0", "f3a52b"]
 const CANTA := 30
 const SV_MAX := 5
@@ -12,45 +12,45 @@ const SV_MAX := 5
 ## bicim: savur (yay), sapla (uzun ve dar), ez (öndeki daire), don (çepeçevre), atil (ileri fırla), dalga (yay + mermi)
 ## kombo adımı: [bicim, hasar çarpanı, hız çarpanı]
 const SILAH := {
-	kilic = {ad = "Kılıç", kare = 7, hasar = 15, menzil = 32, aci = 115, hazir = 0.09, aktif = 0.12, toparla = 0.15, dayan = 14, denge = 13, itme = 90,
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.5, 1.2]], agir = ["dalga", 1.7, "Işık dalgası savurur"]},
-	orak = {ad = "Orak Kılıç", kare = 0, hasar = 13, menzil = 31, aci = 140, hazir = 0.07, aktif = 0.11, toparla = 0.13, dayan = 12, denge = 11, itme = 80,
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["savur", 1.1, 0.9], ["don", 1.4, 1.3]], agir = ["don", 1.8, "Çepeçevre biçer"]},
-	hancer = {ad = "Hançer", kare = 8, hasar = 9, menzil = 24, aci = 100, hazir = 0.045, aktif = 0.08, toparla = 0.09, dayan = 8, denge = 6, itme = 40, kritik = 0.12,
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.2, 1.0], ["sapla", 1.2, 0.8]], agir = ["atil", 2.4, "Düşmanın içinden geçip deler"]},
-	mizrak = {ad = "Mızrak", kare = 1, hasar = 16, menzil = 47, aci = 36, hazir = 0.12, aktif = 0.10, toparla = 0.18, dayan = 14, denge = 11, itme = 120,
-		kombo = [["sapla", 1.0, 1.0], ["sapla", 1.0, 0.8], ["savur", 1.3, 1.3]], agir = ["atil", 1.9, "Uzun bir hamleyle atılır"]},
-	gurz = {ad = "Gürz", kare = 2, hasar = 27, menzil = 32, aci = 130, hazir = 0.23, aktif = 0.14, toparla = 0.26, dayan = 23, denge = 34, itme = 190,
-		kombo = [["savur", 1.0, 1.0], ["ez", 1.4, 1.2]], agir = ["ez", 2.1, "Yere indirir, çevreyi sarsar"]},
-	balta = {ad = "Çifte Balta", kare = 9, hasar = 24, menzil = 34, aci = 160, hazir = 0.20, aktif = 0.13, toparla = 0.23, dayan = 20, denge = 24, itme = 140,
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.15, 0.9], ["ez", 1.5, 1.2]], agir = ["don", 1.9, "Ağır bir dönüşle biçer"]},
-	buyuk = {ad = "Büyük Kılıç", kare = 10, hasar = 30, menzil = 42, aci = 135, hazir = 0.27, aktif = 0.15, toparla = 0.28, dayan = 25, denge = 30, itme = 170,
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.1, 0.9], ["sapla", 1.5, 1.1]], agir = ["ez", 2.0, "Tüm ağırlığıyla yarar"]},
-	tirpan = {ad = "Tırpan", kare = 11, hasar = 19, menzil = 42, aci = 175, hazir = 0.18, aktif = 0.14, toparla = 0.21, dayan = 18, denge = 16, itme = 60,
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["don", 1.4, 1.2]], agir = ["dalga", 1.7, "Hasat dalgası gönderir"]},
+	kilic = {ad = "Sword", kare = 7, hasar = 15, menzil = 32, aci = 115, hazir = 0.09, aktif = 0.12, toparla = 0.15, dayan = 14, denge = 13, itme = 90,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.5, 1.2]], agir = ["dalga", 1.7, "Looses a wave of light"]},
+	orak = {ad = "Sickle Sword", kare = 0, hasar = 13, menzil = 31, aci = 140, hazir = 0.07, aktif = 0.11, toparla = 0.13, dayan = 12, denge = 11, itme = 80,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["savur", 1.1, 0.9], ["don", 1.4, 1.3]], agir = ["don", 1.8, "Reaps all around you"]},
+	hancer = {ad = "Dagger", kare = 8, hasar = 9, menzil = 24, aci = 100, hazir = 0.045, aktif = 0.08, toparla = 0.09, dayan = 8, denge = 6, itme = 40, kritik = 0.12,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.2, 1.0], ["sapla", 1.2, 0.8]], agir = ["atil", 2.4, "Pierces straight through the enemy"]},
+	mizrak = {ad = "Spear", kare = 1, hasar = 16, menzil = 47, aci = 36, hazir = 0.12, aktif = 0.10, toparla = 0.18, dayan = 14, denge = 11, itme = 120,
+		kombo = [["sapla", 1.0, 1.0], ["sapla", 1.0, 0.8], ["savur", 1.3, 1.3]], agir = ["atil", 1.9, "Lunges with a long thrust"]},
+	gurz = {ad = "Mace", kare = 2, hasar = 27, menzil = 32, aci = 130, hazir = 0.23, aktif = 0.14, toparla = 0.26, dayan = 23, denge = 34, itme = 190,
+		kombo = [["savur", 1.0, 1.0], ["ez", 1.4, 1.2]], agir = ["ez", 2.1, "Slams the ground and shakes all around"]},
+	balta = {ad = "Double Axe", kare = 9, hasar = 24, menzil = 34, aci = 160, hazir = 0.20, aktif = 0.13, toparla = 0.23, dayan = 20, denge = 24, itme = 140,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.15, 0.9], ["ez", 1.5, 1.2]], agir = ["don", 1.9, "Reaps in a heavy spin"]},
+	buyuk = {ad = "Greatsword", kare = 10, hasar = 30, menzil = 42, aci = 135, hazir = 0.27, aktif = 0.15, toparla = 0.28, dayan = 25, denge = 30, itme = 170,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.1, 0.9], ["sapla", 1.5, 1.1]], agir = ["ez", 2.0, "Cleaves with its full weight"]},
+	tirpan = {ad = "Scythe", kare = 11, hasar = 19, menzil = 42, aci = 175, hazir = 0.18, aktif = 0.14, toparla = 0.21, dayan = 18, denge = 16, itme = 60,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["don", 1.4, 1.2]], agir = ["dalga", 1.7, "Sends out a wave of harvest"]},
 	# --- efsaneler: yalnız bosslardan ---
-	ana_kemigi = {ad = "Ana Kemiği", kare = 12, efsane = true, hasar = 29, menzil = 35, aci = 140, hazir = 0.22, aktif = 0.14, toparla = 0.24, dayan = 21, denge = 38, itme = 200,
-		oz = [["denge", 0.3], ["hinc", 0.35]], lore = "Öldürdüğü annesinden kalan. Ah hâlâ içinde.",
-		kombo = [["savur", 1.0, 1.0], ["ez", 1.4, 1.0], ["ez", 1.6, 1.1]], agir = ["ez", 2.3, "Yere indirir, çevreyi sarsar"]},
-	kurban = {ad = "Kurban Bıçağı", kare = 13, efsane = true, hasar = 12, menzil = 27, aci = 110, hazir = 0.05, aktif = 0.08, toparla = 0.10, dayan = 9, denge = 8, itme = 40, kritik = 0.15,
-		oz = [["calma", 4], ["yanma", 1]], lore = "Baal'in sunağından. Bir çocuk yerine taş kesmişti.",
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.3, 0.9], ["don", 1.4, 1.1]], agir = ["atil", 2.5, "Düşmanın içinden geçip deler"]},
-	surgun = {ad = "Sürgünün Kılıcı", kare = 14, efsane = true, hasar = 22, menzil = 38, aci = 130, hazir = 0.12, aktif = 0.12, toparla = 0.17, dayan = 17, denge = 20, itme = 110,
-		oz = [["yanma", 1], ["buyu", 0.4]], lore = "Göklerden onunla sürüldü. Gölgede parlamayı sürdürdü.",
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["dalga", 1.4, 1.2]], agir = ["dalga", 2.0, "Kızıl bir dalga gönderir"]},
-	michael = {ad = "Michael'in Kılıcı", kare = 15, efsane = true, hasar = 21, menzil = 36, aci = 125, hazir = 0.10, aktif = 0.12, toparla = 0.15, dayan = 14, denge = 18, itme = 100,
-		oz = [["kritik", 0.12], ["zirh", 0.1]], lore = "Bir kez Lucifer'ın boğazına dayandı, sonra geri çekildi.",
-		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["sapla", 1.5, 1.0], ["don", 1.6, 1.1]], agir = ["dalga", 1.9, "Işık dalgası savurur"]},
+	ana_kemigi = {ad = "Mother's Bone", kare = 12, efsane = true, hasar = 29, menzil = 35, aci = 140, hazir = 0.22, aktif = 0.14, toparla = 0.24, dayan = 21, denge = 38, itme = 200,
+		oz = [["denge", 0.3], ["hinc", 0.35]], lore = "What is left of the mother he killed. Her curse is still inside.",
+		kombo = [["savur", 1.0, 1.0], ["ez", 1.4, 1.0], ["ez", 1.6, 1.1]], agir = ["ez", 2.3, "Slams the ground and shakes all around"]},
+	kurban = {ad = "Sacrificial Knife", kare = 13, efsane = true, hasar = 12, menzil = 27, aci = 110, hazir = 0.05, aktif = 0.08, toparla = 0.10, dayan = 9, denge = 8, itme = 40, kritik = 0.15,
+		oz = [["calma", 4], ["yanma", 1]], lore = "From Baal's altar. It once cut stone in place of a child.",
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.3, 0.9], ["don", 1.4, 1.1]], agir = ["atil", 2.5, "Pierces straight through the enemy"]},
+	surgun = {ad = "Sword of the Exile", kare = 14, efsane = true, hasar = 22, menzil = 38, aci = 130, hazir = 0.12, aktif = 0.12, toparla = 0.17, dayan = 17, denge = 20, itme = 110,
+		oz = [["yanma", 1], ["buyu", 0.4]], lore = "He was banished from the heavens with it. It went on shining in the shadow.",
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["dalga", 1.4, 1.2]], agir = ["dalga", 2.0, "Sends out a crimson wave"]},
+	michael = {ad = "Michael's Sword", kare = 15, efsane = true, hasar = 21, menzil = 36, aci = 125, hazir = 0.10, aktif = 0.12, toparla = 0.15, dayan = 14, denge = 18, itme = 100,
+		oz = [["kritik", 0.12], ["zirh", 0.1]], lore = "Once it rested on Lucifer's throat, then it was drawn back.",
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["sapla", 1.5, 1.0], ["don", 1.6, 1.1]], agir = ["dalga", 1.9, "Looses a wave of light"]},
 }
 
 ## stat adı -> [görünen ad, biçim]; biçim: "%" yüzde, "+" sayı, "!" var/yok
 const STAT := {
-	hasar = ["hasar", "%"], can = ["azami can", "+"], dayan = ["dayanıklılık", "+"], yenile = ["dayanıklılık dolumu", "%"], kritik = ["kritik ihtimali", "%"],
-	kritik_g = ["kritik hasarı", "%"], calma = ["öldürünce can", "+"], yanma = ["vuruşlar yakar", "!"], zirh = ["hasar azaltma", "%"], yuvarlan = ["ucuz yuvarlanma", "%"],
-	ruh = ["ruh kazancı", "%"], hinc = ["düşük canda hasar", "%"], denge = ["denge kırma", "%"], testi = ["testi", "+"], testi_g = ["testi gücü", "%"],
-	buyu = ["tılsım gücü", "%"], bekleme = ["kısa tılsım beklemesi", "%"], menzil = ["menzil", "%"], hiz = ["yürüme hızı", "%"], bulma = ["ganimet şansı", "%"],
-	civi = ["ağır saldırı kan yağdırır", "!"], golge = ["içinden yuvarlandığın yaralanır", "!"], kalkan = ["ara ara bir vuruşu yutar", "!"], diril = ["bir kez dirilirsin", "!"],
-	patla = ["ölen düşman patlar", "!"], pusu = ["yuvarlanma sonrası ilk vuruş kritik", "!"], dolum = ["öldürüş bazen testi doldurur", "!"], infaz = ["dengesi kırılana ek hasar", "%"],
+	hasar = ["damage", "%"], can = ["max health", "+"], dayan = ["stamina", "+"], yenile = ["stamina regen", "%"], kritik = ["critical chance", "%"],
+	kritik_g = ["critical damage", "%"], calma = ["health per kill", "+"], yanma = ["hits burn", "!"], zirh = ["damage reduction", "%"], yuvarlan = ["cheaper rolls", "%"],
+	ruh = ["soul gain", "%"], hinc = ["damage at low health", "%"], denge = ["guard break", "%"], testi = ["flask", "+"], testi_g = ["flask strength", "%"],
+	buyu = ["talisman power", "%"], bekleme = ["shorter talisman cooldown", "%"], menzil = ["range", "%"], hiz = ["move speed", "%"], bulma = ["loot chance", "%"],
+	civi = ["heavy attacks rain blood", "!"], golge = ["rolling through enemies wounds them", "!"], kalkan = ["absorbs a hit now and then", "!"], diril = ["you rise again once", "!"],
+	patla = ["slain enemies explode", "!"], pusu = ["first hit after a roll is critical", "!"], dolum = ["kills sometimes refill a flask", "!"], infaz = ["extra damage to guard-broken", "%"],
 }
 ## Silahta rastgele çıkabilen özler: [stat, en az, en çok]
 const OZLER := [["hasar", 0.06, 0.16], ["kritik", 0.04, 0.10], ["kritik_g", 0.15, 0.4], ["calma", 1, 4], ["yanma", 1, 1], ["denge", 0.12, 0.35], ["menzil", 0.06, 0.15],
@@ -58,30 +58,30 @@ const OZLER := [["hasar", 0.06, 0.16], ["kritik", 0.04, 0.10], ["kritik_g", 0.15
 
 const RUTBE := [1.0, 1.7, 2.6]
 const TILSIM := {
-	elma = {ad = "Yasak Elma", kare = 0, st = {kritik = 0.07}, lore = "Bir elmanın iki yarısı."},
-	kan = {ad = "Kan Damlası", kare = 1, st = {calma = 3}, lore = "Kardeşinin kanı çığlıklar atarak Janlon'a karıştı."},
-	ates = {ad = "Sönmeyen Köz", kare = 2, st = {yanma = 1, hasar = 0.03}, lore = "Oğlan'ın Baal heykeline tuttuğu ateşten."},
-	kabuk = {ad = "Taş Kabuk", kare = 3, st = {zirh = 0.06}, lore = "Taştan bebeğin sırtından bir parça."},
-	tuy = {ad = "Gözcü Tüyü", kare = 4, st = {yuvarlan = 0.14, hiz = 0.03}, lore = "Yeryüzüne inen ilk lejyondan düştü."},
-	goz = {ad = "Aç Göz", kare = 5, st = {ruh = 0.12, bulma = 0.15}, lore = "Kalbi kara olanların gözü doymaz."},
-	ah = {ad = "Annenin Ahı", kare = 6, st = {hinc = 0.2}, lore = "Onun ve bütün türünün üstünde."},
-	kok = {ad = "Bahçe Kökü", kare = 7, st = {can = 12}, lore = "Âdem'in gün boyu çalıştığı topraktan."},
-	nehir = {ad = "Dere Taşı", kare = 8, st = {yenile = 0.14, dayan = 5}, lore = "Bir anne oğlunu bu dereye emanet etti."},
-	zincir = {ad = "Semyaza'nın Halkası", kare = 9, st = {denge = 0.18}, lore = "Zincirinden bir halka eksik."},
-	ay = {ad = "Kızıl Ay", kare = 10, st = {buyu = 0.15, bekleme = 0.08}, lore = "Göklerdeki savaşın yası."},
+	elma = {ad = "Forbidden Apple", kare = 0, st = {kritik = 0.07}, lore = "Two halves of one apple."},
+	kan = {ad = "Drop of Blood", kare = 1, st = {calma = 3}, lore = "The brother's blood, screaming, mingled into Janlon."},
+	ates = {ad = "Undying Ember", kare = 2, st = {yanma = 1, hasar = 0.03}, lore = "From the fire the Boy held to the statue of Baal."},
+	kabuk = {ad = "Stone Shell", kare = 3, st = {zirh = 0.06}, lore = "A piece from the stone baby's back."},
+	tuy = {ad = "Watcher's Feather", kare = 4, st = {yuvarlan = 0.14, hiz = 0.03}, lore = "It fell from the first legion to descend to the earth."},
+	goz = {ad = "Hungry Eye", kare = 5, st = {ruh = 0.12, bulma = 0.15}, lore = "The eyes of the black-hearted are never full."},
+	ah = {ad = "Mother's Curse", kare = 6, st = {hinc = 0.2}, lore = "Upon him and all his kind."},
+	kok = {ad = "Garden Root", kare = 7, st = {can = 12}, lore = "From the soil Adam worked all day long."},
+	nehir = {ad = "Stream Stone", kare = 8, st = {yenile = 0.14, dayan = 5}, lore = "A mother entrusted her son to this stream."},
+	zincir = {ad = "Semyaza's Link", kare = 9, st = {denge = 0.18}, lore = "His chain is missing one link."},
+	ay = {ad = "Red Moon", kare = 10, st = {buyu = 0.15, bekleme = 0.08}, lore = "The mourning for the war in the heavens."},
 	# birleşimden doğanlar
-	nephilim = {ad = "Nephilim Mührü", kare = 11, ozel = true, st = {patla = 1, calma = 3, yanma = 1}, lore = "Kanın tadını bir kez aldı."},
-	ilktas = {ad = "Taş Bebek Yüreği", kare = 12, ozel = true, st = {kalkan = 1, zirh = 0.06, can = 10}, lore = "Çocuğun yerine o verildi."},
-	gozcu = {ad = "Gözcünün Yemini", kare = 13, ozel = true, st = {pusu = 1, yuvarlan = 0.14, kritik_g = 0.2}, lore = "Birlikte antlaştılar, birlikte düştüler."},
-	bereket = {ad = "Baal'in Bereketi", kare = 14, ozel = true, st = {dolum = 1, ruh = 0.15, bulma = 0.2}, lore = "Bereketin karşılığı hep sorulur."},
-	ahit = {ad = "Ah ile Zincir", kare = 15, ozel = true, st = {infaz = 0.4, denge = 0.2, hinc = 0.15}, lore = "Babanın cezası, annenin sözü."},
+	nephilim = {ad = "Nephilim Seal", kare = 11, ozel = true, st = {patla = 1, calma = 3, yanma = 1}, lore = "He tasted blood once."},
+	ilktas = {ad = "Heart of the Stone Baby", kare = 12, ozel = true, st = {kalkan = 1, zirh = 0.06, can = 10}, lore = "It was given in the child's place."},
+	gozcu = {ad = "Oath of the Watcher", kare = 13, ozel = true, st = {pusu = 1, yuvarlan = 0.14, kritik_g = 0.2}, lore = "Together they made a pact, together they fell."},
+	bereket = {ad = "Baal's Abundance", kare = 14, ozel = true, st = {dolum = 1, ruh = 0.15, bulma = 0.2}, lore = "The price of abundance is always asked."},
+	ahit = {ad = "Curse and Chain", kare = 15, ozel = true, st = {infaz = 0.4, denge = 0.2, hinc = 0.15}, lore = "The father's punishment, the mother's word."},
 	# etkin tılsımlar (F)
-	a_ay = {ad = "Kan Ayı Halkası", kare = 16, etkin = true, bekle = 9, st = {}, aciklama = "Çevrende kızıl bir halka patlar ve yakar.", lore = "Gökler kızıl kızıl sulandı."},
-	a_yagmur = {ad = "Michael'in Yağmuru", kare = 17, etkin = true, bekle = 13, st = {}, aciklama = "Yakındaki düşmanların üstüne ışık yağar.", lore = "Öyle bir yağmur ki heykel parçalandı."},
-	a_kanat = {ad = "Gözcü Kanadı", kare = 18, etkin = true, bekle = 6, st = {}, aciklama = "Nişan aldığın yöne ışınlanır, yolundakini keser.", lore = "Göklerin oğulları böyle inerdi."},
-	a_bebek = {ad = "Taş Bebek", kare = 19, etkin = true, bekle = 15, st = {}, aciklama = "Düşmanların saldıracağı taş bir yem bırakır.", lore = "Baba, kendi oğlu sandığı taşı verdi."},
-	a_sifa = {ad = "Raphael'in Nefesi", kare = 20, etkin = true, bekle = 22, st = {}, aciklama = "Canının bir kısmını geri getirir.", lore = "Sen iyileştirici ve koruyucusun."},
-	a_korkma = {ad = "Korkma!", kare = 21, etkin = true, bekle = 18, st = {}, aciklama = "Selamı duyan düşmanlar donakalır.", lore = "Melekler insanı böyle selamladı."},
+	a_ay = {ad = "Ring of the Blood Moon", kare = 16, etkin = true, bekle = 9, st = {}, aciklama = "A crimson ring bursts around you and burns.", lore = "The heavens were watered crimson."},
+	a_yagmur = {ad = "Michael's Rain", kare = 17, etkin = true, bekle = 13, st = {}, aciklama = "Light rains down on nearby enemies.", lore = "Such a rain that the statue was shattered."},
+	a_kanat = {ad = "Watcher's Wing", kare = 18, etkin = true, bekle = 6, st = {}, aciklama = "Teleports you where you aim and cuts all in the way.", lore = "So the sons of the heavens used to descend."},
+	a_bebek = {ad = "Stone Baby", kare = 19, etkin = true, bekle = 15, st = {}, aciklama = "Leaves a stone decoy for enemies to attack.", lore = "The father gave the stone he believed to be his son."},
+	a_sifa = {ad = "Raphael's Breath", kare = 20, etkin = true, bekle = 22, st = {}, aciklama = "Restores part of your health.", lore = "You are a healer and a protector."},
+	a_korkma = {ad = "Fear Not!", kare = 21, etkin = true, bekle = 18, st = {}, aciklama = "Enemies who hear the greeting freeze in place.", lore = "So the angels greeted humankind."},
 }
 ## İki farklı tılsım -> özel tılsım. Rütbe, girenlerin düşüğüdür.
 const TARIF := {"ates+kan": "nephilim", "kabuk+kok": "ilktas", "elma+tuy": "gozcu", "goz+nehir": "bereket", "ah+zincir": "ahit",
@@ -138,7 +138,7 @@ static func silah_hasari(e: Dictionary) -> float:
 
 static func stat_yazi(k: String, d: float) -> String:
 	match STAT[k][1]:
-		"%": return "+%%%d %s" % [roundi(d * 100), STAT[k][0]]
+		"%": return "+%d%% %s" % [roundi(d * 100), STAT[k][0]]
 		"+": return "+%d %s" % [roundi(d), STAT[k][0]]
 	return STAT[k][0].substr(0, 1).to_upper() + STAT[k][0].substr(1)
 
@@ -147,17 +147,17 @@ static func aciklama(e: Dictionary) -> String:
 	if e.t == "silah":
 		var b: Dictionary = SILAH[e.ad]
 		y.append(NADIR[e.nadir])
-		y.append("Hasar %d   Menzil %d   Bedel %d" % [silah_hasari(e), b.menzil, b.dayan])
-		y.append("%d'lü kombo   Hız %s" % [b.kombo.size(), "yüksek" if b.hazir < 0.1 else ("orta" if b.hazir < 0.19 else "düşük")])
-		y.append("Ağır: " + b.agir[2])
+		y.append("Damage %d   Range %d   Cost %d" % [silah_hasari(e), b.menzil, b.dayan])
+		y.append("%d-hit combo   Speed: %s" % [b.kombo.size(), "fast" if b.hazir < 0.1 else ("medium" if b.hazir < 0.19 else "slow")])
+		y.append("Heavy: " + b.agir[2])
 	else:
 		var t: Dictionary = TILSIM[e.ad]
-		y.append(("Etkin tılsım" if t.get("etkin", false) else ("Özel tılsım" if t.get("ozel", false) else "Tılsım")) + ", rütbe %d" % e.rutbe)
-		if t.has("aciklama"): y.append("%s Bekleme: %d sn" % [t.aciklama, t.bekle])
+		y.append(("Active talisman" if t.get("etkin", false) else ("Special talisman" if t.get("ozel", false) else "Talisman")) + ", rank %d" % e.rutbe)
+		if t.has("aciklama"): y.append("%s Cooldown: %d s" % [t.aciklama, t.bekle])
 	var s := statlar(e)
 	for k: String in s: y.append("· " + stat_yazi(k, s[k]))
 	if e.t == "silah":
-		for q in e.yuva: y.append("Yuva: " + ("boş" if q == null else ad(q)))
+		for q in e.yuva: y.append("Slot: " + ("empty" if q == null else ad(q)))
 	var l: String = SILAH[e.ad].get("lore", "") if e.t == "silah" else TILSIM[e.ad].lore
 	if l != "": y.append("\n\"%s\"" % l)
 	return "\n".join(y)

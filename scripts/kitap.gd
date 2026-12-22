@@ -1,16 +1,16 @@
 class_name Kitap
 extends Ekran
-## Yeni Yaratılış metni (lore/yeni-yaratilis.md, aynen; bölümler indikçe açılır) ve devrilen bossların kayıtları.
+## Yeni Yaratılış metni (lore/new-creation.md; Türkçe aslı lore/yeni-yaratilis.md; bölümler indikçe açılır) ve devrilen bossların kayıtları.
 
 const VARLIK := {
-	fisilti = ["Fısıltı", "Lucifer'ın en yakını olan melek. Havva'ya bahçenin kime ait olduğunu sordu, sonra da yasağın sebebini. Gerisini merak halletti.\n\nOyunda: kendi kılığını unutmuş. Yılan gövdesinde taşıdığı yüz ödünç."],
-	kayin = ["Kayin", "Michael göklere döndükten bir süre sonra iki kardeş arasında kan döküldü. Dökülen kan çığlıklar atarak Janlon'a karıştı.\n\nOyunda: taşı hâlâ elinde. Bırakırsa çığlığın kesileceğini sanıyor, ama bırakmıyor."],
-	canavar = ["Ormanın Canavarı", "Döneminin en yetenekli okçusuna avlanırken saldırdı. Semyaza kadını kurtardı, kadın onu gördü ve her şey o ormanda başladı.\n\nOyunda: kaçırdığı tek avın kokusunu arıyor."],
-	kule = ["Ceset Kulesi", "Michael savaştan önce yeryüzünde gezerken nephilimlerin insan cesetlerinden diktiği devasa kuleleri gördü.\n\nOyunda: kulelerden biri ayağa kalkmış. İçindeki her ağız aynı anda bağırıyor."],
-	azazel = ["Azazel", "Gözcülerden biri. Çocuklara ve insanlara büyüyü öğretti. Büyü yaratılışa karşıydı, onu bozar, değiştirirdi.\n\nOyunda: diğer gözcülerle yok edildi. Yokluk ona yeni bir ders salonu verdi."],
-	nephilim = ["İlk Nephilim", "Semyaza ile bir okçunun oğlu. İlk işi annesini öldürmek oldu. Annesinin ahı hem onun hem bütün türünün üstünde kaldı.\n\nOyunda: Kan Kulelerinin sahibi. Tufan onu götürdü, yokluk geri verdi."],
-	baal = ["Baal", "Bereket karşılığında çocukları istedi, çünkü çocuklar varlığın en temiz temsiliydi. Heykeli önce yağmurla parçalandı, sonra bir oğulun ateşiyle yandı.\n\nOyunda: ocağı hâlâ yanıyor. Bir gece ona taş yedirildiğini unutmadı."],
-	lucifer = ["Lucifer", "İnsanlara \"topraktan olup da yıldızlara ulaşmayı amaçlayan hayvanlar\" dedi. Savaştan sonra göklerden sürüldü, gölgeye atıldı ve Janlonala'yı kurdu.\n\nOyunda: yokluğun dibinde, kırık halesiyle bekliyor."],
+	fisilti = ["The Whisper", "The angel closest to Lucifer. It asked Eve to whom the garden belonged, then the reason for the ban. Curiosity did the rest.\n\nIn the game: it has forgotten its own shape. The face it wears on a serpent's body is borrowed."],
+	kayin = ["Cain", "Some time after Michael returned to the heavens, blood was shed between two brothers. The blood, screaming, mingled into Janlon.\n\nIn the game: the stone is still in his hand. He believes the screaming would stop if he let go, but he does not let go."],
+	canavar = ["The Monster of the Woods", "It attacked the most gifted archer of her time while she hunted. Semyaza saved the woman, she saw him, and everything began in that forest.\n\nIn the game: it is searching for the scent of the only prey that ever got away."],
+	kule = ["The Corpse Tower", "Wandering the earth before the war, Michael saw the colossal towers the nephilim had raised from human corpses.\n\nIn the game: one of the towers has stood up. Every mouth inside it screams at once."],
+	azazel = ["Azazel", "One of the watchers. He taught magic to children and humans. Magic was against creation; it corrupted it, it altered it.\n\nIn the game: he was destroyed with the other watchers. Nothingness gave him a new classroom."],
+	nephilim = ["The First Nephilim", "The son of Semyaza and an archer. The first thing he did was kill his mother. Her curse stayed upon him and all his kind.\n\nIn the game: the master of the Towers of Blood. The flood took him, nothingness gave him back."],
+	baal = ["Baal", "He demanded children in exchange for abundance, for children were the purest representation of Being. His statue was first shattered by rain, then burned by a son's fire.\n\nIn the game: his hearth still burns. He has not forgotten the night he was fed stone."],
+	lucifer = ["Lucifer", "He called humans \"animals made of earth who aspire to reach the stars\". After the war he was banished from the heavens, cast into shadow, and founded Janlonala.\n\nIn the game: he waits at the bottom of nothingness with his broken halo."],
 }
 var _geri: Callable
 var _govde: VBoxContainer
@@ -25,7 +25,7 @@ func geri() -> void: _geri.call()
 func kur_ekran() -> void:
 	karart = 0.95
 	get_child(0).color.a = 0.95
-	baslik("KİTAP", "Yeni Yaratılış")
+	baslik("BOOK", "The New Creation")
 	var liste := Kit.kutu(true, 6)
 	var okunan: Array = Oyun.okunan
 	if not Oyun.yuklu:
@@ -42,7 +42,7 @@ func kur_ekran() -> void:
 			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			liste.add_child(d)
 			if not ilk and acik: ilk = d
-	liste.add_child(Kit.etiket("DEVRİLENLER", 22, Kit.ALTIN))
+	liste.add_child(Kit.etiket("THE FALLEN", 22, Kit.ALTIN))
 	var yenilen: Array = Oyun.yenilen
 	if not Oyun.yuklu:                                      # ana menüden: bütün kayıtlardaki zaferler
 		yenilen = []
@@ -62,8 +62,8 @@ func kur_ekran() -> void:
 	_kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_kay.add_child(_govde)
 	koy(Kit.cerceve(_kay), Vector2(510, 135))
-	koy(Kit.dugme("Geri", geri, 200, true, 28), Vector2(50, 746))
-	if not ilk: ac("Kapalı sayfalar", "Kitap, aşağı indikçe açılır. Her katta mitin bir parçası var.")
+	koy(Kit.dugme("Back", geri, 200, true, 28), Vector2(50, 746))
+	if not ilk: ac("Closed pages", "The Book opens as you descend. Every floor holds a piece of the myth.")
 	if ilk:
 		ilk.pressed.emit()
 		Kit.odakla(ilk)
@@ -71,7 +71,7 @@ func kur_ekran() -> void:
 ## Markdown başlıklarından [başlık, metin] listesi; metin boşsa çağ adı.
 static func bolumler() -> Array:
 	var b: Array = []
-	for s in FileAccess.get_file_as_string("res://lore/yeni-yaratilis.md").split("\n"):
+	for s in FileAccess.get_file_as_string("res://lore/new-creation.md").split("\n"):
 		if s.begins_with("### "): b.append([s.substr(4).strip_edges(), ""])
 		elif s.begins_with("## "): b.append([s.substr(3).strip_edges(), ""])
 		elif s.strip_edges() != "" and not b.is_empty(): b[-1][1] += ("\n\n" if b[-1][1] != "" else "") + s.strip_edges()

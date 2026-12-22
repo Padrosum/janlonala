@@ -175,7 +175,7 @@ func _kos() -> void:
 	e.close()
 	bak("8 katlı kayıt taşındı", Oyun.yukle(3) and Oyun.kalinti == {kat = 2, ruh = 1741} and Oyun.en_derin == 2 and Oyun.kat_bilgi(2).boss == "kayin" and Oyun.okunan == [0, 1])
 	# mit parçaları kaynak metinle aynı
-	var metin := FileAccess.get_file_as_string("res://lore/yeni-yaratilis.md")
+	var metin := FileAccess.get_file_as_string("res://lore/new-creation.md")
 	bak("16 mit parçası kaynakla harfi harfine aynı", Lore.PARCA.size() == 16 and Lore.PARCA.all(func(p): return p in metin and Lore.bolum_adi(Lore.PARCA.find(p)) != ""))
 	bak("bütün bölümler sonunda açılıyor", Kitap.bolumler().filter(func(b): return b[1] != "").all(func(b): return Lore.bolum_acik(b[1], range(16))))
 	bak("okunmadan kapalı", not Lore.bolum_acik(metin, []))
