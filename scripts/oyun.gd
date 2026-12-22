@@ -1,0 +1,439 @@
+extends Node
+## Kalıcı ilerleme (3 kayıt yuvası), eşyalar, gelişim ve o anki iniş. Her yerden `Oyun.` ile erişilir.
+
+signal esya_degisti
+
+const KATLAR := [
+	{ad = "KAN KULELERİ", boss = "nephilim", muzik = "muzik_kat1"},
+	{ad = "BAAL'İN OCAĞI", boss = "baal", muzik = "muzik_kat2"},
+	{ad = "JANLONALA", boss = "lucifer", muzik = "muzik_kat3"},
+]
+const BOSS_SILAH := {nephilim = "ana_kemigi", baal = "kurban", lucifer = "surgun"}
+
+## Köken: başlangıç silahı, tılsımı ve küçük bir kalıcı eğilim.
+const KOKEN := {
+	avci = {ad = "Avcının Soyu", silah = "mizrak", tilsim = "tuy", st = {dayan = 12, kritik = 0.03},
+		aciklama = "Bir ata, ormanda bir ışığın onu kurtardığını anlatırdı. Kimse inanmadı."},
+	kule = {ad = "Kule Kaçkını", silah = "gurz", tilsim = "kabuk", st = {can = 20, denge = 0.1},
+		aciklama = "Ceset kulelerinin gölgesinde doğdun. Ölüme benzemeyi orada öğrendin."},
+	tas = {ad = "Taş Bebek", silah = "kilic", tilsim = "kok", st = {can = 10, hasar = 0.05},
+		aciklama = "Senin yerine Baal'e bir taş verildi. O gün ölmen gerekiyordu."},
+	melez = {ad = "Melez", silah = "tirpan", tilsim = "kan", st = {calma = 3, can = -10},
+		aciklama = "Kanında gözcülerden bir iz var. Susuzluğunu kimseye söylemedin."},
+	oksuz = {ad = "Fısıltı Çırağı", silah = "hancer", tilsim = "ay", etkin = "a_ay", st = {buyu = 0.2, can = -5},
+		aciklama = "Azazel'in öğrettiklerinden bir satır biliyorsun. Bir satır yeter."},
+}
+
+## İlk İlkeler: yalnız o iniş boyunca geçerli güçler.
+const ILKELER := {
+	kan = {ad = "Nephilim Susuzluğu", aciklama = "Her öldürüşte 6 can kazan.", st = {calma = 6}},
+	ofke = {ad = "Göksel Öfke", aciklama = "Hasarın %25 artar.", st = {hasar = 0.25}},
+	el = {ad = "Raphael'in Eli", aciklama = "+1 testi. İçince %20 fazla iyileş.", st = {testi = 1, testi_g = 0.2}},
+	kanat = {ad = "Göklerin Oğlu", aciklama = "Yuvarlanma %35 ucuz, adımların hızlı.", st = {yuvarlan = 0.35, hiz = 0.08}},
+	ay = {ad = "Kızıl Ay", aciklama = "Vuruşların yakar, tılsımların %25 güçlenir.", st = {yanma = 1, buyu = 0.25}},
+	varlik = {ad = "Varlık", aciklama = "Aldığın hasar %16 azalır.", st = {zirh = 0.16}},
+	bereket = {ad = "Kara Bereket", aciklama = "Ruh kazancın %40, ganimet şansın %50 artar.", st = {ruh = 0.4, bulma = 0.5}},
+	ah = {ad = "Annenin Ahı", aciklama = "Canın %40 altındayken hasarın %60 artar.", st = {hinc = 0.6}},
+	yagmur = {ad = "Kan Yağmuru", aciklama = "Ağır saldırı üç kan damlası fırlatır.", st = {civi = 1}, tek = true},
+	elma = {ad = "Yasak Elma", aciklama = "Kritik ihtimalin %18 artar.", st = {kritik = 0.18}},
+	bebek = {ad = "Taş Bebek", aciklama = "18 saniyede bir gelen vuruşu yok say.", st = {kalkan = 1}, tek = true},
+	golge = {ad = "Gölgeye Atılan", aciklama = "İçinden yuvarlandığın düşman hasar alır.", st = {golge = 1}, tek = true},
+	sevinc = {ad = "Yaşama Sevinci", aciklama = "Dayanıklılık %40 hızlı dolar.", st = {yenile = 0.4}},
+	korkma = {ad = "Korkma!", aciklama = "Bir kez, öldüğünde yarı canla dirilirsin.", st = {diril = 1}, tek = true},
+}
+
+const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false}
+
+# --- kalıcı (yuva başına) ---
+var yuva := 1
+var isim := ""
+var koken := "tas"
+var gorunus := Gorunus.varsayilan()
+var ruh := 0
+var kul := 0                     # parçalanan eşyadan çıkan; örste harcanır
+var agac := {}                   # Yasak Ağaç: "dal.düğüm" -> rütbe
+var canta: Array = []
+var silahlar: Array = [null, null]
+var el := 0                      # elde tutulan silah yuvası
+var pasif: Array = [null, null, null]
+var etkin = null
+var kalinti := {}
+var devam := {}                  # boss sonrası eşiğe dönüldüyse: {kat, ilkeler, dirildi}
+var dongu := 0
+var olum := 0
+var en_derin := 0
+var yenilen: Array = []          # devrilen bosslar (kitapta açılır)
+var sure := 0.0
+# --- iniş ---
+var iniste := false
+var kat := 0
+var tohum := 0
+var ilkeler: Array = []
+var can := 100.0
+var testi := 3
+var dirildi := false
+
+var ayar := VARSAYILAN_AYAR.duplicate()
+var arg := {}
+var onek := "kayit"
+var yuklu := false
+var _st := {}
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a in OS.get_cmdline_user_args():
+		var p: PackedStringArray = a.trim_prefix("--").split("=")
+		arg[p[0]] = p[1] if p.size() > 1 else "1"
+	if not arg.is_empty(): onek = "test_%d_kayit" % OS.get_process_id()     # testler gerçek kaydı bozmasın
+	else: _eski_kaydi_tasi()
+	_tuslar()
+	_ayar_yukle()
+	hesapla()
+
+func _tuslar() -> void:
+	# [tuş, tuş ya da fare(-1 sol, -2 sağ), kumanda düğmesi]; 0 = yok
+	var t := {
+		yukari = [KEY_W, KEY_UP, JOY_BUTTON_DPAD_UP], asagi = [KEY_S, KEY_DOWN, JOY_BUTTON_DPAD_DOWN],
+		sol = [KEY_A, KEY_LEFT, JOY_BUTTON_DPAD_LEFT], sag = [KEY_D, KEY_RIGHT, JOY_BUTTON_DPAD_RIGHT],
+		hafif = [KEY_J, -1, JOY_BUTTON_X], agir = [KEY_K, -2, JOY_BUTTON_RIGHT_SHOULDER],
+		yuvarlan = [KEY_SPACE, 0, JOY_BUTTON_B], ic = [KEY_Q, KEY_R, JOY_BUTTON_LEFT_SHOULDER],
+		etkiles = [KEY_E, KEY_ENTER, JOY_BUTTON_A], duraklat = [KEY_ESCAPE, KEY_P, JOY_BUTTON_START],
+		tilsim = [KEY_F, KEY_L, JOY_BUTTON_Y], degistir = [KEY_X, KEY_CTRL, JOY_BUTTON_RIGHT_STICK], canta = [KEY_TAB, KEY_I, JOY_BUTTON_BACK],
+	}
+	var eksen := {yukari = [JOY_AXIS_LEFT_Y, -1.0], asagi = [JOY_AXIS_LEFT_Y, 1.0], sol = [JOY_AXIS_LEFT_X, -1.0], sag = [JOY_AXIS_LEFT_X, 1.0]}
+	for ad: String in t:
+		InputMap.add_action(ad, 0.3)
+		for i in 3:
+			var k: int = t[ad][i]
+			var o: InputEvent
+			if i == 2:
+				o = InputEventJoypadButton.new()
+				o.button_index = k
+			elif k == 0: continue
+			elif k < 0:
+				o = InputEventMouseButton.new()
+				o.button_index = -k
+			else:
+				o = InputEventKey.new()
+				o.physical_keycode = k
+			InputMap.action_add_event(ad, o)
+		if eksen.has(ad):
+			var m := InputEventJoypadMotion.new()
+			m.axis = eksen[ad][0]
+			m.axis_value = eksen[ad][1]
+			InputMap.action_add_event(ad, m)
+
+# --- statlar: köken + ağaç + ilkeler + tılsımlar + eldeki silah tek tabloda toplanır ---
+func hesapla() -> void:
+	_st = {}
+	_topla(KOKEN[koken].st, 1)
+	for d in Agac.DAL.size():
+		for i in Agac.DAL[d].dugum.size(): _topla(Agac.DAL[d].dugum[i].st, int(agac.get(Agac.kimlik(d, i), 0)))
+	for i: String in ilkeler: _topla(ILKELER[i].st, 1)
+	for p in pasif.slice(0, pasif_sayisi()):
+		if p != null: _topla(Esya.statlar(p), 1)
+	if etkin != null: _topla(Esya.statlar(etkin), 1)
+	var s := silah()
+	_topla(Esya.statlar(s), 1)
+	for q in s.yuva:
+		if q != null: _topla(Esya.statlar(q), 1)
+	can = minf(can, can_max())
+	testi = mini(testi, testi_max())
+	esya_degisti.emit()
+
+func _topla(st: Dictionary, kac: int) -> void:
+	for k: String in st: _st[k] = _st.get(k, 0.0) + st[k] * kac
+
+func stat(ad: String) -> float: return _st.get(ad, 0.0)
+func var_mi(ad: String) -> bool: return stat(ad) > 0
+func can_max() -> float: return maxf(30, 100.0 + stat("can"))
+func dayan_max() -> float: return 90.0 + stat("dayan")
+func testi_max() -> int: return 3 + int(stat("testi"))
+func pasif_sayisi() -> int: return 3 if int(agac.get("3.4", 0)) > 0 else 2
+func zirh() -> float: return minf(0.6, stat("zirh"))
+func bekleme() -> float: return maxf(0.4, 1.0 - stat("bekleme"))
+
+func silah() -> Dictionary:
+	if silahlar[el] != null: return silahlar[el]
+	if silahlar[1 - el] != null: return silahlar[1 - el]
+	return Esya.silah("kilic")
+
+func hasar_carpani() -> float:
+	var c := 1.0 + stat("hasar")
+	if can < can_max() * 0.4: c *= 1.0 + stat("hinc")
+	return c
+
+func ruh_ekle(n: int) -> void: ruh += int(n * (1.0 + stat("ruh")))
+
+# --- eşya işlemleri ---
+func canta_dolu() -> bool: return canta.size() >= Esya.CANTA
+
+func esya_al(e: Dictionary) -> bool:
+	if canta_dolu(): return false
+	canta.append(e)
+	esya_degisti.emit()
+	return true
+
+## Çantadaki eşyayı uygun yere kuşan; yerindeki çantaya döner. hedef: silah/pasif yuva numarası, -1 = kendisi bulsun.
+func kusan(i: int, hedef := -1) -> void:
+	var e: Dictionary = canta[i]
+	canta.remove_at(i)
+	var eski = null
+	if e.t == "silah":
+		if hedef < 0: hedef = el if silahlar[el] == null or silahlar[1 - el] != null else 1 - el
+		eski = silahlar[hedef]
+		silahlar[hedef] = e
+	elif Esya.etkin_mi(e):
+		eski = etkin
+		etkin = e
+	else:
+		if hedef < 0:
+			hedef = 0
+			for k in pasif_sayisi():
+				if pasif[k] == null:
+					hedef = k
+					break
+		eski = pasif[hedef]
+		pasif[hedef] = e
+	if eski != null: canta.append(eski)
+	hesapla()
+
+## Kuşanılanı çantaya al. Son silah çıkarılamaz.
+func cikar(yer: String, i: int) -> bool:
+	if canta_dolu(): return false
+	match yer:
+		"silah":
+			if silahlar[1 - i] == null: return false
+			canta.append(silahlar[i])
+			silahlar[i] = null
+			el = 1 - i
+		"pasif":
+			canta.append(pasif[i])
+			pasif[i] = null
+		"etkin":
+			canta.append(etkin)
+			etkin = null
+	hesapla()
+	return true
+
+func parcala(i: int) -> void:
+	var e: Dictionary = canta[i]
+	kul += Esya.kul_degeri(e)
+	canta.remove_at(i)
+	for q in e.get("yuva", []):
+		if q != null: canta.append(q)          # yuvadaki tılsım kaybolmaz
+	esya_degisti.emit()
+
+func silah_degistir() -> bool:
+	if silahlar[1 - el] == null: return false
+	el = 1 - el
+	hesapla()
+	return true
+
+func agac_al(d: int, i: int) -> bool:
+	var k := Agac.kimlik(d, i)
+	var r := int(agac.get(k, 0))
+	if r >= Agac.DAL[d].dugum[i].en or not Agac.acik(agac, d, i) or ruh < Agac.bedel(d, i, r): return false
+	ruh -= Agac.bedel(d, i, r)
+	agac[k] = r + 1
+	hesapla()
+	can = can_max()
+	testi = testi_max()
+	kaydet()
+	return true
+
+func agac_sifirla() -> void:
+	ruh += Agac.harcanan(agac)
+	agac = {}
+	if pasif[2] != null:
+		canta.append(pasif[2])
+		pasif[2] = null
+	hesapla()
+	kaydet()
+
+# --- iniş ---
+func inise_basla(kaldigin_yerden := false) -> void:
+	iniste = true
+	kat = int(arg.get("kat", "1")) - 1
+	ilkeler = []
+	dirildi = false
+	if kaldigin_yerden and not devam.is_empty():
+		kat = devam.kat
+		ilkeler = devam.ilkeler.duplicate()
+		dirildi = devam.dirildi
+	devam = {}
+	hesapla()
+	testi = testi_max()
+	can = can_max()
+	yeni_tohum()
+
+func yeni_tohum() -> void: tohum = int(arg.tohum) if arg.has("tohum") else randi()
+
+func ilke_sec(ad: String) -> void:
+	ilkeler.append(ad)
+	hesapla()
+	if ILKELER[ad].st.has("testi"): testi += 1
+
+func ilke_onerileri(adet := 3) -> Array:
+	var h: Array = ILKELER.keys().filter(func(m): return not (ILKELER[m].get("tek", false) and m in ilkeler))
+	h.shuffle()
+	return h.slice(0, adet)
+
+func oldu() -> void:
+	olum += 1
+	if ruh > 0: kalinti = {kat = kat, ruh = ruh}
+	elif not kalinti.is_empty() and kalinti.kat <= kat: kalinti = {}      # ulaşamadan öldün: kayıp
+	ruh = 0
+	inisi_bitir()
+
+## Çıkıştan sağ dönmek: ruhlar seninle gelir. Boss devrildiyse sonraki kattan devam edilebilir.
+func esige_don(boss_devrildi: bool) -> void:
+	if boss_devrildi and kat < KATLAR.size() - 1: devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi}
+	inisi_bitir()
+
+func inisi_bitir() -> void:
+	iniste = false
+	ilkeler = []
+	hesapla()
+	can = can_max()
+	testi = testi_max()
+	kaydet()
+
+# --- kayıt ---
+func yol(y: int) -> String: return "user://%s.json" % onek if y == 1 else "user://%s_%d.json" % [onek, y]
+func dolu(y: int) -> bool: return FileAccess.file_exists(yol(y))
+
+## Oyunun eski adıyla (Irkalla) tutulan kaydı bir kez kopyala; aslına dokunma.
+func _eski_kaydi_tasi() -> void:
+	var eski := OS.get_user_data_dir().get_base_dir().path_join("Irkalla/kayit.json")
+	if not dolu(1) and FileAccess.file_exists(eski): DirAccess.copy_absolute(eski, ProjectSettings.globalize_path(yol(1)))
+
+func ozet(y: int) -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(yol(y))) if dolu(y) else null
+	return d if d is Dictionary else {}
+
+func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski_ruh := 0) -> void:
+	yuva = y
+	isim = isim_
+	koken = koken_
+	gorunus = gorunus_
+	ruh = eski_ruh
+	kul = 0
+	agac = {}
+	canta = []
+	silahlar = [Esya.silah(KOKEN[koken].silah), null]
+	el = 0
+	pasif = [Esya.tilsim(KOKEN[koken].tilsim), null, null]
+	etkin = Esya.tilsim(KOKEN[koken].etkin) if KOKEN[koken].has("etkin") else null
+	kalinti = {}
+	devam = {}
+	dongu = 0
+	olum = 0
+	en_derin = 0
+	yenilen = []
+	sure = 0
+	iniste = false
+	ilkeler = []
+	yuklu = true
+	hesapla()
+	can = can_max()
+	testi = testi_max()
+
+func kaydet() -> void:
+	if not yuklu: return
+	var r := ruh
+	var k := kalinti
+	if iniste and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
+		k = {kat = kat, ruh = ruh}
+		r = 0
+	var d := {surum = 2, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, agac = agac, canta = canta, silahlar = silahlar, el = el,
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
+	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
+	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
+	if not f: return
+	f.store_string(JSON.stringify(d))
+	f.close()
+	DirAccess.rename_absolute(yol(yuva) + ".yeni", yol(yuva))
+
+func yukle(y: int) -> bool:
+	var d := ozet(y)
+	if d.is_empty(): return false
+	if int(d.get("surum", 1)) < 2:                  # ilk sürüm: eski seviye ve silahların bedeli ruh olarak iade
+		var iade := int(d.get("ruh", 0))
+		var n := 0
+		for s in d.get("seviye", {}).values():
+			for _i in int(s):
+				iade += int(60 * pow(1.18, n))
+				n += 1
+		for s in d.get("acik", []): iade += {mizrak = 250, gurz = 350}.get(s, 0)
+		yeni_oyun(y, "İsimsiz", "tas", Gorunus.varsayilan(), iade)
+	else:
+		yeni_oyun(y, str(d.get("isim", "İsimsiz")), d.koken if KOKEN.has(d.get("koken", "")) else "tas", Gorunus.duzelt(d.get("gorunus", {})), int(d.get("ruh", 0)))
+		kul = int(d.get("kul", 0))
+		for k: String in d.get("agac", {}): agac[k] = int(d.agac[k])
+		canta = d.get("canta", []).map(Esya.duzelt).filter(func(e): return not e.is_empty())
+		silahlar = _yuvalar(d.get("silahlar", []), 2)
+		pasif = _yuvalar(d.get("pasif", []), 3)
+		etkin = _yuvalar([d.get("etkin")], 1)[0]
+		el = clampi(int(d.get("el", 0)), 0, 1)
+		if silahlar[0] == null and silahlar[1] == null: silahlar[0] = Esya.silah("kilic")
+		yenilen = d.get("yenilen", [])
+		sure = float(d.get("sure", 0))
+	var k: Dictionary = d.get("kalinti", {})
+	kalinti = {kat = int(k.kat), ruh = int(k.ruh)} if k.has("kat") and k.has("ruh") else {}
+	var dv: Dictionary = d.get("devam", {})
+	devam = {kat = clampi(int(dv.kat), 1, KATLAR.size() - 1), ilkeler = dv.get("ilkeler", []).filter(func(i): return ILKELER.has(i)), dirildi = bool(dv.get("dirildi", false))} if dv.has("kat") else {}
+	dongu = int(d.get("dongu", 0))
+	olum = int(d.get("olum", 0))
+	en_derin = int(d.get("en_derin", 0))
+	hesapla()
+	can = can_max()
+	testi = testi_max()
+	return true
+
+func _yuvalar(d: Array, n: int) -> Array:
+	var s: Array = []
+	for i in n:
+		var e: Dictionary = Esya.duzelt(d[i]) if i < d.size() else {}
+		s.append(null if e.is_empty() else e)
+	return s
+
+func sil(y: int) -> void: DirAccess.remove_absolute(ProjectSettings.globalize_path(yol(y)))
+
+# --- ayarlar ---
+func _ayar_yukle() -> void:
+	if arg.is_empty() and FileAccess.file_exists("user://ayar.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("user://ayar.json"))
+		if d is Dictionary:
+			for k: String in ayar:
+				if d.has(k): ayar[k] = d[k]
+	ayar_uygula()
+
+func ayar_uygula() -> void:
+	if AudioServer.bus_count < 3:
+		for ad in ["Muzik", "Efekt"]:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, ad)
+	for p in [["Muzik", ayar.muzik], ["Efekt", ayar.efekt]]:
+		var i := AudioServer.get_bus_index(p[0])
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, p[1])))
+		AudioServer.set_bus_mute(i, p[1] <= 0.001)
+	if arg.is_empty():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if ayar.tamekran else DisplayServer.WINDOW_MODE_WINDOWED)
+
+func ayar_kaydet() -> void:
+	ayar_uygula()
+	if not arg.is_empty(): return
+	var f := FileAccess.open("user://ayar.json", FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(ayar))
+
+func _process(d: float) -> void:
+	if yuklu and not get_tree().paused: sure += d
+
+func _exit_tree() -> void:
+	if not arg.is_empty():
+		for y in [1, 2, 3]:
+			if dolu(y): sil(y)
+
+func _notification(ne: int) -> void:
+	if ne == NOTIFICATION_WM_CLOSE_REQUEST: kaydet()

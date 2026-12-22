@@ -1,0 +1,124 @@
+extends Node
+## Oyun akışı: başlık -> eşik -> zindan katları -> ölüm/zafer. Dünya 480x270, arayüz 1440x810 çizilir.
+
+@onready var kap: SubViewportContainer = $Kap
+@onready var gorunum: SubViewport = $Kap/Gorunum
+@onready var arayuz: CanvasLayer = $Arayuz
+var dunya: Dunya
+var _gecis := false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	arayuz.ana = self
+	if Oyun.arg.has("kat") or Oyun.arg.has("bot"):
+		Oyun.yeni_oyun(1, "Bot", Oyun.arg.get("koken", "tas"), Gorunus.rastgele())
+		if Oyun.arg.has("silah"): Oyun.silahlar[0] = Esya.silah(Oyun.arg.silah, 1)
+		if Oyun.arg.has("tilsim"): Oyun.etkin = Esya.tilsim(Oyun.arg.tilsim, 2)
+		Oyun.inise_basla()
+		_kur(false)
+	else: ana_menu()
+	if Oyun.arg.has("bot") or (Oyun.arg.has("foto") and not Oyun.arg.has("donus")):
+		add_child(load("res://tests/bot.gd").new())
+	if Oyun.arg.has("donus"): add_child(load("res://tests/donus.gd").new())
+	if Oyun.arg.has("akis"): add_child(load("res://tests/akis.gd").new())
+
+func ana_menu() -> void:
+	Engine.time_scale = 1.0
+	Oyun.kaydet()
+	Oyun.yuklu = false
+	Oyun.iniste = false
+	if dunya:
+		gorunum.remove_child(dunya)
+		dunya.queue_free()
+		dunya = null
+	arayuz.dunya = null
+	arayuz.boss_goster(null)
+	Ses.muzik("muzik_esik")
+	arayuz.ekran_ac(AnaMenu.new())
+
+## Yüklenmiş ya da yeni yaratılmış karakterle eşiğe gir.
+func oyuna_gir(yeni := false) -> void:
+	_gec(func():
+		arayuz.kapat()
+		_kur(true)
+		if yeni: arayuz.ekran_ac(Onsoz.new()))
+
+func menuye_don() -> void:
+	_gec(func():
+		arayuz.kapat()
+		ana_menu())
+
+func fare_ekran() -> Vector2: return get_viewport().get_mouse_position() / 3.0
+
+func _unhandled_input(o: InputEvent) -> void:
+	if o is InputEventKey and o.pressed and o.physical_keycode == KEY_F11:
+		var tam := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		Oyun.ayar.tamekran = not tam
+		Oyun.ayar_kaydet()
+
+func _kur(esik: bool) -> void:
+	Engine.time_scale = 1.0
+	if dunya:
+		gorunum.remove_child(dunya)
+		dunya.queue_free()
+	dunya = Dunya.new()
+	dunya.esik = esik
+	dunya.ana = self
+	dunya.arayuz = arayuz
+	dunya.process_mode = Node.PROCESS_MODE_PAUSABLE
+	arayuz.dunya = dunya
+	arayuz.boss_goster(null)
+	gorunum.add_child(dunya)
+	Ses.muzik("muzik_esik" if esik else Oyun.KATLAR[Oyun.kat].muzik)
+	if not esik: arayuz.duyuru(Oyun.KATLAR[Oyun.kat].ad, Color("e8d5a8"), 2.6, ["Cesetlerden dikilen kuleler hâlâ ayakta", "Bereketin karşılığı burada ödenir", "Sürgünün gölgede kurduğu yer"][Oyun.kat])
+	Oyun.kaydet()
+
+func _gec(is_: Callable, renk := Color.BLACK) -> void:
+	if _gecis: return
+	_gecis = true
+	if is_instance_valid(dunya) and is_instance_valid(dunya.oyuncu): dunya.oyuncu.kilit = true
+	await arayuz.karart(1.0, 0.45, renk)
+	is_.call()
+	await arayuz.karart(0.0, 0.6, renk)
+	_gecis = false
+
+func esige_don() -> void:
+	Ses.cal("ocak")
+	var b: bool = dunya.boss_devrildi
+	_gec(func():
+		Oyun.esige_don(b)
+		_kur(true), Color("f0e4c3"))
+
+func inise_basla(kaldigin_yerden := false) -> void:
+	Ses.cal("kapi")
+	_gec(func():
+		Oyun.inise_basla(kaldigin_yerden)
+		_kur(false))
+
+func sonraki_kat() -> void:
+	Ses.cal("kapi")
+	if Oyun.kat >= 2:
+		_gec(func():
+			Oyun.dongu += 1
+			Oyun.inisi_bitir()
+			_kur(true)
+			arayuz.zafer_paneli(), Color("f0e4c3"))
+	else:
+		_gec(func():
+			Oyun.kat += 1
+			Oyun.yeni_tohum()
+			_kur(false))
+
+func oldu() -> void:
+	var kayip := Oyun.ruh
+	await get_tree().create_timer(0.9, true, false, true).timeout
+	arayuz.duyuru("ÖLDÜN", Color("b02a2a"), 3.2, "%d ruh %s'de kaldı" % [kayip, Oyun.KATLAR[Oyun.kat].ad.capitalize()] if kayip else "")
+	await get_tree().create_timer(3.0, true, false, true).timeout
+	_gec(func():
+		Oyun.oldu()
+		_kur(true))
+
+func vazgec() -> void:
+	_gec(func():
+		Oyun.oldu()
+		_kur(true))

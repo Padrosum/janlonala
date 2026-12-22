@@ -1,0 +1,114 @@
+class_name Nesne
+extends Node2D
+## Etkileşimli nesneler: ocak, sunak, sandık, ganimet, merdiven, kalıntı; eşikte kapı, Yabancı, Semyaza, ağaç, ayna; ayrıca kırılan testi.
+
+const BILGI := {
+	ocak = ["Ocakta dinlen", 4, 32], sunak = ["İlk ilkeyi düşün", 2, 32], merdiven = ["Aşağı in", 1, 32], cikis = ["Eşiğe dön", 1, 32], kapi = ["Yokluğa in", 1, 48],
+	yabanci = ["Yabancı'yla konuş", 4, 28], semyaza = ["Semyaza'nın örsü", 4, 48], agac = ["Yasak Ağaç", 1, 64], ayna = ["Aynaya bak", 1, 24],
+	sandik = ["Sandığı aç", 2, 24], ganimet = ["Al", 1, 32], kalinti = ["Ruhlarını geri al", 4, 16], testi = ["", 2, 16],
+}
+var dunya: Dunya
+var tur := "ocak"
+var s: Sprite2D
+var kullanildi := false
+var esya := {}                  # ganimet için
+
+func _ready() -> void:
+	s = Sprite2D.new()
+	if tur == "ganimet":
+		var sil: bool = esya.t == "silah"
+		s.texture = load("res://assets/sprites/%s.png" % ("silah_ikon" if sil else "tilsimlar"))
+		s.hframes = 16 if sil else 22
+		s.frame = Esya.kare(esya)
+		if sil: s.scale = Vector2(0.75, 0.75)
+	else:
+		s.texture = load("res://assets/sprites/%s.png" % tur)
+		s.hframes = BILGI[tur][1]
+	if tur == "silahlik":
+		s.frame = 1
+		for i in 3:
+			var w := Sprite2D.new()
+			w.texture = load("res://assets/sprites/silahlar.png")
+			w.hframes = 7
+			w.frame = i
+			w.rotation = -PI / 2
+			w.position = Vector2(-9 + i * 9, -28)
+			add_child(w)
+	s.offset.y = -s.texture.get_height() / 2.0 + (16 if tur in ["merdiven", "cikis"] else 4)
+	add_child(s)
+	if tur in ["merdiven", "cikis"]: z_index = -1
+	add_to_group("kirilan" if tur == "testi" else "etkilesim")
+	if tur in ["ocak", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis"]:
+		var renk: Color = {ocak = Color("ff9a40"), sunak = Color("6a8fe0"), kalinti = Color("62bfae"), yabanci = Color("ffe6a0"), cikis = Color("ffe6a0"), kapi = Color("8a6fd0"), semyaza = Color("8fa0c8"), agac = Color("a8d070"), ganimet = Esya.renk(esya) if tur == "ganimet" else Color.WHITE}[tur]
+		dunya.isik_ekle(self, Vector2(0, -12), renk, 1.1 if tur == "ocak" else 0.65, 1.0)
+	if tur in ["ocak", "sunak", "yabanci", "semyaza", "agac", "ayna", "sandik"]:
+		var g := StaticBody2D.new()
+		var k := CollisionShape2D.new()
+		k.shape = RectangleShape2D.new()
+		k.shape.size = Vector2(20, 8)
+		g.add_child(k)
+		add_child(g)
+
+func _process(_d: float) -> void:
+	if tur == "ganimet": s.position.y = sin(Time.get_ticks_msec() * 0.004) * 2 - 2
+	if BILGI[tur][1] == 4: s.frame = int(Time.get_ticks_msec() / 130.0) % 4
+
+func ipucu() -> String:
+	if tur == "merdiven" and Oyun.kat == 2: return "Gölgeyi arkanda bırak"
+	return Esya.ad(esya) if tur == "ganimet" else BILGI[tur][0]
+func etkin() -> bool: return not kullanildi
+
+func kiril() -> void:
+	if kullanildi: return
+	kullanildi = true
+	remove_from_group("kirilan")
+	s.frame = 1
+	z_index = -1
+	Ses.cal("testi")
+	dunya.parca(global_position + Vector2(0, -5), Color("a3633f"), 10, 0)
+	var z := randf()
+	if z < 0.45: dunya.ruh_uc(global_position, randi_range(4, 12) * (1 + Oyun.kat))
+	elif z < 0.55 and Oyun.testi < Oyun.testi_max():
+		Oyun.testi += 1
+		dunya.sayi(global_position, "+1 TESTİ", Color("f7a52b"))
+
+func kullan() -> void:
+	match tur:
+		"ocak": dunya.dinlen(self)
+		"sunak":
+			kullanildi = true
+			dunya.arayuz.ilke_paneli(func():
+				s.frame = 1)
+		"merdiven":
+			kullanildi = true
+			dunya.ana.sonraki_kat()
+		"kapi": dunya.arayuz.kapi_paneli()
+		"cikis": dunya.arayuz.cikis_paneli()
+		"yabanci": dunya.arayuz.yabanci()
+		"semyaza": dunya.arayuz.ekran_ac(Ors.new())
+		"agac": dunya.arayuz.ekran_ac(AgacEkrani.new())
+		"ayna": dunya.arayuz.ekran_ac(Yaratici.new().kur(Oyun.yuva, true))
+		"sandik":
+			kullanildi = true
+			s.frame = 1
+			Ses.cal("kapi", -8)
+			dunya.parca(global_position + Vector2(0, -10), Color("f3cf72"), 22, -30)
+			Oyun.kul += 5 + 3 * Oyun.kat
+			dunya.ganimet(global_position + Vector2(0, 14), Esya.rastgele(Oyun.kat, Oyun.stat("bulma") + 0.5))
+		"ganimet":
+			if not Oyun.esya_al(esya):
+				dunya.arayuz.bildir("Çanta dolu. Bir şeyleri parçala.", Color("d1503f"))
+				Ses.cal("red")
+				return
+			kullanildi = true
+			Ses.cal("me", -10)
+			dunya.arayuz.bildir(Esya.ad(esya) + " alındı   [Tab] çanta", Esya.renk(esya))
+			queue_free()
+		"kalinti":
+			kullanildi = true
+			Ses.cal("me")
+			dunya.sayi(global_position, "%d RUH GERİ ALINDI" % Oyun.kalinti.ruh, Color("c5f5dc"))
+			dunya.parca(global_position, Color("62bfae"), 30, -40)
+			Oyun.ruh += Oyun.kalinti.ruh
+			Oyun.kalinti = {}
+			queue_free()

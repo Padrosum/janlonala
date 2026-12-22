@@ -1,0 +1,631 @@
+class_name Dunya
+extends Node2D
+## Bir katı (ya da eşiği) kurar ve oyun içi ortak hizmetleri verir:
+## karolar, ışık, yol bulma, görüş, mermi, parçacık, kamera sarsıntısı.
+
+const K := 16
+const YAN := 14           # harita dışına taşan dolgu
+
+var ana: Node
+var arayuz: CanvasLayer
+var esik := false
+var z: Zindan
+var oyuncu: Oyuncu
+var boss: Boss
+var boss_alani := Rect2()
+var boss_basladi := false
+var boss_devrildi := false
+var yem: Node2D                # Taş Bebek: düşmanlar ona yönelir
+var kamera: Camera2D
+var varlik: Node2D         # y-sıralı
+var alt: Node2D            # zeminde duran etkiler
+var ust: Node2D            # her şeyin üstü
+var parlak: CanvasItemMaterial
+var gorulen := {}          # mini harita
+var _karo: TileMapLayer
+var _sis_govde: StaticBody2D
+var _sis: Polygon2D
+var _akis := PackedInt32Array()
+var _akis_t := 0.0
+var _sars := 0.0
+var _diken_t := 0.0
+var _diken_acik := false
+var _isik_doku: Texture2D = preload("res://assets/sprites/isik.png")
+
+func _ready() -> void:
+	if esik: _esik_kur()
+	else: z = Zindan.uret(Oyun.tohum, Oyun.kat)
+	alt = Node2D.new()
+	varlik = Node2D.new()
+	varlik.y_sort_enabled = true
+	ust = Node2D.new()
+	ust.z_index = 10
+	_karolar()
+	for n in [alt, varlik, ust]: add_child(n)
+	parlak = CanvasItemMaterial.new()                 # karanlıktan etkilenmez: tehlikeler hep okunur
+	parlak.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	var isik := CanvasModulate.new()
+	isik.color = Color(0.62, 0.57, 0.68) if esik else [Color(0.5, 0.42, 0.44), Color(0.4, 0.47, 0.42), Color(0.42, 0.42, 0.62)][Oyun.kat]
+	add_child(isik)
+	_yerlestir()
+	oyuncu = preload("res://scenes/oyuncu.tscn").instantiate()
+	oyuncu.dunya = self
+	oyuncu.position = _p(z.odalar[0].orta) + Vector2(0, 40 if esik else 0)
+	varlik.add_child(oyuncu)
+	kamera = Camera2D.new()
+	kamera.position = oyuncu.position
+	add_child(kamera)
+	kamera.make_current()
+	_akis_hesapla()
+
+func _p(h: Vector2i) -> Vector2: return Vector2(h) * K + Vector2(8, 8)
+func hucre(p: Vector2) -> Vector2i: return Vector2i((p / K).floor())
+func duvar_mi(p: Vector2) -> bool: return not z.gecilir(hucre(p))
+
+func _esik_kur() -> void:
+	z = Zindan.new()
+	z.g = 26
+	z.y = 21
+	z.zemin.resize(z.g * z.y)
+	z._oda_ekle(Vector2i.ZERO, "esik")
+	z.odalar[0].alan = Rect2i(4, 5, 18, 11)
+	z.odalar[0].orta = Vector2i(12, 10)
+	for yy in 11:
+		for xx in 18:
+			if mini(xx, 17 - xx) + mini(yy, 10 - yy) >= 2: z._ac(Vector2i(4 + xx, 5 + yy))
+	z.mesaleler.assign([Vector2i(8, 5), Vector2i(17, 5)])
+	z.sutunlar.assign([Vector2i(9, 14), Vector2i(16, 14)])
+	for s in z.sutunlar: z._dolu[s] = "sutun"
+	z.dokuntular.assign([Vector2i(11, 12), Vector2i(18, 13), Vector2i(7, 13), Vector2i(14, 11)])
+
+# --- karolar ---
+func _karolar() -> void:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(K, K)
+	ts.add_physics_layer()
+	var kaynak := TileSetAtlasSource.new()
+	kaynak.texture = load("res://assets/sprites/karolar.png")
+	kaynak.texture_region_size = Vector2i(K, K)
+	ts.add_source(kaynak)
+	var satir := 3 if esik else Oyun.kat
+	var kare := PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)])
+	for i in 32:
+		kaynak.create_tile(Vector2i(i, satir))
+		if (i >= 6 and i <= 11) or i >= 16:
+			var d := kaynak.get_tile_data(Vector2i(i, satir), 0)
+			d.add_collision_polygon(0)
+			d.set_collision_polygon_points(0, 0, kare)
+	_karo = TileMapLayer.new()
+	_karo.tile_set = ts
+	_karo.z_index = -5                                # merdiven ve kırık testi (-1) zeminin üstünde kalsın
+	add_child(_karo)
+	var r := RandomNumberGenerator.new()
+	r.seed = Oyun.tohum
+	var yuz := func(h: Vector2i) -> int:       # 0 tepe, 1 alt yüz, 2 üst yüz, 3 zemin
+		if z.yurunur(h): return 3
+		if z.yurunur(h + Vector2i.DOWN): return 1
+		if z.yurunur(h + Vector2i(0, 2)): return 2
+		return 0
+	for yy in range(-YAN, z.y + YAN):
+		for xx in range(-YAN - 4, z.g + YAN + 4):
+			var h := Vector2i(xx, yy)
+			var x := 0
+			match yuz.call(h):
+				3:
+					x = 4 if r.randf() < 0.06 else r.randi_range(0, 3)
+					if not z.yurunur(h + Vector2i.UP): x = 5
+				1:
+					var s := r.randf()
+					x = 7 if s < 0.07 else (8 if s < 0.12 else 6)
+				2: x = 10 if posmod(xx, 5) < 2 else 9
+				0:
+					var m := 0
+					if yuz.call(h + Vector2i.UP) != 0: m |= 1
+					if yuz.call(h + Vector2i.RIGHT) != 0: m |= 2
+					if yuz.call(h + Vector2i.DOWN) != 0: m |= 4
+					if yuz.call(h + Vector2i.LEFT) != 0: m |= 8
+					x = 16 + m
+			_karo.set_cell(h, 0, Vector2i(x, satir))
+	for d in z.dikenler: _karo.set_cell(d, 0, Vector2i(12, satir))
+
+func _yerlestir() -> void:
+	for h in z.dokuntular:
+		var s := _sprite("dokuntu", 4, _p(h), alt)
+		s.frame = randi() % 4
+		s.flip_h = randf() < 0.5
+	for h in z.sutunlar:
+		var n := Node2D.new()
+		n.position = _p(h) + Vector2(0, 7)
+		varlik.add_child(n)
+		_sprite("sutun", 1, Vector2(0, -18), n)
+		var g := StaticBody2D.new()
+		var c := CollisionShape2D.new()
+		c.shape = RectangleShape2D.new()
+		c.shape.size = Vector2(15, 13)
+		c.position = Vector2(0, -7)
+		g.add_child(c)
+		n.add_child(g)
+	for h in z.mesaleler:
+		var n := Node2D.new()
+		n.position = _p(h) + Vector2(0, 2)
+		varlik.add_child(n)
+		var s := _sprite("mesale", 4, Vector2(0, -12), n)
+		var t := s.create_tween().set_loops()
+		for i in 4: t.tween_callback(func(): s.frame = i).set_delay(0.12)
+		isik_ekle(n, Vector2(0, -20), Color("ff9440"), 0.85, 0.95)
+	if esik:
+		nesne("kapi", _p(Vector2i(12, 6)) + Vector2(8, 0))
+		nesne("yabanci", _p(Vector2i(9, 8)))
+		nesne("semyaza", _p(Vector2i(19, 10)))
+		nesne("agac", _p(Vector2i(6, 11)) + Vector2(4, 0))
+		nesne("ayna", _p(Vector2i(16, 7)))
+		return
+	nesne("cikis", _p(z.odalar[0].orta + Vector2i(-3, -2)))
+	for h in z.testiler: nesne("testi", _p(h))
+	for o in z.odalar:
+		if o.tur == "ocak": nesne("ocak", _p(o.orta))
+		elif o.tur == "me": nesne("sunak", _p(o.orta))
+	for h in z.sandiklar: nesne("sandik", _p(h))
+	dusmanlari_diz()
+	if not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == Oyun.kat:
+		var aday := z.odalar.filter(func(o): return o.tur == "savas")
+		nesne("kalinti", _p(aday.pick_random().orta))
+	var bo: Dictionary = z.odalar[z.boss_oda]
+	boss_alani = Rect2(Vector2(bo.alan.position) * K, Vector2(bo.alan.size) * K)
+	boss = preload("res://scenes/boss.tscn").instantiate()
+	boss.tur = Oyun.KATLAR[Oyun.kat].boss
+	boss.dunya = self
+	boss.position = _p(bo.orta) + (Vector2(0, -20) if z.sis_dikey else Vector2.ZERO)
+	varlik.add_child(boss)
+	isik_ekle(boss, Vector2(0, -20), Color("d06050"), 0.7, 1.3)
+	# sis kapısı
+	_sis = Polygon2D.new()
+	var u := Vector2(5, 24) if z.sis_dikey else Vector2(24, 7)
+	_sis.polygon = PackedVector2Array([-u, Vector2(u.x, -u.y), u, Vector2(-u.x, u.y)])
+	_sis.color = Color(0.75, 0.85, 0.95, 0.5)
+	_sis.position = _p(z.sis_hucre)
+	ust.add_child(_sis)
+	isik_ekle(_sis, Vector2.ZERO, Color("a0b8e0"), 0.6, 0.6)
+	var t := _sis.create_tween().set_loops()      # düğüme bağlı: sis silinince tween de biter
+	t.tween_property(_sis, "color:a", 0.25, 1.1)
+	t.tween_property(_sis, "color:a", 0.55, 1.1)
+
+func dusmanlari_diz() -> void:
+	for d in z.dusmanlar:
+		if d.elit and d.get("bitti", false): continue
+		var n := dusman_ekle(d.tur, _p(d.hucre), d.elit)
+		if d.elit: n.tree_exiting.connect(func():
+			if n.oldu: d.bitti = true)
+
+func dusman_ekle(tur: String, p: Vector2, elit: bool) -> Dusman:
+	var d: Dusman = preload("res://scenes/dusman.tscn").instantiate()
+	d.kur(self, tur, elit)
+	d.position = p
+	varlik.add_child(d)
+	return d
+
+func _sprite(ad: String, n: int, p: Vector2, ebeveyn: Node) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/sprites/%s.png" % ad)
+	s.hframes = n
+	s.position = p
+	ebeveyn.add_child(s)
+	return s
+
+func nesne(tur: String, p: Vector2) -> Nesne:
+	var n := Nesne.new()
+	n.tur = tur
+	n.dunya = self
+	n.position = p
+	varlik.add_child(n)
+	if tur in ["ocak", "sunak", "sandik"]: z.kati[hucre(p)] = true
+	return n
+
+func isik_ekle(n: Node, p: Vector2, renk: Color, guc: float, boy: float) -> PointLight2D:
+	var l := PointLight2D.new()
+	l.texture = _isik_doku
+	l.color = renk
+	l.energy = guc
+	l.texture_scale = boy
+	l.position = p
+	n.add_child(l)
+	return l
+
+# --- döngü ---
+func _physics_process(delta: float) -> void:
+	_akis_t -= delta
+	if _akis_t <= 0:
+		_akis_t = 0.2
+		_akis_hesapla()
+		var o := z.oda_bul(hucre(oyuncu.position))
+		if o >= 0: gorulen[o] = true
+	_dikenler(delta)
+	if boss and not boss_basladi and not oyuncu.oldu:
+		var ic := boss_alani.grow_individual(-20, -20, -20, -20)
+		if ic.has_point(oyuncu.position): _boss_basla()
+	var hedef := oyuncu.position + Vector2(0, -8)
+	if oyuncu.fareyle and not oyuncu.bot.is_valid(): hedef += (fare_konumu() - oyuncu.position).limit_length(160) * 0.16
+	kamera.position = kamera.position.lerp(hedef, 1.0 - exp(-9.0 * delta))
+	_sars = move_toward(_sars, 0, 22 * delta)
+	kamera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _sars
+
+func _dikenler(delta: float) -> void:
+	if z.dikenler.is_empty(): return
+	_diken_t += delta
+	var acik := fmod(_diken_t, 2.6) > 1.7
+	if acik != _diken_acik:
+		_diken_acik = acik
+		for h in z.dikenler: _karo.set_cell(h, 0, Vector2i(13 if acik else 12, Oyun.kat))
+	if acik and hucre(oyuncu.position) in z.dikenler and oyuncu.yenilmez <= 0: oyuncu.hasar_al(12, oyuncu.merkez() + Vector2(randf_range(-1, 1), 1), 60)
+
+func fare_konumu() -> Vector2:
+	return kamera.get_screen_center_position() + ana.fare_ekran() - Vector2(240, 135)
+
+func ekrana(p: Vector2) -> Vector2:              # dünya -> arayüz pikseli
+	return (p - kamera.get_screen_center_position() + Vector2(240, 135)) * 3.0
+
+# --- boss ---
+func _boss_basla() -> void:
+	boss_basladi = true
+	_sis_govde = StaticBody2D.new()
+	var c := CollisionShape2D.new()
+	c.shape = RectangleShape2D.new()
+	c.shape.size = Vector2(10, 52) if z.sis_dikey else Vector2(52, 10)
+	_sis_govde.add_child(c)
+	_sis_govde.position = _sis.position
+	add_child(_sis_govde)
+	Ses.cal("kapi")
+	Ses.muzik("muzik_son" if Oyun.kat == 2 else "muzik_boss")
+	arayuz.boss_goster(boss)
+	boss.uyan()
+
+func boss_oldu(b: Boss) -> void:
+	boss_devrildi = true
+	for d in get_tree().get_nodes_in_group("dusman"): d.vurul(9999, Vector2.ZERO, 0, false, true)
+	for m in ust.get_children():
+		if m is Mermi: m.queue_free()
+	for m in alt.get_children():
+		if m is Tehlike: m.queue_free()
+	oyuncu.yenilmez = 3.0
+	dur(0.35)
+	sars(12)
+	Ses.muzik("")
+	Ses.cal("zafer", -2, 0)
+	Ses.cal("kukre", -6)
+	parca(b.merkez(), Color("c5f5dc"), 70, -30)
+	ruh_uc(b.merkez(), b.b.ruh)
+	arayuz.boss_goster(null)
+	arayuz.duyuru("KAPI AÇILDI" if Oyun.kat < 2 else "GÖLGE DAĞILDI", Color("f3cf72"), 3.0)
+	_sis_govde.queue_free()
+	_sis.queue_free()
+	Oyun.can = Oyun.can_max()
+	Oyun.testi = Oyun.testi_max()
+	Oyun.en_derin = maxi(Oyun.en_derin, Oyun.kat + 1)
+	if b.tur not in Oyun.yenilen: Oyun.yenilen.append(b.tur)
+	boss_ganimeti(b)
+	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
+	await get_tree().create_timer(2.6, false).timeout
+	if not is_inside_tree(): return
+	if Oyun.kat < 2:
+		nesne("sunak", o + Vector2(-44, 0))
+		nesne("cikis", o + Vector2(-112, 0))
+	nesne("merdiven", o + Vector2(112, 0) if Oyun.kat < 2 else o)
+	Ses.cal("kapi", -8)
+
+func oyuncu_oldu() -> void:
+	Ses.muzik("")
+	Ses.cal("oldun", 0, 0)
+	dur(0.4)
+	ana.oldu()
+
+func dinlen(n: Nesne) -> void:
+	Ses.cal("ocak")
+	Oyun.can = Oyun.can_max()
+	Oyun.testi = Oyun.testi_max()
+	oyuncu.zehir = 0
+	parca(n.global_position + Vector2(0, -10), Color("f7a52b"), 30, -50)
+	arayuz.duyuru("OCAK YANIYOR", Color("f7a52b"), 1.6)
+	for d in get_tree().get_nodes_in_group("dusman"):
+		if d is Dusman:
+			d.oldu = false
+			d.queue_free()
+	dusmanlari_diz()                                # souls kuralı: dinlenirsen onlar da döner
+
+# --- etkileşim ---
+func yakin_nesne() -> Nesne:
+	var en: Nesne = null
+	var u := 30.0
+	for n in get_tree().get_nodes_in_group("etkilesim"):
+		var d: float = n.global_position.distance_to(oyuncu.global_position)
+		if n.etkin() and d < u:
+			u = d
+			en = n
+	return en
+
+func etkiles() -> void:
+	var n := yakin_nesne()
+	if n: n.kullan()
+
+func en_yakin_dusman(p: Vector2, menzil: float) -> Canli:
+	var en: Canli = null
+	for d in get_tree().get_nodes_in_group("dusman"):
+		var u: float = d.merkez().distance_to(p)
+		if u < menzil and not d.oldu:
+			menzil = u
+			en = d
+	return en
+
+func saldiran_sayisi() -> int:
+	var n := 0
+	for d in get_tree().get_nodes_in_group("dusman"):
+		if d is Dusman and d.durum in [Dusman.D.HAZIR, Dusman.D.SALDIRI]: n += 1
+	return n
+
+# --- görüş ve yol ---
+func gorus(a: Vector2, b: Vector2) -> bool:
+	var n := int(a.distance_to(b) / 6.0) + 1
+	for i in range(1, n):
+		if duvar_mi(a.lerp(b, float(i) / n)): return false
+	return true
+
+## Oyuncudan dışarı doğru BFS: her hücre oyuncuya adım uzaklığını tutar.
+func _akis_hesapla(menzil := 26) -> void:
+	_akis.resize(z.g * z.y)
+	_akis.fill(-1)
+	_akis_doldur(hucre(yem.position if yem_var() else oyuncu.position), menzil)
+
+func _akis_doldur(bas: Vector2i, menzil: int) -> void:
+	if not z.gecilir(bas): return
+	var kuyruk: Array[Vector2i] = [bas]
+	_akis[bas.y * z.g + bas.x] = 0
+	var i := 0
+	while i < kuyruk.size():
+		var h := kuyruk[i]
+		i += 1
+		var u := _akis[h.y * z.g + h.x]
+		if u >= menzil: continue
+		for d: Vector2i in Zindan.YONLER:
+			var k := h + d
+			if z.gecilir(k) and not z.kati.has(k) and _akis[k.y * z.g + k.x] < 0:
+				_akis[k.y * z.g + k.x] = u + 1
+				kuyruk.append(k)
+
+func akis_yon(p: Vector2) -> Vector2:
+	var h := hucre(p)
+	if not z.gecilir(h): return Vector2.ZERO
+	var en := _akis[h.y * z.g + h.x]
+	if en == 0: return Vector2.ZERO
+	if en < 0: en = 9999                # sunağın dibinde: herhangi bir açık komşuya çık
+	var hedef := h
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var k := h + Vector2i(dx, dy)
+			if not z.gecilir(k) or not z.gecilir(h + Vector2i(dx, 0)) or not z.gecilir(h + Vector2i(0, dy)): continue
+			var u := _akis[k.y * z.g + k.x]
+			if u >= 0 and u < en:
+				en = u
+				hedef = k
+	return (_p(hedef) - p).normalized()
+
+# --- efektler ---
+static func yay(m: Vector2, aci: float, r: float, derece: float) -> PackedVector2Array:
+	var p := PackedVector2Array([m])
+	for i in 13: p.append(m + Vector2.from_angle(aci + deg_to_rad(derece) * (i / 12.0 - 0.5)) * r)
+	return p
+
+func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, renk: Color, kay := Vector2(0, -7)) -> void:
+	var p := Polygon2D.new()
+	var n := 16
+	var nokta := PackedVector2Array()
+	var yari := deg_to_rad(derece) * 0.5
+	if derece < 60:                                      # saplama izi
+		nokta = PackedVector2Array([Vector2(8, -2), Vector2(r - 6, -4), Vector2(r + 3, 0), Vector2(r - 6, 4), Vector2(8, 2)])
+	else:
+		for i in n + 1: nokta.append(Vector2.from_angle(lerpf(-yari, yari, float(i) / n)) * r)
+		for i in n + 1:
+			var k := 1.0 - float(i) / n
+			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - 0.42 * sin(k * PI)))
+	p.polygon = nokta
+	p.material = parlak
+	p.color = renk
+	p.rotation = aci
+	p.scale.y = isaret
+	p.position = kay
+	sahip.add_child(p)
+	var t := p.create_tween()
+	t.tween_property(p, "color:a", 0.0, 0.16).set_ease(Tween.EASE_IN)
+	t.tween_callback(p.queue_free)
+
+func halka(p: Vector2, r: float, renk: Color) -> void:
+	var l := Line2D.new()
+	l.width = 3
+	l.default_color = renk
+	l.closed = true
+	for i in 24: l.add_point(Vector2.from_angle(TAU * i / 24) * r)
+	l.position = p
+	l.scale = Vector2(0.4, 0.4)
+	alt.add_child(l)
+	var t := l.create_tween()
+	t.tween_property(l, "scale", Vector2.ONE * 1.15, 0.22)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 0.25)
+	t.tween_callback(l.queue_free)
+
+func parca(p: Vector2, renk: Color, n: int, yukari: float) -> void:
+	var c := CPUParticles2D.new()
+	c.position = p
+	c.amount = n
+	c.one_shot = true
+	c.explosiveness = 0.95
+	c.lifetime = 0.5
+	c.direction = Vector2.UP
+	c.spread = 180
+	c.initial_velocity_min = 20
+	c.initial_velocity_max = 80
+	c.gravity = Vector2(0, 90 if yukari == 0 else yukari * 3)
+	c.damping_min = 40
+	c.damping_max = 90
+	c.scale_amount_min = 1
+	c.scale_amount_max = 2.5
+	c.color = renk
+	ust.add_child(c)
+	c.emitting = true
+	c.finished.connect(c.queue_free)
+
+func golge_iz(kaynak: Sprite2D, p: Vector2) -> void:
+	var s := Sprite2D.new()
+	s.texture = kaynak.texture
+	s.hframes = kaynak.hframes
+	s.frame = kaynak.frame
+	s.offset = kaynak.offset
+	s.position = p
+	s.modulate = Color(0.6, 0.3, 0.8, 0.5)
+	alt.add_child(s)
+	var t := s.create_tween()
+	t.tween_property(s, "modulate:a", 0.0, 0.3)
+	t.tween_callback(s.queue_free)
+
+## Ruhlar oyuncuya doğru uçar, varınca sayılır.
+func ruh_uc(p: Vector2, miktar: int) -> void:
+	Oyun.ruh_ekle(miktar)
+	Ses.cal("ruh", -14)
+	for i in clampi(miktar / 8, 2, 16):
+		var s := Polygon2D.new()
+		s.polygon = PackedVector2Array([Vector2(-1, -2), Vector2(1, -2), Vector2(2, 1), Vector2(0, 2), Vector2(-2, 1)])
+		s.color = Color("9ff0d8")
+		s.material = parlak
+		s.position = p
+		ust.add_child(s)
+		var ara := p + Vector2.from_angle(randf() * TAU) * randf_range(14, 34)
+		var t := s.create_tween()
+		t.tween_property(s, "position", ara, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.tween_method(func(k: float): s.position = ara.lerp(oyuncu.merkez(), k), 0.0, 1.0, randf_range(0.3, 0.5)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.tween_callback(s.queue_free)
+
+func mermi(p: Vector2, hiz: Vector2, hasar: float, ne: String, dost: bool) -> Mermi:
+	var m := Mermi.new()
+	m.dunya = self
+	m.position = p
+	m.hiz = hiz
+	m.hasar = hasar
+	m.ne = ne
+	m.dost = dost
+	m.material = parlak
+	ust.add_child(m)
+	return m
+
+func _tehlike_yap(p: Vector2, r: float, sure: float, hasar: float) -> Tehlike:
+	var h := Tehlike.new()
+	h.dunya = self
+	h.material = parlak
+	h.position = p
+	h.r = r
+	h.sure = sure
+	h.hasar = hasar
+	return h
+
+func tehlike(p: Vector2, r: float, sure: float, hasar: float, takip: Node2D = null, zehir := 0.0, alev := false) -> void:
+	var h := _tehlike_yap(p, r, sure, hasar)
+	h.takip = takip
+	h.zehir = zehir
+	h.alev = alev
+	alt.add_child(h)
+
+func isin(p: Vector2, aci: float, uz: float, gen: float, sure: float, hasar: float) -> void:
+	var h := _tehlike_yap(p, gen, sure, hasar)
+	h.rotation = aci
+	h.uzunluk = uz
+	alt.add_child(h)
+
+func cizgi_uyari(a: Vector2, b: Vector2, gen: float, sure: float) -> void:
+	var h := _tehlike_yap(a, gen * 0.5, sure, 0)
+	h.rotation = (b - a).angle()
+	h.uzunluk = a.distance_to(b)
+	h.sadece_uyari = true
+	alt.add_child(h)
+
+func sayi(p: Vector2, yazi: String, renk: Color) -> void: arayuz.sayi(p, yazi, renk)
+func sars(g: float) -> void: _sars = maxf(_sars, g * Oyun.ayar.sarsinti)
+
+## Vuruş anında kısa donma: darbeyi hissettirir.
+func dur(sure: float) -> void:
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(sure, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+# --- hedef, yem, tılsım etkileri ---
+func yem_var() -> bool: return is_instance_valid(yem) and not yem.is_queued_for_deletion()
+func hedef() -> Vector2: return yem.global_position + Vector2(0, -6) if yem_var() else oyuncu.merkez()
+
+func yem_birak(p: Vector2, sure: float) -> void:
+	if yem_var(): yem.queue_free()
+	if duvar_mi(p): p = oyuncu.position
+	yem = Node2D.new()
+	yem.position = p
+	varlik.add_child(yem)
+	var s := _sprite("tilsimlar", 22, Vector2(0, -8), yem)
+	s.frame = Esya.TILSIM.a_bebek.kare
+	s.scale = Vector2(1.5, 1.5)
+	isik_ekle(yem, Vector2(0, -8), Color("9ab0f0"), 0.7, 0.5)
+	var t := yem.create_tween()
+	t.tween_interval(sure)
+	var y := yem
+	t.tween_callback(func():
+		patlat(y.position, 38, 15 * (1.0 + Oyun.stat("buyu")))
+		y.queue_free())
+
+## Oyuncudan yana patlama.
+func patlat(p: Vector2, r: float, hasar: float, yak := false, renk := Color("f7a52b")) -> void:
+	halka(p, r, renk)
+	parca(p, renk, 26, 0)
+	sars(4)
+	Ses.cal("sarsinti", -10)
+	for d in get_tree().get_nodes_in_group("dusman"):
+		if not d.oldu and d.merkez().distance_to(p) < r + d.yaricap:
+			d.vurul(hasar, (d.merkez() - p).normalized() * 130, 16)
+			if yak: d.yanma = 4.0
+
+func isik_yagdir(p: Vector2, gecikme: float, hasar: float) -> void:
+	var l := Line2D.new()
+	l.points = PackedVector2Array([Vector2(12, -120), Vector2.ZERO])
+	l.width = 4
+	l.default_color = Color("cfe6ff")
+	l.material = parlak
+	l.position = p
+	l.modulate.a = 0
+	ust.add_child(l)
+	var t := l.create_tween()
+	t.tween_interval(gecikme + 0.05)
+	t.tween_callback(func():
+		l.modulate.a = 1
+		patlat(p, 20, hasar, false, Color("cfe6ff")))
+	t.tween_property(l, "modulate:a", 0.0, 0.18)
+	t.tween_callback(l.queue_free)
+
+# --- ganimet ---
+func ganimet(p: Vector2, e: Dictionary) -> void:
+	var n := Nesne.new()
+	n.tur = "ganimet"
+	n.esya = e
+	n.dunya = self
+	n.position = p
+	varlik.add_child.call_deferred(n)
+
+func ganimet_dusur(d: Dusman) -> void:
+	var sans := 0.055 * (1.0 + Oyun.stat("bulma"))
+	if d.elit or randf() < sans: ganimet(d.position, Esya.rastgele(Oyun.kat, Oyun.stat("bulma"), d.elit))
+	elif randf() < 0.22:
+		var k := randi_range(1, 3) + Oyun.kat
+		Oyun.kul += k
+		sayi(d.merkez() + Vector2(0, -8), "+%d kül" % k, Color("9a97a3"))
+
+func _sahip(ad: String) -> bool:
+	return (Oyun.canta + Oyun.silahlar).any(func(e): return e != null and e.ad == ad)
+
+func boss_ganimeti(b: Boss) -> void:
+	Oyun.kul += 20 + 10 * Oyun.kat
+	var ef: String = Oyun.BOSS_SILAH[b.tur]
+	var p := b.position.clamp(boss_alani.position + Vector2(50, 40), boss_alani.end - Vector2(50, 30))
+	if not _sahip(ef): ganimet(p + Vector2(-22, 14), Esya.silah(ef))
+	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.SILAH.keys().slice(0, 8).pick_random(), 3))
+	if b.tur == "lucifer" and Oyun.dongu >= 1 and not _sahip("michael"): ganimet(p + Vector2(0, 26), Esya.silah("michael"))
+	ganimet(p + Vector2(22, 14), Esya.tilsim(["a_korkma", "a_bebek", "a_yagmur", "a_sifa", "a_kanat"].pick_random(), 1 + Oyun.kat / 2))

@@ -1,0 +1,43 @@
+extends SceneTree
+## godot --headless -s tests/test_zindan.gd
+## 600 zindan üretir; her zemin hücresi ulaşılabilir, boss odası tek girişli mi bakar.
+
+func _init() -> void:
+	var hata := 0
+	var imza := {}
+	var sayi := [0, 0, 0]
+	for i in 600:
+		var kat := i % 3
+		var z := Zindan.uret(i * 7919 + 13, kat)
+		var ne := ""
+		if z.boss_oda < 0 or z.odalar[z.boss_oda].bag.size() != 1: ne = "boss odası"
+		if z.oda_tur("ocak") < 0 or z.oda_tur("me") < 0: ne = "ocak/me yok"
+		var bas: Vector2i = z.odalar[0].orta
+		if _gez(z, bas, {}) != Array(z.zemin).count(1) - z.sutunlar.size(): ne = "ulaşılamayan hücre"
+		# sis kapısı kapanınca boss odası gerçekten yalıtılıyor mu
+		var kapi := {}
+		for k in range(-1, 2): kapi[z.sis_hucre + (Vector2i(0, k) if z.sis_dikey else Vector2i(k, 0))] = true
+		var g := {}
+		_gez(z, z.odalar[z.boss_oda].orta, kapi, g)
+		if g.has(bas): ne = "boss kapısı sızdırıyor"
+		if z.dusmanlar.size() < 10: ne = "az düşman"
+		sayi[kat] += z.dusmanlar.size()
+		imza[hash(z.zemin)] = true
+		if hash(Zindan.uret(i * 7919 + 13, kat).zemin) != hash(z.zemin): ne = "tohum tekrarlanmıyor"
+		if ne != "":
+			hata += 1
+			if hata < 10: print("HATA tohum=%d kat=%d: %s" % [i * 7919 + 13, kat, ne])
+	print("600 zindan, %d farklı, %d hata; kat başına ort. düşman %s" % [imza.size(), hata, sayi.map(func(s): return s / 200)])
+	quit(1 if hata or imza.size() < 600 else 0)
+
+func _gez(z: Zindan, bas: Vector2i, engel: Dictionary, g := {}) -> int:
+	var k: Array[Vector2i] = [bas]
+	g[bas] = true
+	while not k.is_empty():
+		var h: Vector2i = k.pop_back()
+		for d: Vector2i in Zindan.YONLER:
+			var n := h + d
+			if not g.has(n) and z.gecilir(n) and not engel.has(n):
+				g[n] = true
+				k.append(n)
+	return g.size()
