@@ -14,6 +14,13 @@ func kare(ad: String) -> void:
 	if DisplayServer.get_name() != "headless": get_viewport().get_texture().get_image().save_png("%s/%02d-%s.png" % [Oyun.arg.tur, n, ad])
 	n += 1
 func tasma(ad: String, p: Control) -> void:
+	if Dil.turkce:                             # Türkçe turda İngilizce kalmış metin
+		for c: Control in p.find_children("*", "Control", true, false):
+			if not (c is Label or c is Button): continue
+			for k: String in DilTr.M:
+				if k.length() > 7 and DilTr.M[k] != k and k in c.text:
+					hata += 1
+					print("  HATA   %s çevrilmemiş: '%s'" % [ad, c.text.left(50)])
 	for c: Control in p.find_children("*", "Control", true, false):
 		if not c.is_visible_in_tree() or not (c is Label or c is Button or c is PanelContainer): continue
 		var kay := c.get_parent()
@@ -72,6 +79,10 @@ func _kos() -> void:
 	await kare("ors-birlestir")
 	ar.ekran_ac(AgacEkrani.new())
 	await kare("agac")
+	Oyun.beden = {can = 10, dayan = 3}
+	Oyun.hesapla()
+	ar.ekran_ac(BedenEkrani.new())
+	await kare("beden")
 	Oyun.en_derin = 15
 	Oyun.kalinti = {kat = 9, ruh = 1234}
 	Oyun.devam = {kat = 4, ilkeler = [], ruh = 0}
@@ -80,6 +91,9 @@ func _kos() -> void:
 	Oyun.devam = {}
 	ar.ekran_ac(Ayarlar.new().kur(ar.kapat))
 	await kare("ayarlar")
+	if Kit.mobil:
+		ar.ekran_ac(DugmeDuzeni.new().kur(ar.kapat))
+		await kare("dugme-duzeni")
 	ar.ekran_ac(Kitap.new().kur(ar.kapat))
 	await kare("kitap")
 	ar.yabanci()
@@ -97,7 +111,7 @@ func _kos() -> void:
 	ar.kapat()
 	await sn(1.5)
 	ana.dunya.oyuncu.kilit = true
-	Oyun.ilkeler = Oyun.ILKELER.keys().slice(0, 4)
+	Oyun.ilkeler = Oyun.ILKELER.keys() + ["kan", "ofke"]
 	await kare("zindan")
 	ar.duraklat_paneli()
 	await kare("durdu")

@@ -10,12 +10,12 @@ var _govde: Control
 var _ust: Label
 
 func kur_ekran() -> void:
-	baslik("SEMYAZA'S ANVIL", SOZ.pick_random())
+	baslik(Dil.c("SEMYAZA'S ANVIL"), Dil.c(SOZ.pick_random()))
 	_ust = koy(Kit.etiket("", 30), Vector2(980, 50))
 	var s := Kit.kutu(false, 12)
-	s.add_child(Kit.dugme("Forge weapon", func(): _kip(0), 260))
-	s.add_child(Kit.dugme("Fuse talismans", func(): _kip(1), 260))
-	s.add_child(Kit.dugme("Leave", geri, 160))
+	s.add_child(Kit.dugme(Dil.c("Forge weapon"), func(): _kip(0), 260))
+	s.add_child(Kit.dugme(Dil.c("Fuse talismans"), func(): _kip(1), 260))
+	s.add_child(Kit.dugme(Dil.c("Leave"), geri, 160))
 	koy(s, Vector2(60, 136))
 	_govde = Control.new()
 	koy(_govde, Vector2(60, 216))
@@ -61,9 +61,9 @@ func _dov() -> void:
 		var c := Esya.yukselt_bedeli(e)
 		var y := e.duplicate()
 		y.sv += 1
-		v.add_child(Kit.etiket("Damage %d -> %d" % [Esya.silah_hasari(e), Esya.silah_hasari(y)] + ("     +1 talisman slot" if e.sv + 1 == 3 else ""), 28, Color("9fe07a")))
-		v.add_child(Kit.dugme("Forge: +%d   (%d ash, %d souls)" % [e.sv + 1, c.kul, c.ruh], func(): dov(e), 560, Oyun.kul >= c.kul and Oyun.ruh >= c.ruh))
-	else: v.add_child(Kit.etiket("This iron remembers everything now.", 26, Kit.ALTIN))
+		v.add_child(Kit.etiket(Dil.c("Damage %d -> %d") % [Esya.silah_hasari(e), Esya.silah_hasari(y)] + (Dil.c("     +1 talisman slot") if e.sv + 1 == 3 else ""), 28, Color("9fe07a")))
+		v.add_child(Kit.dugme(Dil.c("Forge: +%d   (%d ash, %d souls)") % [e.sv + 1, c.kul, c.ruh], func(): dov(e), 560, Oyun.kul >= c.kul and Oyun.ruh >= c.ruh))
+	else: v.add_child(Kit.etiket(Dil.c("This iron remembers everything now."), 26, Kit.ALTIN))
 	_ekle(Kit.cerceve(v, Vector2(620, 520)), Vector2(690, 0))
 
 func dov(e: Dictionary) -> void:
@@ -88,27 +88,27 @@ func _birlestir() -> void:
 		if a >= 0 and b < 0 and i != a and Esya.birlestir(Oyun.canta[a], e).is_empty(): y.modulate.a = 0.35
 		g.add_child(y)
 		if i == maxi(a, 0): Kit.odakla(y)
-	if g.get_child_count() == 0: g.add_child(Kit.etiket("No talismans in your bag. Equipped ones are not shown here.", 26, Kit.SOLUK, false, 560))
+	if g.get_child_count() == 0: g.add_child(Kit.etiket(Dil.c("No talismans in your bag. Equipped ones are not shown here."), 26, Kit.SOLUK, false, 560))
 	_ekle(Kit.cerceve(g, Vector2(660, 520)), Vector2.ZERO)
 	var v := Kit.kutu(true, 4 if Kit.mobil and a < 0 else 8)
 	if a < 0:
-		v.add_child(Kit.etiket("Two identical talismans rise one rank. Some pairs of different talismans become something else entirely.", 26, Kit.KEMIK, false, 560))
-		v.add_child(Kit.etiket("WHAT SEMYAZA KNOWS", 26, Kit.ALTIN))
+		v.add_child(Kit.etiket(Dil.c("Two identical talismans rise one rank. Some pairs of different talismans become something else entirely."), 26, Kit.KEMIK, false, 560))
+		v.add_child(Kit.etiket(Dil.c("WHAT SEMYAZA KNOWS"), 26, Kit.ALTIN))
 		for t: String in Esya.TARIF:
 			var p := t.split("+")
-			v.add_child(Kit.etiket("%s + %s = %s" % [Esya.TILSIM[p[0]].ad, Esya.TILSIM[p[1]].ad, Esya.TILSIM[Esya.TARIF[t]].ad], 23, Kit.SOLUK))
+			v.add_child(Kit.etiket("%s + %s = %s" % [Dil.c(Esya.TILSIM[p[0]].ad), Dil.c(Esya.TILSIM[p[1]].ad), Dil.c(Esya.TILSIM[Esya.TARIF[t]].ad)], 23, Kit.SOLUK))
 	else:
 		v.add_child(Kit.etiket(Esya.ad(Oyun.canta[a]) + ("  +  " + Esya.ad(Oyun.canta[b]) if b >= 0 else "  +  ?"), 30, Kit.KEMIK, false, 560))
-		if b < 0: v.add_child(Kit.etiket(Esya.aciklama(Oyun.canta[a]) + "\n\nTalismans that stay bright can be fused with this one.", 25, Kit.SOLUK, false, 560))
+		if b < 0: v.add_child(Kit.etiket(Esya.aciklama(Oyun.canta[a]) + Dil.c("\n\nTalismans that stay bright can be fused with this one."), 25, Kit.SOLUK, false, 560))
 		else:
 			var s := Esya.birlestir(Oyun.canta[a], Oyun.canta[b])
-			if s.is_empty(): v.add_child(Kit.etiket("These two do not know each other.", 28, Kit.KIZIL))
+			if s.is_empty(): v.add_child(Kit.etiket(Dil.c("These two do not know each other."), 28, Kit.KIZIL))
 			else:
 				var c: int = 8 * s.rutbe + (10 if Oyun.canta[a].ad != Oyun.canta[b].ad else 0)
 				v.add_child(Kit.etiket(Esya.ad(s), 40, Esya.renk(s)))
 				v.add_child(Kit.etiket(Esya.aciklama(s), 25, Kit.KEMIK, false, 560))
-				v.add_child(Kit.dugme("Fuse   (%d ash)" % c, func(): birlestir(c), 560, Oyun.kul >= c))
-		v.add_child(Kit.dugme("Clear selection", func(): _kip(1), 560, true, 26))
+				v.add_child(Kit.dugme(Dil.c("Fuse   (%d ash)") % c, func(): birlestir(c), 560, Oyun.kul >= c))
+		v.add_child(Kit.dugme(Dil.c("Clear selection"), func(): _kip(1), 560, true, 26))
 	_ekle(Kit.cerceve(v, Vector2(620, 520)), Vector2(690, 0))
 
 func _sec(i: int) -> void:
@@ -127,5 +127,5 @@ func birlestir(c: int) -> void:
 	Oyun.canta.append(s)
 	Ses.cal("me")
 	Oyun.kaydet()
-	arayuz.bildir(Esya.ad(s) + " is born", Esya.renk(s))
+	arayuz.bildir(Esya.ad(s) + Dil.c(" is born"), Esya.renk(s))
 	_kip(1)

@@ -31,6 +31,7 @@ var buyu_top := 1.0
 var vurdu := false
 var yon_isareti := 1.0           # savuruş yönü her vuruşta değişir
 var yuvarlan_yon := Vector2.RIGHT
+var kaydirma := Vector2.ZERO     # dokunmatik: parmak kaydırılan yöne yuvarlan
 var yuvarlanan := []             # Gölge Adımı ile vurulanlar
 var zehir := 0.0
 var kalkan_t := 0.0
@@ -68,9 +69,13 @@ func _girdi() -> Dictionary:
 	if Kit.mobil and not dk.kumanda:
 		if dk.yon != Vector2.ZERO: g.yon = dk.yon
 		var e := dk.al()
-		if e != "": g.eylem = e
-		var h := dunya.nisan_hedefi(merkez(), g.yon, 115.0)
-		g.nisan = h.merkez() - merkez() if h else g.yon * 100.0          # piksel ölçeğinde: bakış eşiğini geçsin
+		if e != "":
+			g.eylem = e
+			kaydirma = dk.kaydir if e == "yuvarlan" else Vector2.ZERO
+		var h := dunya.nisan_hedefi(merkez(), g.yon, 115.0, dk.hedef)
+		dk.hedef = h
+		if dk.nisan != Vector2.ZERO: g.nisan = dk.nisan * 100.0
+		else: g.nisan = h.merkez() - merkez() if h else g.yon * 100.0          # piksel ölçeğinde: bakış eşiğini geçsin
 	elif fareyle:
 		g.nisan = dunya.fare_konumu() - merkez()
 	else:
@@ -99,7 +104,7 @@ func _physics_process(delta: float) -> void:
 	var g := {yon = Vector2.ZERO, nisan = Vector2.ZERO, eylem = ""} if kilit else _girdi()
 	if g.eylem != "":
 		tampon = g.eylem
-		tampon_t = 0.22
+		tampon_t = 0.32 if Kit.mobil else 0.22          # dokunmatikte tuş hissi yok, erken basmaya pay
 	if durum == D.NORMAL and g.nisan.length() > 2: bakis = g.nisan.normalized()
 	match durum:
 		D.NORMAL: _normal(g, delta)
@@ -158,7 +163,8 @@ func _eylem_baslat(g: Dictionary) -> bool:
 		dunya.arayuz.dayan_uyar()
 		return false
 	if _tuket("yuvarlan"):
-		yuvarlan_yon = (g.yon if g.yon.length() > 0.2 else -bakis).normalized()
+		yuvarlan_yon = (kaydirma if kaydirma != Vector2.ZERO else (g.yon if g.yon.length() > 0.2 else -bakis)).normalized()
+		kaydirma = Vector2.ZERO
 		_harca(22.0 * maxf(0.3, 1.0 - Oyun.stat("yuvarlan")))
 		yenilmez = YUVARLAN_SURE * 0.78
 		yuvarlanan.clear()
@@ -291,7 +297,7 @@ func _tilsim_kullan(g: Dictionary) -> void:
 			dunya.parca(merkez(), Color("9fe07a"), 30, -40)
 			dunya.sayi(merkez(), "+%d" % iyi, Color("9fe07a"))
 		"a_korkma":
-			dunya.sayi(merkez() + Vector2(0, -14), "FEAR NOT!", Color("fff0a0"))
+			dunya.sayi(merkez() + Vector2(0, -14), Dil.c("FEAR NOT!"), Color("fff0a0"))
 			dunya.halka(merkez(), 90, Color("fff0a0"))
 			dunya.sars(4)
 			for d in get_tree().get_nodes_in_group("dusman"):
@@ -318,7 +324,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 		kalkan_t = 18.0
 		Ses.cal("testi")
 		dunya.parca(merkez(), Color("a3633f"), 16, 0)
-		dunya.sayi(merkez(), "SHIELD", Color("d09058"))
+		dunya.sayi(merkez(), Dil.c("SHIELD"), Color("d09058"))
 		return false
 	miktar *= 1.0 - Oyun.zirh()
 	Oyun.can -= miktar
@@ -338,7 +344,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 			yenilmez = 2.0
 			Ses.cal("ocak")
 			dunya.parca(merkez(), Color("c5f5dc"), 40, -40)
-			dunya.sayi(merkez(), "FEAR NOT!", Color("c5f5dc"))
+			dunya.sayi(merkez(), Dil.c("FEAR NOT!"), Color("c5f5dc"))
 		else:
 			Oyun.can = 0
 			Kit.titre(350)

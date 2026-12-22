@@ -16,7 +16,7 @@ const SILAH := {
 		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.5, 1.2]], agir = ["dalga", 1.7, "Looses a wave of light"]},
 	orak = {ad = "Sickle Sword", kare = 0, hasar = 13, menzil = 31, aci = 140, hazir = 0.07, aktif = 0.11, toparla = 0.13, dayan = 12, denge = 11, itme = 80,
 		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["savur", 1.1, 0.9], ["don", 1.4, 1.3]], agir = ["don", 1.8, "Reaps all around you"]},
-	hancer = {ad = "Dagger", kare = 8, hasar = 9, menzil = 24, aci = 100, hazir = 0.045, aktif = 0.08, toparla = 0.09, dayan = 8, denge = 6, itme = 40, kritik = 0.12,
+	hancer = {ad = "Dagger", kare = 8, hasar = 10, menzil = 24, aci = 100, hazir = 0.045, aktif = 0.08, toparla = 0.09, dayan = 8, denge = 6, itme = 40, kritik = 0.12,
 		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 1.0], ["sapla", 1.2, 1.0], ["sapla", 1.2, 0.8]], agir = ["atil", 2.4, "Pierces straight through the enemy"]},
 	mizrak = {ad = "Spear", kare = 1, hasar = 16, menzil = 47, aci = 36, hazir = 0.12, aktif = 0.10, toparla = 0.18, dayan = 14, denge = 11, itme = 120,
 		kombo = [["sapla", 1.0, 1.0], ["sapla", 1.0, 0.8], ["savur", 1.3, 1.3]], agir = ["atil", 1.9, "Lunges with a long thrust"]},
@@ -112,8 +112,8 @@ static func rastgele(kat: float, sans := 0.0, elit := false) -> Dictionary:
 	return tilsim(aday.pick_random(), 2 if randf() < 0.08 + kat * 0.07 else 1)
 
 static func ad(e: Dictionary) -> String:
-	if e.t == "silah": return SILAH[e.ad].ad + (" +%d" % e.sv if e.sv > 0 else "")
-	return TILSIM[e.ad].ad + ["", " II", " III"][e.rutbe - 1]
+	if e.t == "silah": return Dil.c(SILAH[e.ad].ad) + (" +%d" % e.sv if e.sv > 0 else "")
+	return Dil.c(TILSIM[e.ad].ad) + ["", " II", " III"][e.rutbe - 1]
 
 static func renk(e: Dictionary) -> Color:
 	if e.t == "silah": return Color(NADIR_RENK[e.nadir])
@@ -138,28 +138,28 @@ static func silah_hasari(e: Dictionary) -> float:
 
 static func stat_yazi(k: String, d: float) -> String:
 	match STAT[k][1]:
-		"%": return "+%d%% %s" % [roundi(d * 100), STAT[k][0]]
-		"+": return "+%d %s" % [roundi(d), STAT[k][0]]
-	return STAT[k][0].substr(0, 1).to_upper() + STAT[k][0].substr(1)
+		"%": return Dil.c("+%d%% %s") % [roundi(d * 100), Dil.c(STAT[k][0])]
+		"+": return "+%d %s" % [roundi(d), Dil.c(STAT[k][0])]
+	return Dil.bas(Dil.c(STAT[k][0]))
 
 static func aciklama(e: Dictionary) -> String:
 	var y: Array[String] = []
 	if e.t == "silah":
 		var b: Dictionary = SILAH[e.ad]
-		y.append(NADIR[e.nadir])
-		y.append("Damage %d   Range %d   Cost %d" % [silah_hasari(e), b.menzil, b.dayan])
-		y.append("%d-hit combo   Speed: %s" % [b.kombo.size(), "fast" if b.hazir < 0.1 else ("medium" if b.hazir < 0.19 else "slow")])
-		y.append("Heavy: " + b.agir[2])
+		y.append(Dil.c(NADIR[e.nadir]))
+		y.append(Dil.c("Damage %d   Range %d   Cost %d") % [silah_hasari(e), b.menzil, b.dayan])
+		y.append(Dil.c("%d-hit combo   Speed: %s") % [b.kombo.size(), Dil.c("fast") if b.hazir < 0.1 else (Dil.c("medium") if b.hazir < 0.19 else Dil.c("slow"))])
+		y.append(Dil.c("Heavy: ") + Dil.c(b.agir[2]))
 	else:
 		var t: Dictionary = TILSIM[e.ad]
-		y.append(("Active talisman" if t.get("etkin", false) else ("Special talisman" if t.get("ozel", false) else "Talisman")) + ", rank %d" % e.rutbe)
-		if t.has("aciklama"): y.append("%s Cooldown: %d s" % [t.aciklama, t.bekle])
+		y.append((Dil.c("Active talisman") if t.get("etkin", false) else (Dil.c("Special talisman") if t.get("ozel", false) else Dil.c("Talisman"))) + Dil.c(", rank %d") % e.rutbe)
+		if t.has("aciklama"): y.append(Dil.c("%s Cooldown: %d s") % [Dil.c(t.aciklama), t.bekle])
 	var s := statlar(e)
 	for k: String in s: y.append("· " + stat_yazi(k, s[k]))
 	if e.t == "silah":
-		for q in e.yuva: y.append("Slot: " + ("empty" if q == null else ad(q)))
+		for q in e.yuva: y.append(Dil.c("Slot: ") + (Dil.c("empty") if q == null else ad(q)))
 	var l: String = SILAH[e.ad].get("lore", "") if e.t == "silah" else TILSIM[e.ad].lore
-	if l != "": y.append("\n\"%s\"" % l)
+	if l != "": y.append("\n\"%s\"" % Dil.c(l))
 	return "\n".join(y)
 
 static func kul_degeri(e: Dictionary) -> int:

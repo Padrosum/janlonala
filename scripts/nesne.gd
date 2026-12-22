@@ -3,7 +3,7 @@ extends Node2D
 ## Etkileşimli nesneler: ocak, sunak, sandık, ganimet, merdiven, kalıntı; eşikte kapı, Yabancı, Semyaza, ağaç, ayna; ayrıca kırılan testi.
 
 const BILGI := {
-	ocak = ["Rest at the hearth", 4, 32], sunak = ["Contemplate a first principle", 2, 32], merdiven = ["Descend", 1, 32], cikis = ["Return to the Threshold", 1, 32], kapi = ["Descend into nothingness", 1, 48],
+	ocak = ["Rest at the hearth", 4, 32], beden = ["Strengthen your body", 4, 32], sunak = ["Contemplate a first principle", 2, 32], merdiven = ["Descend", 1, 32], cikis = ["Return to the Threshold", 1, 32], kapi = ["Descend into nothingness", 1, 48],
 	yabanci = ["Talk to the Stranger", 4, 28], semyaza = ["Semyaza's anvil", 4, 48], agac = ["The Forbidden Tree", 1, 64], ayna = ["Look in the mirror", 1, 24],
 	sandik = ["Open the chest", 2, 24], ganimet = ["Take", 1, 32], kalinti = ["Reclaim your souls", 4, 16], testi = ["", 2, 16],
 }
@@ -22,7 +22,7 @@ func _ready() -> void:
 		s.frame = Esya.kare(esya)
 		if sil: s.scale = Vector2(0.75, 0.75)
 	else:
-		s.texture = load("res://assets/sprites/%s.png" % tur)
+		s.texture = load("res://assets/sprites/%s.png" % ("ocak" if tur == "beden" else tur))
 		s.hframes = BILGI[tur][1]
 	if tur == "silahlik":
 		s.frame = 1
@@ -38,10 +38,10 @@ func _ready() -> void:
 	add_child(s)
 	if tur in ["merdiven", "cikis"]: z_index = -1
 	add_to_group("kirilan" if tur == "testi" else "etkilesim")
-	if tur in ["ocak", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis"]:
-		var renk: Color = {ocak = Color("ff9a40"), sunak = Color("6a8fe0"), kalinti = Color("62bfae"), yabanci = Color("ffe6a0"), cikis = Color("ffe6a0"), kapi = Color("8a6fd0"), semyaza = Color("8fa0c8"), agac = Color("a8d070"), ganimet = Esya.renk(esya) if tur == "ganimet" else Color.WHITE}[tur]
-		dunya.isik_ekle(self, Vector2(0, -12), renk, 1.1 if tur == "ocak" else 0.65, 1.0)
-	if tur in ["ocak", "sunak", "yabanci", "semyaza", "agac", "ayna", "sandik"]:
+	if tur in ["ocak", "beden", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis"]:
+		var renk: Color = {ocak = Color("ff9a40"), beden = Color("ff9a40"), sunak = Color("6a8fe0"), kalinti = Color("62bfae"), yabanci = Color("ffe6a0"), cikis = Color("ffe6a0"), kapi = Color("8a6fd0"), semyaza = Color("8fa0c8"), agac = Color("a8d070"), ganimet = Esya.renk(esya) if tur == "ganimet" else Color.WHITE}[tur]
+		dunya.isik_ekle(self, Vector2(0, -12), renk, 1.1 if tur in ["ocak", "beden"] else 0.65, 1.0)
+	if tur in ["ocak", "beden", "sunak", "yabanci", "semyaza", "agac", "ayna", "sandik"]:
 		var g := StaticBody2D.new()
 		var k := CollisionShape2D.new()
 		k.shape = RectangleShape2D.new()
@@ -54,8 +54,8 @@ func _process(_d: float) -> void:
 	if BILGI[tur][1] == 4: s.frame = int(Time.get_ticks_msec() / 130.0) % 4
 
 func ipucu() -> String:
-	if tur == "merdiven" and Oyun.son_kat(): return "Leave the shadow behind"
-	return Esya.ad(esya) if tur == "ganimet" else BILGI[tur][0]
+	if tur == "merdiven" and Oyun.son_kat(): return Dil.c("Leave the shadow behind")
+	return Esya.ad(esya) if tur == "ganimet" else Dil.c(BILGI[tur][0])
 func etkin() -> bool: return not kullanildi
 
 func kiril() -> void:
@@ -70,11 +70,14 @@ func kiril() -> void:
 	if z < 0.45: dunya.ruh_uc(global_position, int(randi_range(4, 12) * (1 + Oyun.derinlik())))
 	elif z < 0.55 and Oyun.testi < Oyun.testi_max():
 		Oyun.testi += 1
-		dunya.sayi(global_position, "+1 FLASK", Color("f7a52b"))
+		dunya.sayi(global_position, Dil.c("+1 FLASK"), Color("f7a52b"))
 
 func kullan() -> void:
 	match tur:
-		"ocak": dunya.dinlen(self)
+		"ocak":
+			dunya.dinlen(self)
+			dunya.arayuz.ekran_ac(BedenEkrani.new())
+		"beden": dunya.arayuz.ekran_ac(BedenEkrani.new())
 		"sunak":
 			kullanildi = true
 			dunya.arayuz.ilke_paneli(func():
@@ -97,17 +100,17 @@ func kullan() -> void:
 			dunya.ganimet(global_position + Vector2(0, 14), Esya.rastgele(Oyun.derinlik(), Oyun.stat("bulma") + 0.5))
 		"ganimet":
 			if not Oyun.esya_al(esya):
-				dunya.arayuz.bildir("The bag is full. Break something down.", Color("d1503f"))
+				dunya.arayuz.bildir(Dil.c("The bag is full. Break something down."), Color("d1503f"))
 				Ses.cal("red")
 				return
 			kullanildi = true
 			Ses.cal("me", -10)
-			dunya.arayuz.bildir(Esya.ad(esya) + " taken" + ("" if Kit.mobil else "   [Tab] bag"), Esya.renk(esya))
+			dunya.arayuz.bildir(Esya.ad(esya) + Dil.c(" taken") + ("" if Kit.mobil else Dil.c("   [Tab] bag")), Esya.renk(esya))
 			queue_free()
 		"kalinti":
 			kullanildi = true
 			Ses.cal("me")
-			dunya.sayi(global_position, "%d SOULS RECLAIMED" % Oyun.kalinti.ruh, Color("c5f5dc"))
+			dunya.sayi(global_position, Dil.c("%d SOULS RECLAIMED") % Oyun.kalinti.ruh, Color("c5f5dc"))
 			dunya.parca(global_position, Color("62bfae"), 30, -40)
 			Oyun.ruh += Oyun.kalinti.ruh
 			Oyun.kalinti = {}

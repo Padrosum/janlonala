@@ -22,11 +22,11 @@ const PARCA := [
 	"After the war Lucifer was banished from the heavens and cast into shadow. There he founded Janlonala, the place known as hell.",
 ]
 
-static func bolum_acik(metin: String, okunan: Array) -> bool: return okunan.any(func(i): return i < PARCA.size() and PARCA[i] in metin)
+static func bolum_acik(metin: String, okunan: Array) -> bool: return okunan.any(func(i): return i < PARCA.size() and Dil.c(PARCA[i]) in metin)
 
 static func bolum_adi(i: int) -> String:
 	for b in Kitap.bolumler():
-		if PARCA[i] in b[1]: return b[0]
+		if Dil.c(PARCA[i]) in b[1]: return b[0]
 	return ""
 
 func kur_ekran() -> void:
@@ -35,11 +35,11 @@ func kur_ekran() -> void:
 	Oyun.okunan.append(i)
 	Oyun.kaydet()
 	Ses.cal("me", -6)
-	koy(Kit.etiket("FLOOR %d   ·   %s" % [Oyun.kat + 1, Oyun.kat_bilgi().ad], 30, Kit.BRONZ, true, 1440), Vector2(0, 150))
-	var y: Label = koy(Kit.etiket(PARCA[i] + ("" if PARCA[i][-1] in [".", "!"] else "..."), 42, Kit.KEMIK, true, 960), Vector2(240, 225))
+	koy(Kit.etiket(Dil.c("FLOOR %d   ·   %s") % [Oyun.kat + 1, Dil.c(Oyun.kat_bilgi().ad)], 30, Kit.BRONZ, true, 1440), Vector2(0, 150))
+	var y: Label = koy(Kit.etiket(Dil.c(PARCA[i]) + ("" if Dil.c(PARCA[i])[-1] in [".", "!"] else "..."), 42, Kit.KEMIK, true, 960), Vector2(240, 225))
 	y.custom_minimum_size.y = 330
 	y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	y.visible_ratio = 0
 	create_tween().tween_property(y, "visible_ratio", 1.0, 2.2)
-	koy(Kit.etiket("The New Creation, \"%s\"   ·   The full chapter was added to the Book" % bolum_adi(i), 24, Kit.SOLUK, true, 1440), Vector2(0, 590))
-	Kit.odakla(koy(Kit.dugme("Walk on", geri, 220), Vector2(610, 660)))
+	koy(Kit.etiket(Dil.c("The New Creation, \"%s\"   ·   The full chapter was added to the Book") % bolum_adi(i), 24, Kit.SOLUK, true, 1440), Vector2(0, 590))
+	Kit.odakla(koy(Kit.dugme(Dil.c("Walk on"), geri, 220), Vector2(610, 660)))

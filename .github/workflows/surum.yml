@@ -30,6 +30,9 @@ jobs:
           - { ad: dokunma, arg: "--audio-driver Dummy --fixed-fps 60 -- --dokunmatik --dokunma" }
           - { ad: telefon, arg: "--audio-driver Dummy -- --tur=/tmp --dokunmatik" }
           - { ad: ekranlar, arg: "--audio-driver Dummy -- --tur=/tmp" }
+          - { ad: ceviri, arg: "--audio-driver Dummy -- --ceviri" }
+          - { ad: turkce, arg: "--audio-driver Dummy -- --tur=/tmp --dil=tr" }
+          - { ad: turkce-telefon, arg: "--audio-driver Dummy -- --tur=/tmp --dil=tr --dokunmatik" }
     name: test (${{ matrix.ad }})
     steps:
       - uses: actions/checkout@v7
@@ -85,6 +88,8 @@ jobs:
           d="Janlonala-$GITHUB_REF_NAME-windows"
           mkdir "$d"
           cp build/windows/* LICENSE assets/font/OFL-Jersey10.txt "$RUNNER_TEMP"/GODOT-*.txt "$d/"
+          cp assets/simgeler/LICENSE.txt "$d/ICONS-LICENSE.txt"
+          cp addons/virtual_joystick/LICENSE "$d/TOUCH-STICK-LICENSE.txt"
           zip -qr "paket/$d-x86_64.zip" "$d"
       - name: Android
         env:

@@ -168,6 +168,34 @@ func _kos() -> void:
 	Oyun.testi = 0
 	bul("ocak").kullan()
 	bak("ocak can ve testi doldurdu", Oyun.can == Oyun.can_max() and Oyun.testi == Oyun.testi_max())
+	bak("ocakta beden ekranı açıldı", ar.panel is BedenEkrani)
+	var c0 := Oyun.can_max()
+	var d0 := Oyun.dayan_max()
+	ar.panel.al("can")
+	ar.panel.al("dayan")
+	bak("ruhla can ve dayanıklılık arttı", Oyun.can_max() == c0 + 8 and Oyun.dayan_max() == d0 + 6 and Oyun.ruh == 380)
+	Oyun.ruh = 0
+	ar.panel.al("can")
+	bak("ruhsuz alınmaz", Oyun.can_max() == c0 + 8)
+	Oyun.ruh = 99999
+	for _i in 30: ar.panel.al("dayan")
+	bak("en çok 10 seviye", Oyun.beden == {can = 1, dayan = 10})
+	Oyun.ruh = 500
+	Oyun.kaydet()
+	Oyun.yukle(1)
+	bak("beden kayıttan döndü", Oyun.beden == {can = 1, dayan = 10} and Oyun.dayan_max() == d0 + 60)
+	Oyun.iniste = true
+	Oyun.ruh = 500
+	Oyun.ilkeler = []
+	for _i in 40:
+		for m in Oyun.ilke_onerileri(1): Oyun.ilkeler.append(m)
+	bak("her ilke en çok iki kez (tek olanlar bir), sonra öneri biter", Oyun.ilkeler.size() == 24 and Oyun.ilke_onerileri().is_empty())
+	ar.ilke_paneli(func(): pass)
+	bak("ilke kalmayınca tablet ruh verir, panel takılmaz", ar.panel is BedenEkrani and Oyun.ruh > 500)
+	bak("eski kaydın fazla ilkeleri kırpılır", Oyun._ilke_kirp(["ofke", "ofke", "ofke", "yok", "bebek", "bebek"]) == ["ofke", "ofke", "bebek"])
+	Oyun.ilkeler = []
+	Oyun.ruh = 500
+	Oyun.hesapla()
 	bul("sunak").kullan()
 	ar.panel.find_children("*", "Button", true, false)[0].pressed.emit()
 	bak("ilk ilke alındı", Oyun.ilkeler.size() == 1 and not get_tree().paused)

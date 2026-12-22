@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+- Turkish is back: switch between English and Turkish in Settings. On the first start the game follows your system language. In Turkish the Book shows the original text of the myth.
+- Hearths now strengthen your body: spend souls on permanent health and stamina, 10 levels each. There is one at the Threshold too.
+- Touch controls rebuilt: icon buttons in an arc around your right thumb, with stamina shown around the weapon button. Drag from the weapon button to aim yourself, swipe any empty spot to roll that way. Gold corners mark the enemy you will hit.
+- New Touch controls screen in Settings: drag the buttons where you want them, change size and opacity, or mirror them for the left hand.
+- Bosses: The Whisper, Cain and the Monster of the Woods hit less hard with their charges. The First Nephilim, the Corpse Tower, Azazel and Lucifer have more health, the Monster of the Woods and Baal have less. Bosses no longer call new helpers while old ones live. Azazel has a new seal attack and Lucifer a last stand below a quarter of his health. One big hit can no longer skip a boss phase.
+- Each first principle can be taken at most twice in a descent.
+- The dagger deals 10 damage instead of 9.
+
+The Android build installs over 0.5.0 and keeps your saves. Old saves carry over on every platform.
+
+Known limits: the new touch controls passed automated tests on a computer but have not been played on a real phone yet, so please report what you find. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 0.5.0
 - Android, experimental: the whole game on your phone, in landscape. Android 7 or newer.
 - Touch controls: a stick that appears under your left thumb, and buttons for light and heavy attacks, roll, flask, talisman and weapon switch. Hold the weapon button to keep the combo going. You aim at the nearest enemy and can lean the stick to favour another.

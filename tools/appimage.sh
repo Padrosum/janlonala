@@ -13,6 +13,8 @@ d="$is/Janlonala.AppDir"
 mkdir -p "$d/usr/bin" "$d/usr/share/doc/janlonala"
 install -m755 "$ikili" "$d/usr/bin/Janlonala.x86_64"
 for f in "$kok/LICENSE" "$kok/assets/font/OFL-Jersey10.txt" "$@"; do install -m644 "$f" "$d/usr/share/doc/janlonala/"; done
+install -m644 "$kok/assets/simgeler/LICENSE.txt" "$d/usr/share/doc/janlonala/ICONS-LICENSE.txt"
+install -m644 "$kok/addons/virtual_joystick/LICENSE" "$d/usr/share/doc/janlonala/TOUCH-STICK-LICENSE.txt"
 cp "$kok/assets/simge.png" "$d/janlonala.png"
 ln -s janlonala.png "$d/.DirIcon"
 ln -s usr/bin/Janlonala.x86_64 "$d/AppRun"
