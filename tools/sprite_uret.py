@@ -212,6 +212,94 @@ def galla(t, b, f, kos):
     t.dik(13, 6+b, 3, 1, DERI[0]); t.dik(19, 6+b, 3, 1, DERI[0])
     t.dik(13, 11+b, 8, 2, CIZGI); t.px(14, 11+b, KEMIK[3]); t.px(19, 11+b, KEMIK[3]); t.px(16, 12+b, KEMIK[2])
 
+# --- bölge yaratıkları ---
+YES = ramp('16281f', '2a5238', '4f8a4a', 'a9cf6a')
+KURK = ramp('17161c', '2c2a2b', '4b4438', '7a6c4c')
+SOLGUN = ramp('4a3038', '7d5a5c', 'b08f86', 'dcc3b2')
+MOR = ramp('231a45', '41308a', '6f55c8', 'b9a2ff')
+
+def yilan(t, b, f, kos):
+    for i in range(9): t.elips(3+i*1.5, 19+math.sin(f+i*.9)*1.6, 2, 1.8, YES)
+    t.cizgi(15, 18, 17, 11+b, YES[2], 3); t.elips(18, 9+b, 3.6, 2.8, YES); t.px(19, 8+b, ATES[3]); t.px(20, 8+b, CIZGI)
+    t.cizgi(21, 10+b, 23, 10+b, KIZIL[2]); t.px(16, 13+b, YES[3]); t.px(16, 15+b, YES[3])
+
+def sarmasik(t, b, f, kos):
+    for x, u in ((5, 9), (9, 5), (15, 6), (19, 10)): t.cizgi(12, 20, x+math.sin(f+x), 22-u, YES[1], 2); t.px(x+math.sin(f+x), 21-u, KEMIK[3])
+    t.elips(12, 19, 7, 3, YES); t.cizgi(12, 18, 12+math.sin(f), 10+b, YES[2], 3)
+    for k in range(6): a = k*math.pi/3+.3; t.elips(12+math.cos(a)*4.4, 7+b+math.sin(a)*3.8, 2.4, 2.2, KIZIL)
+    t.elips(12, 7+b, 2.8, 2.6, [CIZGI]*4); t.px(11, 7+b, ATES[3]); t.px(13, 7+b, ATES[3])
+
+def korkuluk(t, b, f, kos):
+    s = math.sin(f)*2 if kos else 0
+    t.cizgi(12, 12+b, 12+s, 22, KIL[1], 2); t.dik(3, 10+b, 18, 2, KIL[1]); t.cokgen([(6, 9+b), (18, 9+b), (17, 18+b), (7, 18+b)], KIL)
+    for x in (6, 9, 13, 17): t.cizgi(x, 17+b, x-1+s*.5, 20+b, BRONZ[2])
+    for x in (2, 21): t.px(x, 9+b, BRONZ[3]); t.px(x, 11+b, BRONZ[3]); t.px(x, 10+b, BRONZ[2])
+    t.elips(12, 5.5+b, 4.6, 4.4, BRONZ); t.px(13, 5+b, CIZGI); t.px(16, 5+b, CIZGI); t.dik(12, 8+b, 4, 1, KIZIL[1]); t.px(13, 6+b, ATES[2]); t.px(16, 6+b, ATES[2])
+    t.dik(6, 1+b, 12, 2, KIL[0]); t.dik(9, -2+b, 6, 3, KIL[1])
+
+def karga(t, b, f, kos):
+    k = math.sin(f*2)*5; y = 9+b
+    t.cokgen([(10, y), (3, y-k-2), (1, y-k+2), (9, y+5)], SAC); t.elips(12, y+2, 5, 3.4, SAC); t.cokgen([(13, y), (19, y-k-3), (21, y-k+1), (15, y+4)], SAC)
+    t.cizgi(6, y+3, 3, y+6, SAC[1], 2); t.elips(17, y, 2.8, 2.6, SAC); t.dik(19, y, 4, 1, BRONZ[2]); t.px(18, y-1, KIZIL[3]); t.dik(8, 21, 7, 1, (18, 12, 20, 90))
+
+def kurt(t, b, f, kos):
+    for x, o in ((7, 0), (10, 2), (16, 3), (19, 5)): a = math.sin(f+o)*2.6 if kos else 0; t.cizgi(x, 17+b, x+a, 22, KURK[1 if o in (2, 5) else 2], 2)
+    t.cizgi(6, 13+b, 2, 9+b+math.sin(f), KURK[2], 3); t.elips(12.5, 14.5+b, 7.5, 4, KURK)
+    for x in range(8, 17, 2): t.cizgi(x, 11+b, x-1, 8+b, KURK[1+x//2 % 2], 1)
+    t.elips(20, 11+b, 4, 3.4, KURK); t.cizgi(18, 8+b, 17, 4+b, KURK[2], 2); t.dik(22, 11+b, 5, 2, KURK[1]); t.px(26, 11+b, CIZGI); t.px(21, 10+b, ZEHIR[3]); t.px(24, 13+b, KEMIK[3]); t.px(22, 13+b, KEMIK[3])
+
+def mantar(t, b, f, kos):
+    s = math.sin(f)*1.5 if kos else 0
+    t.cizgi(9, 18+b, 8+s, 22, KEMIK[1], 2); t.cizgi(14, 18+b, 15-s, 22, KEMIK[1], 2); t.elips(12, 16+b, 4, 4.5, KEMIK)
+    t.elips(12, 9+b, 9, 5.5, KIZIL); t.dik(3, 11+b, 18, 2, KIZIL[0])
+    for x, y in ((7, 8), (12, 6), (16, 9), (10, 10)): t.elips(x, y+b, 1.5, 1.2, [KEMIK[3]]*4)
+    t.px(12, 15+b, CIZGI); t.px(15, 15+b, CIZGI); t.dik(12, 18+b, 3, 1, CIZGI)
+
+def melez(t, b, f, kos):                                                 # küçük nephilim
+    bacak(t, 11.5, 17, 21, f, kos, SOLGUN, 2, 2)
+    t.cokgen([(7, 9+b), (17, 9+b), (15, 18+b), (9, 18+b)], SOLGUN); t.dik(8, 16+b, 8, 3, KIZIL[1])
+    s = math.sin(f)*2 if kos else 0; t.cizgi(7, 11+b, 5-s, 17+b, SOLGUN[1], 3); t.cizgi(17, 11+b, 19+s, 16+b, SOLGUN[1], 3)
+    t.elips(12.5, 5.5+b, 4.4, 4.4, SOLGUN); t.dik(8, 1+b, 8, 3, SAC[1]); t.dik(7, 3+b, 2, 6, SAC[2]); t.px(14, 6+b, KIZIL[3]); t.px(16, 6+b, KIZIL[3])
+    t.dik(13, 8+b, 4, 2, KIZIL[2]); t.px(14, 10+b, KIZIL[2]); t.px(13, 8+b, KEMIK[3]); t.px(16, 8+b, KEMIK[3]); t.cizgi(9, 1+b, 8, -2+b, KEMIK[2]); t.cizgi(14, 1+b, 15, -2+b, KEMIK[3])
+
+def ceset(t, b, f, kos):
+    s = math.sin(f)*2
+    t.elips(9, 18, 7.5, 3.6, SOLGUN); t.cizgi(4, 18, 1, 21+s*.3, SOLGUN[0], 2)
+    for x in (6, 9, 12): t.cizgi(x, 15, x+1, 20, KIZIL[1])
+    t.cizgi(13, 16, 18, 19-s*.4, SOLGUN[2], 2); t.cizgi(18, 19-s*.4, 22, 20, SOLGUN[1], 2); t.cizgi(12, 19, 17+s, 22, SOLGUN[1], 2)
+    t.elips(16, 12+b, 4.2, 4, SOLGUN); t.dik(16, 11+b, 2, 2, CIZGI); t.dik(19, 11+b, 1, 2, CIZGI); t.dik(16, 14+b, 4, 2, KIZIL[0]); t.dik(12, 8+b, 5, 2, SAC[2])
+
+def cirak(t, b, f, kos):
+    t.cokgen([(8, 8+b), (16, 8+b), (19, 22), (5, 22)], MOR); t.dik(11, 9+b, 2, 13, HAYAL[1]); [t.px(11, y+b, HAYAL[3]) for y in (11, 14, 17)]
+    t.elips(12, 5.5+b, 4.8, 4.8, MOR); t.elips(13.5, 6.5+b, 2.8, 3, [CIZGI]*4); t.px(13, 6+b, HAYAL[3]); t.px(15, 6+b, HAYAL[3]); t.cizgi(9, 2+b, 7, -2+b, BRONZ[2], 2)
+    a = f; t.px(20+math.cos(a)*2, 12+b+math.sin(a)*2, HAYAL[3]); t.px(20-math.cos(a)*2, 12+b-math.sin(a)*2, HAYAL[2]); t.px(20, 12+b, KEMIK[3])
+
+def kor(t, b, f, kos):
+    for k in range(7): x = 5+k*2.2; u = 5+3*math.sin(f+k*1.9)+(3-abs(3-k))*1.6; t.cizgi(x, 17, x+math.sin(f+k), 16-u, ATES[[1, 2, 1, 3, 2, 1, 2][k]], 2)
+    t.elips(12, 16, 7.5, 5.8, ATES, isik=(0, .9)); t.elips(12, 19, 6.5, 3, TAS); t.cizgi(8, 18, 11, 20, ATES[2]); t.cizgi(14, 18, 16, 20, ATES[2])
+    t.dik(10, 13, 2, 3, CIZGI); t.dik(15, 13, 2, 3, CIZGI)
+
+def kurbanci(t, b, f, kos):
+    bacak(t, 11.5, 18, 21, f, kos, KIL, 2)
+    t.cokgen([(7, 9+b), (17, 9+b), (17, 20+b), (6, 20+b)], KIZIL); t.dik(11, 9+b, 3, 11, KIZIL[0]); t.dik(7, 14+b, 10, 1, BRONZ[2])
+    t.elips(12.5, 5.5+b, 4.6, 4.6, BRONZ); t.dik(13, 5+b, 2, 2, CIZGI); t.dik(16, 5+b, 1, 2, CIZGI); t.dik(13, 8+b, 4, 1, BRONZ[0])
+    t.cizgi(9, 2+b, 5, 0+b, KEMIK[2], 2); t.px(4, -1+b, KEMIK[3]); t.cizgi(16, 2+b, 19, 0+b, KEMIK[3], 2); t.px(20, -1+b, KEMIK[3])
+
+def dusmus(t, b, f, kos):
+    k = math.sin(f)*2
+    for j in range(4): t.cizgi(9, 10+b, 1+j, 4+j*4+b+k, SAC[2+j % 2], 2); t.cizgi(15, 10+b, 23-j, 4+j*4+b+k, SAC[2+j % 2], 2)
+    t.cokgen([(8, 9+b), (16, 9+b), (17, 21), (7, 21)], ramp('474556', '6d6a7a', '9a97a3', 'd0ccd8')); t.dik(9, 14+b, 7, 1, BRONZ[2]); t.cizgi(12, 10+b, 11, 20, TAS[0])
+    t.elips(12.5, 5.5+b, 4, 4.4, KEMIK); t.dik(8, 2+b, 8, 2, SAC[2]); t.dik(8, 3+b, 2, 6, SAC[1]); t.px(13, 6+b, ATES[2]); t.px(15, 6+b, ATES[2]); t.px(13, 7+b, KIZIL[2])
+    t.cizgi(8, -2+b, 12, -3+b, BRONZ[2]); t.cizgi(14, -2+b, 16, -1+b, BRONZ[1])
+
+GOLG = ramp('221c38', '3f3466', '6a55a0', '9a84d8')
+def golge(t, b, f, kos):
+    for i in range(14):
+        g = 5.5-abs(i-5)*.35; k = math.sin(f+i*.6)*1.2
+        for x in range(int(12-g+k), int(13+g+k)):
+            if i < 10 or (x*3+i) % 4: t.px(x, 7+i+b, GOLG[2 if x < 11+k else 1])
+    t.elips(12, 6+b, 4.6, 4.8, GOLG); t.dik(12, 5+b, 2, 1, ATES[3]); t.dik(15, 5+b, 2, 1, ATES[3]); t.cizgi(6, 12+b, 3, 17+b+math.sin(f), GOLG[2], 2); t.cizgi(17, 12+b, 21, 15+b-math.sin(f), GOLG[3], 2)
+
 # ---------- bosslar 72x72: 0-3 salınım, 4 hazırlık, 5 vuruş ----------
 def bosslar():
     def kare(ciz):
@@ -651,6 +739,8 @@ if __name__ == '__main__':
     for i, b in enumerate(BASLAR): karakter('oyuncu_%d' % i, oyuncu(b), ek=oyuncu_ek)
     karakter('asker', iskelet('asker')); karakter('okcu', iskelet('okcu', 'a3b956')); karakter('rahip', iskelet('rahip', '6a8fe0'))
     karakter('etimmu', etimmu); karakter('akrep', akrep); karakter('galla', galla, 32, 32)
+    for y in (yilan, sarmasik, korkuluk, karga, mantar, melez, ceset, cirak, kor, kurbanci, dusmus, golge): karakter(y.__name__, y)
+    karakter('kurt', kurt, 28)
     bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik()
     im = Image.open(os.path.join(CIKIS, 'oyuncu_0.png')).crop((0, 0, 24, 24)); t = Image.new('RGBA', (32, 32), h('1a1013')); t.alpha_composite(im, (4, 4))
     t.resize((256, 256), 0).save(os.path.join(CIKIS, '..', 'simge.png'))

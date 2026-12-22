@@ -1,6 +1,6 @@
 class_name Kitap
 extends Ekran
-## Yeni Yaratılış metni (lore/yeni-yaratilis.md, aynen) ve devrilen bossların kayıtları.
+## Yeni Yaratılış metni (lore/yeni-yaratilis.md, aynen; bölümler indikçe açılır) ve devrilen bossların kayıtları.
 
 const VARLIK := {
 	fisilti = ["Fısıltı", "Lucifer'ın en yakını olan melek. Havva'ya bahçenin kime ait olduğunu sordu, sonra da yasağın sebebini. Gerisini merak halletti.\n\nOyunda: kendi kılığını unutmuş. Yılan gövdesinde taşıdığı yüz ödünç."],
@@ -27,14 +27,21 @@ func kur_ekran() -> void:
 	get_child(0).color.a = 0.95
 	baslik("KİTAP", "Yeni Yaratılış")
 	var liste := Kit.kutu(true, 6)
+	var okunan: Array = Oyun.okunan
+	if not Oyun.yuklu:
+		okunan = []
+		for y in [1, 2, 3]:
+			var o := Oyun.ozet(y)
+			okunan += o.get("okunan", []).map(func(x): return int(x)) if int(o.get("surum", 1)) >= 4 else range(int(o.get("en_derin", 0)) * 2)
 	var ilk: Button = null
 	for b in bolumler():
 		if b[1] == "": liste.add_child(Kit.etiket(b[0], 22, Kit.ALTIN, false, 370))
 		else:
-			var d := Kit.dugme(b[0], func(): ac(b[0], b[1]), 380, true, 23)
+			var acik := Lore.bolum_acik(b[1], okunan)
+			var d := Kit.dugme(b[0] if acik else "???", func(): ac(b[0], b[1]), 380, acik, 23)
 			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			liste.add_child(d)
-			if not ilk: ilk = d
+			if not ilk and acik: ilk = d
 	liste.add_child(Kit.etiket("DEVRİLENLER", 22, Kit.ALTIN))
 	var yenilen: Array = Oyun.yenilen
 	if not Oyun.yuklu:                                      # ana menüden: bütün kayıtlardaki zaferler
@@ -56,6 +63,7 @@ func kur_ekran() -> void:
 	_kay.add_child(_govde)
 	koy(Kit.cerceve(_kay), Vector2(510, 135))
 	koy(Kit.dugme("Geri", geri, 200, true, 28), Vector2(50, 746))
+	if not ilk: ac("Kapalı sayfalar", "Kitap, aşağı indikçe açılır. Her katta mitin bir parçası var.")
 	if ilk:
 		ilk.pressed.emit()
 		Kit.odakla(ilk)

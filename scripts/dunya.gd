@@ -14,7 +14,7 @@ var oyuncu: Oyuncu
 var boss: Boss
 var boss_alani := Rect2()
 var boss_basladi := false
-var boss_devrildi := false
+var kat_bitti := false
 var yem: Node2D                # Taş Bebek: düşmanlar ona yönelir
 var kamera: Camera2D
 var varlik: Node2D         # y-sıralı
@@ -34,7 +34,7 @@ var _isik_doku: Texture2D = preload("res://assets/sprites/isik.png")
 
 func _ready() -> void:
 	if esik: _esik_kur()
-	else: z = Zindan.uret(Oyun.tohum, Oyun.kat)
+	else: z = Zindan.uret(Oyun.tohum, Oyun.kat, Oyun.sira[Oyun.kat / 2])
 	alt = Node2D.new()
 	varlik = Node2D.new()
 	varlik.y_sort_enabled = true
@@ -172,6 +172,7 @@ func _yerlestir() -> void:
 		nesne("kalinti", _p(aday.pick_random().orta))
 	var bo: Dictionary = z.odalar[z.boss_oda]
 	boss_alani = Rect2(Vector2(bo.alan.position) * K, Vector2(bo.alan.size) * K)
+	if not z.bosslu: return
 	boss = preload("res://scenes/boss.tscn").instantiate()
 	boss.tur = Oyun.kat_bilgi().boss
 	boss.dunya = self
@@ -195,7 +196,21 @@ func dusmanlari_diz() -> void:
 		if d.elit and d.get("bitti", false): continue
 		var n := dusman_ekle(d.tur, _p(d.hucre), d.elit)
 		if d.elit: n.tree_exiting.connect(func():
-			if n.oldu: d.bitti = true)
+			if n.oldu:
+				d.bitti = true
+				if d.get("bekci", false): _yol_ac.call_deferred())
+
+## Bosssuz katta bekçi düşünce merdiven açılır.
+func _yol_ac() -> void:
+	if kat_bitti or not is_inside_tree(): return
+	kat_bitti = true
+	Oyun.kata_ulas(Oyun.kat + 1)
+	Oyun.kul += 8 + 3 * Oyun.kat
+	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
+	nesne("cikis", o + Vector2(-56, 0))
+	nesne("merdiven", o + Vector2(56, 0))
+	arayuz.duyuru("YOL AÇILDI", Color("f3cf72"), 2.0, "Bekçi düştü")
+	Ses.cal("kapi", -4)
 
 func dusman_ekle(tur: String, p: Vector2, elit: bool) -> Dusman:
 	var d: Dusman = preload("res://scenes/dusman.tscn").instantiate()
@@ -280,7 +295,7 @@ func _boss_basla() -> void:
 	boss.uyan()
 
 func boss_oldu(b: Boss) -> void:
-	boss_devrildi = true
+	kat_bitti = true
 	for d in get_tree().get_nodes_in_group("dusman"): d.vurul(9999, Vector2.ZERO, 0, false, true)
 	for m in ust.get_children():
 		if m is Mermi: m.queue_free()
@@ -300,7 +315,7 @@ func boss_oldu(b: Boss) -> void:
 	_sis.queue_free()
 	Oyun.can = Oyun.can_max()
 	Oyun.testi = Oyun.testi_max()
-	Oyun.en_derin = maxi(Oyun.en_derin, Oyun.kat + 1)
+	Oyun.kata_ulas(Oyun.kat + 1)
 	if b.tur not in Oyun.yenilen: Oyun.yenilen.append(b.tur)
 	boss_ganimeti(b)
 	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
@@ -614,7 +629,7 @@ func ganimet_dusur(d: Dusman) -> void:
 	var sans := 0.055 * (1.0 + Oyun.stat("bulma"))
 	if d.elit or randf() < sans: ganimet(d.position, Esya.rastgele(Oyun.derinlik(), Oyun.stat("bulma"), d.elit))
 	elif randf() < 0.22:
-		var k := randi_range(1, 3) + Oyun.kat
+		var k := randi_range(1, 3) + Oyun.kat / 2
 		Oyun.kul += k
 		sayi(d.merkez() + Vector2(0, -8), "+%d kül" % k, Color("9a97a3"))
 
@@ -622,12 +637,12 @@ func _sahip(ad: String) -> bool:
 	return (Oyun.canta + Oyun.silahlar + Oyun.pasif + [Oyun.etkin]).any(func(e): return e != null and e.ad == ad)
 
 func boss_ganimeti(b: Boss) -> void:
-	Oyun.kul += 20 + 10 * Oyun.kat
+	Oyun.kul += 20 + 5 * Oyun.kat
 	var ef: String = Oyun.BOSS_SILAH.get(b.tur, "")
 	var oz: Array = Oyun.BOSS_TILSIM.get(b.tur, [])
 	var p := b.position.clamp(boss_alani.position + Vector2(50, 40), boss_alani.end - Vector2(50, 30))
 	if ef != "" and not _sahip(ef): ganimet(p + Vector2(-22, 14), Esya.silah(ef))
-	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.SILAH.keys().slice(0, 8).pick_random(), 3 if ef != "" or Oyun.kat >= 3 else 2))
+	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.SILAH.keys().slice(0, 8).pick_random(), 3 if ef != "" or Oyun.kat >= 7 else 2))
 	if b.tur == "lucifer" and Oyun.dongu >= 1 and not _sahip("michael"): ganimet(p + Vector2(0, 26), Esya.silah("michael"))
 	if not oz.is_empty() and not _sahip(oz[0]): ganimet(p + Vector2(22, 14), Esya.tilsim(oz[0], oz[1]))
 	else: ganimet(p + Vector2(22, 14), Esya.tilsim(["a_korkma", "a_bebek", "a_yagmur", "a_sifa", "a_kanat"].pick_random(), 1 + Oyun.kademe()))

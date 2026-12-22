@@ -3,17 +3,18 @@ extends Node
 
 signal esya_degisti
 
-## Sıra mitin zaman akışıdır: bahçeden tahta. Yeni Oyun+ bu sırayı karıştırır (`sira`). karo: karolar.png satırı.
+## Sekiz bölge, bölge başına iki kat; ikincisinde boss var. Sıra mitin zaman akışıdır: bahçeden tahta. Yeni Oyun+ bu sırayı karıştırır (`sira`). karo: karolar.png satırı.
 const KATLAR := [
-	{ad = "YASAK BAHÇE", alt = "Fısıltı burada başladı", boss = "fisilti", muzik = "muzik_kat1", karo = 4, isik = Color(0.44, 0.52, 0.42)},
-	{ad = "İLK TARLA", alt = "Toprak kardeş kanını unutmadı", boss = "kayin", muzik = "muzik_kat2", karo = 5, isik = Color(0.52, 0.46, 0.38)},
-	{ad = "AV ORMANI", alt = "Burada avlanan sen değilsin", boss = "canavar", muzik = "muzik_kat3", karo = 6, isik = Color(0.38, 0.48, 0.48)},
-	{ad = "KAN KULELERİ", alt = "Cesetlerden dikilen kuleler hâlâ ayakta", boss = "nephilim", muzik = "muzik_kat1", karo = 0, isik = Color(0.5, 0.42, 0.44)},
-	{ad = "KAN DERESİ", alt = "Feryatlar göklerden duyuluyordu", boss = "kule", muzik = "muzik_kat2", karo = 7, isik = Color(0.52, 0.4, 0.46)},
-	{ad = "BOZAN SÖZ", alt = "Büyü burada öğretildi", boss = "azazel", muzik = "muzik_kat3", karo = 8, isik = Color(0.46, 0.42, 0.6)},
-	{ad = "BAAL'İN OCAĞI", alt = "Bereketin karşılığı burada ödenir", boss = "baal", muzik = "muzik_kat2", karo = 1, isik = Color(0.4, 0.47, 0.42)},
-	{ad = "JANLONALA", alt = "Sürgünün gölgede kurduğu yer", boss = "lucifer", muzik = "muzik_kat3", karo = 2, isik = Color(0.42, 0.42, 0.62)},
+	{ad = "YASAK BAHÇE", alt = "Fısıltı burada başladı", alt2 = "Ağacın dibinde biri bekliyor", boss = "fisilti", muzik = "muzik_kat1", karo = 4, isik = Color(0.44, 0.52, 0.42)},
+	{ad = "İLK TARLA", alt = "Toprak kardeş kanını unutmadı", alt2 = "Taşın sesi yaklaşıyor", boss = "kayin", muzik = "muzik_kat2", karo = 5, isik = Color(0.52, 0.46, 0.38)},
+	{ad = "AV ORMANI", alt = "Burada avlanan sen değilsin", alt2 = "İzler burada bitiyor", boss = "canavar", muzik = "muzik_kat3", karo = 6, isik = Color(0.38, 0.48, 0.48)},
+	{ad = "KAN KULELERİ", alt = "Cesetlerden dikilen kuleler hâlâ ayakta", alt2 = "En yüksek kulede bir oğul oturuyor", boss = "nephilim", muzik = "muzik_kat1", karo = 0, isik = Color(0.5, 0.42, 0.44)},
+	{ad = "KAN DERESİ", alt = "Feryatlar göklerden duyuluyordu", alt2 = "Kuleler buradan yürüyüp gitmiş", boss = "kule", muzik = "muzik_kat2", karo = 7, isik = Color(0.52, 0.4, 0.46)},
+	{ad = "BOZAN SÖZ", alt = "Büyü burada öğretildi", alt2 = "Ders başlamak üzere", boss = "azazel", muzik = "muzik_kat3", karo = 8, isik = Color(0.46, 0.42, 0.6)},
+	{ad = "BAAL'İN OCAĞI", alt = "Bereketin karşılığı burada ödenir", alt2 = "Ocağın ağzı açık", boss = "baal", muzik = "muzik_kat2", karo = 1, isik = Color(0.4, 0.47, 0.42)},
+	{ad = "JANLONALA", alt = "Sürgünün gölgede kurduğu yer", alt2 = "Taht", boss = "lucifer", muzik = "muzik_kat3", karo = 2, isik = Color(0.42, 0.42, 0.62)},
 ]
+const KAT_SAYISI := 16
 const BOSS_SILAH := {nephilim = "ana_kemigi", baal = "kurban", lucifer = "surgun"}
 ## Efsane silahı olmayan bossların kendine özgü tılsımı: [ad, rütbe]
 const BOSS_TILSIM := {fisilti = ["elma", 2], kayin = ["nephilim", 1], canavar = ["gozcu", 1], kule = ["ahit", 2], azazel = ["a_ay", 3]}
@@ -69,8 +70,9 @@ var kalinti := {}
 var devam := {}                  # boss sonrası eşiğe dönüldüyse: {kat, ilkeler, dirildi}
 var dongu := 0
 var olum := 0
-var en_derin := 0
-var sira: Array = range(KATLAR.size())   # kaçıncı katta hangi mekân/boss
+var en_derin := 0                # bu döngüde ulaşılan en derin kat; kapıdan buraya kadar seçilir
+var sira: Array = range(KATLAR.size())   # kaçıncı sırada hangi bölge/boss
+var okunan: Array = []           # mitin okunan parçaları (Lore.PARCA)
 var yenilen: Array = []          # devrilen bosslar (kitapta açılır)
 var sure := 0.0
 # --- iniş ---
@@ -261,9 +263,9 @@ func agac_sifirla() -> void:
 	kaydet()
 
 # --- iniş ---
-func inise_basla(kaldigin_yerden := false) -> void:
+func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 	iniste = true
-	kat = int(arg.get("kat", "1")) - 1
+	kat = int(arg.kat) - 1 if arg.has("kat") else clampi(k, 0, en_derin)
 	ilkeler = []
 	dirildi = false
 	if kaldigin_yerden and not devam.is_empty():
@@ -283,11 +285,16 @@ func _sirala() -> void:
 	if dongu > 0:
 		while sira == range(KATLAR.size()): sira.shuffle()
 
-func kat_bilgi(k := kat) -> Dictionary: return KATLAR[sira[k]]
-func son_kat() -> bool: return kat >= KATLAR.size() - 1
-## Düşman, ganimet ve zindan zorluğu: 0 (ilk kat) .. 2.8 (son kat)
-func derinlik() -> float: return kat * 0.4
-func kademe() -> int: return mini(kat / 3, 2)
+func kat_bilgi(k := kat) -> Dictionary: return KATLAR[sira[k / 2]]
+func kat_alt(k := kat) -> String: return kat_bilgi(k).alt2 if k % 2 else kat_bilgi(k).alt
+func boss_kati(k := kat) -> bool: return k % 2 == 1
+func son_kat() -> bool: return kat >= KAT_SAYISI - 1
+## Mit parçasının sırası: bölge ve katın bölgedeki yeri
+func parca_no(k := kat) -> int: return sira[k / 2] * 2 + k % 2
+func kata_ulas(k: int) -> void: en_derin = clampi(maxi(en_derin, k), 0, KAT_SAYISI - 1)
+## Düşman, ganimet ve zindan zorluğu: 0 (ilk kat) .. 3.3 (son kat)
+func derinlik() -> float: return kat * 0.22
+func kademe() -> int: return mini(kat / 6, 2)
 
 func yeni_tohum() -> void: tohum = int(arg.tohum) if arg.has("tohum") else randi()
 
@@ -308,9 +315,9 @@ func oldu() -> void:
 	ruh = 0
 	inisi_bitir()
 
-## Çıkıştan sağ dönmek: ruhlar seninle gelir. Boss devrildiyse sonraki kattan devam edilebilir.
-func esige_don(boss_devrildi: bool) -> void:
-	if boss_devrildi and kat < KATLAR.size() - 1: devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi}
+## Çıkıştan sağ dönmek: ruhlar seninle gelir. Kat bittiyse sonraki kattan devam edilebilir.
+func esige_don(kat_bitti: bool) -> void:
+	if kat_bitti and not son_kat(): devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi}
 	inisi_bitir()
 
 func inisi_bitir() -> void:
@@ -354,6 +361,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	olum = 0
 	en_derin = 0
 	yenilen = []
+	okunan = []
 	sure = 0
 	iniste = false
 	ilkeler = []
@@ -369,8 +377,8 @@ func kaydet() -> void:
 	if iniste and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
 		k = {kat = kat, ruh = ruh}
 		r = 0
-	var d := {surum = 3, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, agac = agac, canta = canta, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
+	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, agac = agac, canta = canta, silahlar = silahlar, el = el,
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
@@ -405,7 +413,7 @@ func yukle(y: int) -> bool:
 	var k: Dictionary = d.get("kalinti", {})
 	kalinti = {kat = int(k.kat), ruh = int(k.ruh)} if k.has("kat") and k.has("ruh") else {}
 	var dv: Dictionary = d.get("devam", {})
-	devam = {kat = clampi(int(dv.kat), 1, KATLAR.size() - 1), ilkeler = dv.get("ilkeler", []).filter(func(i): return ILKELER.has(i)), dirildi = bool(dv.get("dirildi", false))} if dv.has("kat") else {}
+	devam = {kat = clampi(int(dv.kat), 0, KAT_SAYISI - 1), ilkeler = dv.get("ilkeler", []).filter(func(i): return ILKELER.has(i)), dirildi = bool(dv.get("dirildi", false))} if dv.has("kat") else {}
 	dongu = int(d.get("dongu", 0))
 	var sr: Array = d.get("sira", []).map(func(x): return int(x))
 	var srt := sr.duplicate()
@@ -415,7 +423,16 @@ func yukle(y: int) -> bool:
 		if not devam.is_empty(): devam.kat = {1: 6, 2: 7}.get(int(dv.kat), 1)
 		if not kalinti.is_empty(): kalinti.kat = 0
 	olum = int(d.get("olum", 0))
-	en_derin = int(d.get("en_derin", 0))
+	en_derin = clampi(int(d.get("en_derin", 0)), 0, KAT_SAYISI - 1)
+	okunan = d.get("okunan", []).map(func(x): return int(x))
+	if int(d.get("surum", 1)) < 4:                  # 8 katlı sürüm: her kat bir bölgenin ilk katı oldu
+		if int(d.get("surum", 1)) < 3: en_derin = 0
+		en_derin = clampi(en_derin, 0, 7) * 2
+		if not devam.is_empty(): devam.kat *= 2
+		if not kalinti.is_empty(): kalinti.kat *= 2
+		kata_ulas(devam.get("kat", 0))
+		kata_ulas(kalinti.get("kat", 0))
+		okunan = range(en_derin)
 	hesapla()
 	can = can_max()
 	testi = testi_max()

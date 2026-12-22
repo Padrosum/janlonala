@@ -182,10 +182,10 @@ func _harita() -> void:
 		var a := z.odalar[i]
 		var gor := dunya.gorulen.has(i)
 		if not gor and not a.bag.any(func(k): return dunya.gorulen.has(k)): continue
-		var renk: Color = {boss = Color("a32c33"), ocak = Color("d9801e"), me = Color("3452b4")}.get(a.tur, Color("8f7d6c"))
+		var renk: Color = {boss = Color("a32c33"), inis = Color("7a4a2a"), ocak = Color("d9801e"), me = Color("3452b4")}.get(a.tur, Color("8f7d6c"))
 		cizim.draw_rect(Rect2(bas + Vector2(a.alan.position) * o, Vector2(a.alan.size) * o), renk if gor else Color("3a3238"))
-	# çıkış (yukarı, açık) ve iniş (aşağı, turuncu); boss devrilince büyür ve yanıp söner
-	var vurgu := dunya.boss_devrildi
+	# çıkış (yukarı, açık) ve iniş (aşağı, turuncu); kat bitince büyür ve yanıp söner
+	var vurgu := dunya.kat_bitti
 	var r := (7.0 + 1.5 * sin(Time.get_ticks_msec() * 0.006)) if vurgu else 6.0
 	for n in get_tree().get_nodes_in_group("etkilesim"):
 		if n.tur in ["cikis", "merdiven"]: _ok(bas + n.position / 16.0 * o, r, n.tur == "cikis")
@@ -247,7 +247,7 @@ func kapat() -> void:
 	get_tree().paused = false
 
 func yardim(geri: Callable) -> void:
-	panel_ac("NASIL OYNANIR", "WASD / sol çubuk: yürü        Fare / sağ çubuk: nişan\nSol tık, J / X: hafif saldırı (kombo)        Sağ tık, K / RB: silahın ağır saldırısı\nBoşluk / B: yuvarlan (o an hasar almazsın)        Q / LB: testiden iç\nF / Y: etkin tılsım        X / R3: silah değiştir        Tab / Back: çanta\nE / A: etkileş        Esc / Start: duraklat        F11: tam ekran\n\nHer eylem yeşil çubuğu harcar. Kırmızı uyarıyı gör, yuvarlan, sonra vur.\nÖlünce ruhların o katta kalır. Oraya tekrar inersen geri alırsın;\nulaşamadan ölürsen kaybolurlar. Eşyaların hep sende kalır.\nRuhlarınla sağ dönmek için girişteki ya da bossun yanındaki ışıklı merdivene git.\n\nEşikte: Ağaç ruhla geliştirir, Semyaza silah döver ve tılsım birleştirir.", [{ad = "Tamam", sec = geri}], false, false)
+	panel_ac("NASIL OYNANIR", "WASD / sol çubuk: yürü        Fare / sağ çubuk: nişan\nSol tık, J / X: hafif saldırı (kombo)        Sağ tık, K / RB: silahın ağır saldırısı\nBoşluk / B: yuvarlan (o an hasar almazsın)        Q / LB: testiden iç\nF / Y: etkin tılsım        X / R3: silah değiştir        Tab / Back: çanta\nE / A: etkileş        Esc / Start: duraklat        F11: tam ekran\n\nHer eylem yeşil çubuğu harcar. Kırmızı uyarıyı gör, yuvarlan, sonra vur.\nÖlünce ruhların o katta kalır. Oraya tekrar inersen geri alırsın;\nulaşamadan ölürsen kaybolurlar. Eşyaların hep sende kalır.\nRuhlarınla sağ dönmek için ışıklı merdivene git: girişte ve katın sonunda var.\nTek sayılı katlarda merdiveni bir bekçi tutar, çift sayılı katlarda boss. Kapı, ulaştığın her kata indirir.\n\nEşikte: Ağaç ruhla geliştirir, Semyaza silah döver ve tılsım birleştirir.", [{ad = "Tamam", sec = geri}], false, false)
 
 func duraklat_paneli() -> void:
 	var s: Array = [{ad = "Devam et", sec = func(): pass}, {ad = "Çanta", sec = func(): ekran_ac(Envanter.new())}, {ad = "Kitap", sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
@@ -256,20 +256,15 @@ func duraklat_paneli() -> void:
 	s.append({ad = "Kaydet ve ana menü", alt = "İniş yarıda kalır, ruhların bu katta seni bekler" if Oyun.iniste else "", sec = func(): ana.menuye_don()})
 	panel_ac("DURAKLATILDI", "", s)
 
-## Eşikteki kapı: yarım kalan iniş varsa sorar, yoksa doğrudan iner.
+## Eşikteki kapı: ulaşılan katlar arasından seçtirir; ilk inişte doğrudan açılır.
 func kapi_paneli() -> void:
-	if Oyun.devam.is_empty():
-		ana.inise_basla()
-		return
-	var k: int = Oyun.devam.kat
-	panel_ac("KAPI", "Aşağıda yarım bıraktığın bir yol var.", [
-		{ad = "Devam et", alt = "%d. kat: %s, %d ilk ilkenle" % [k + 1, Oyun.kat_bilgi(k).ad, Oyun.devam.ilkeler.size()], sec = func(): ana.inise_basla(true)},
-		{ad = "Baştan in", alt = "1. kattan başlar, yarım kalan iniş silinir" + (", bosslar yeniden karışır" if Oyun.dongu else ""), sec = func(): ana.inise_basla()},
-		{ad = "Vazgeç", sec = func(): pass}])
+	if Oyun.en_derin == 0 and Oyun.devam.is_empty(): ana.inise_basla()
+	else: ekran_ac(KatSec.new())
 
 func cikis_paneli() -> void:
-	var alt := "Ruhların ve eşyaların seninle gelir."
-	alt += "\nSonra %d. kattan, ilk ilkelerinle devam edebilirsin." % (Oyun.kat + 2) if dunya.boss_devrildi and not Oyun.son_kat() else "\nBu iniş biter: ilk ilkelerin dağılır, bir dahaki sefere 1. kattan inersin."
+	var alt := "Ruhların ve eşyaların seninle gelir.\n"
+	if dunya.kat_bitti and not Oyun.son_kat(): alt += "Sonra %d. kattan, ilk ilkelerinle devam edebilirsin." % (Oyun.kat + 2)
+	else: alt += "Bu iniş biter, ilk ilkelerin dağılır. Kapıdan ulaştığın herhangi bir kata yeniden inebilirsin."
 	panel_ac("EŞİĞE DÖN", alt, [{ad = "Dön", sec = func(): ana.esige_don()}, {ad = "Kal", sec = func(): pass}])
 
 func ilke_paneli(sonra: Callable) -> void:

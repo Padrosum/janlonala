@@ -7,11 +7,18 @@ extends RefCounted
 const HW := 26      # bir ızgara hücresinin karo genişliği
 const HH := 21
 const YONLER := [Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN]
+## Bölgenin düşmanları (Oyun.KATLAR sırasıyla) ve elit/bekçi türü.
 const HAVUZ := [
-	["asker", "asker", "akrep", "akrep", "okcu"],
-	["asker", "okcu", "etimmu", "etimmu", "akrep", "galla"],
-	["asker", "okcu", "etimmu", "rahip", "rahip", "galla"],
+	["yilan", "yilan", "sarmasik", "asker"],
+	["korkuluk", "korkuluk", "karga", "karga", "akrep"],
+	["kurt", "kurt", "mantar", "okcu"],
+	["melez", "asker", "okcu", "etimmu"],
+	["ceset", "ceset", "etimmu", "akrep", "melez"],
+	["cirak", "cirak", "golge", "rahip"],
+	["kurbanci", "kurbanci", "kor", "galla", "rahip"],
+	["dusmus", "golge", "golge", "rahip", "galla"],
 ]
+const ELIT := ["asker", "korkuluk", "kurt", "melez", "galla", "cirak", "galla", "dusmus"]
 
 var g := 0
 var y := 0
@@ -26,15 +33,21 @@ var sandiklar: Array[Vector2i] = []
 var dusmanlar: Array[Dictionary] = []
 var sis_hucre := Vector2i.ZERO     # boss kapısı
 var sis_dikey := false             # kapı dikey bir çizgi mi (yandan giriş)
-var boss_oda := -1
+var boss_oda := -1                 # son oda: boss ya da "inis"
+var bosslu := true
+var bolge := 0
 var kati := {}                     # sunak/ocak gibi gövdeli nesneler: yol bulma etrafından dolaşır
 var _dolu := {}
 var _r := RandomNumberGenerator.new()
 
-static func uret(tohum: int, kat: int) -> Zindan:
+## Çift sıradaki katlarda (2, 4, ...) boss vardır; diğerlerinde merdiveni bir bekçi tutar.
+static func uret(tohum: int, kat: int, bolge := -1) -> Zindan:
 	var z := Zindan.new()
 	z._r.seed = tohum
-	z._agac(8 + kat * 4 / 7)
+	z.bosslu = kat % 2 == 1
+	z.bolge = bolge if bolge >= 0 else kat / 2
+	z._agac(8 + kat / 5)
+	if not z.bosslu: z.odalar[z.boss_oda].tur = "inis"
 	z._oy()
 	z._icerik(kat)
 	return z
@@ -125,6 +138,7 @@ func _oy() -> void:
 		o.izgara -= az
 		var b := Vector2i(_r.randi_range(12, 19), _r.randi_range(9, 14))
 		if o.tur == "boss": b = Vector2i(20, 15)
+		elif o.tur == "inis": b = Vector2i(15, 12)
 		elif o.tur == "giris": b = Vector2i(11, 9)
 		elif o.tur == "ocak": b = Vector2i(13, 10)
 		var bos := Vector2i(HW, HH) - b
@@ -161,7 +175,7 @@ func _koridor(a: Dictionary, b: Dictionary) -> void:
 		_serit(p, Vector2i(p.x, ym))
 		_serit(Vector2i(p.x, ym), Vector2i(q.x, ym))
 		_serit(Vector2i(q.x, ym), q)
-	if b.tur == "boss":
+	if b.tur in ["boss", "inis"]:
 		var r: Rect2i = b.alan
 		if sis_dikey:
 			sis_hucre = Vector2i(r.position.x if p.x < q.x else r.end.x - 1, q.y)
@@ -191,8 +205,9 @@ func _bos(o: Dictionary, ne: String, merkezden := 0) -> Vector2i:
 	return Vector2i(-1, -1)
 
 func _icerik(kat_: int) -> void:
-	var kat := kat_ * 2.0 / 7.0            # 0..2
-	var kd := mini(kat_ / 3, 2)            # düşman kademesi
+	var kat := kat_ * 2.0 / 15.0            # 0..2
+	var kd := mini(kat_ / 6, 2)
+	var havuz: Array = HAVUZ[bolge]
 	for i in odalar.size():
 		var o := odalar[i]
 		var b: Vector2i = o.alan.size
@@ -204,7 +219,7 @@ func _icerik(kat_: int) -> void:
 					if yurunur(h):
 						sutunlar.append(h)
 						_dolu[h] = "sutun"
-		if o.tur in ["ocak", "me", "giris"]:
+		if o.tur in ["ocak", "me", "giris", "inis"]:
 			for dx in range(-1, 2):
 				for dy in range(-1, 2):
 					_dolu[o.orta + Vector2i(dx, dy)] = "nesne"
@@ -219,6 +234,10 @@ func _icerik(kat_: int) -> void:
 		for _k in _r.randi_range(2, 5):
 			var h := _bos(o, "dokuntu")
 			if h.x >= 0: dokuntular.append(h)
+		if o.tur == "inis":
+			_dusman(o, ELIT[bolge], true)
+			if not dusmanlar.is_empty(): dusmanlar[-1].bekci = true
+			for _k in 2 + kd: _dusman(o, havuz[_r.randi_range(0, havuz.size() - 1)], false)
 		if o.tur not in ["savas", "me"]:
 			continue
 		if o.tur == "savas" and _r.randf() < 0.32:
@@ -236,9 +255,9 @@ func _icerik(kat_: int) -> void:
 		var adet := _r.randi_range(2, 3) + (1 if o.uzak > 2 and _r.randf() < 0.25 + kat * 0.2 else 0)
 		if o.tur == "me":
 			adet = 1 + kd
-			_dusman(o, ["asker", "galla", "galla"][kd], true)
+			_dusman(o, ELIT[bolge], true)
 		for _k in adet:
-			_dusman(o, HAVUZ[kd][_r.randi_range(0, HAVUZ[kd].size() - 1)], false)
+			_dusman(o, havuz[_r.randi_range(0, havuz.size() - 1)], false)
 
 func _dusman(o: Dictionary, tur: String, elit: bool) -> void:
 	var h := _bos(o, "dusman", 2)

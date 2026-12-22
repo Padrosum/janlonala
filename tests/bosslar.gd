@@ -3,13 +3,24 @@ extends "res://tests/akis.gd"
 
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "Boss", "tas", Gorunus.varsayilan())
+	Oyun.okunan = range(16)
 	Oyun.inise_basla()
 	ana.arayuz.kapat()
 	ana._kur(false)
 	var gorulen := []
-	for i in Oyun.KATLAR.size():
+	for i in Oyun.KAT_SAYISI:
 		await sn(0.2)
 		var w: Dunya = ana.dunya
+		if i % 2 == 0:
+			var bk: Array = w.z.dusmanlar.filter(func(x): return x.get("bekci", false))
+			bak("%d. kat bosssuz, bekçi %s, bölge %s" % [i + 1, bk[0].tur, Oyun.kat_bilgi().ad], w.boss == null and bul("merdiven") == null and w.z.dusmanlar.all(func(x): return x.tur in Zindan.HAVUZ[i / 2] + [Zindan.ELIT[i / 2]]))
+			for x in get_tree().get_nodes_in_group("dusman"):
+				if x.elit and w.boss_alani.has_point(x.position): x.vurul(99999, Vector2.ZERO, 0)
+			await sn(0.8)
+			bak("bekçi düşünce yol açıldı", bul("merdiven") != null and w.kat_bitti and Oyun.en_derin == i + 1)
+			bul("merdiven").kullan()
+			await sn(1.7)
+			continue
 		var b: Boss = w.boss
 		gorulen.append(b.tur)
 		w.oyuncu.position = w.boss_alani.get_center() + Vector2(0, 60)
@@ -44,12 +55,12 @@ func _kos() -> void:
 		bul("merdiven").kullan()
 		await sn(1.7)
 	bak("ilk oyun sırası mitin sırası", gorulen == Oyun.KATLAR.map(func(k): return k.boss))
-	bak("zafer: Yeni Oyun+1", ana.dunya.esik and Oyun.dongu == 1 and Oyun.yenilen.size() == 8)
+	bak("zafer: Yeni Oyun+1, kat kaydı sıfırlandı", ana.dunya.esik and Oyun.dongu == 1 and Oyun.en_derin == 0 and Oyun.yenilen.size() == 8)
 	var d: Button = ana.arayuz.panel.find_children("*", "Button", true, false)[0]
 	bak("panelde Yeni Oyun+ düğmesi", d.text.begins_with("Yeni Oyun+1"))
 	d.pressed.emit()
 	await sn(1.7)
-	bak("Yeni Oyun+ başladı", Oyun.iniste and Oyun.kat == 0 and ana.dunya.boss.tur == Oyun.kat_bilgi().boss)
+	bak("Yeni Oyun+ başladı", Oyun.iniste and Oyun.kat == 0 and ana.dunya.z.bolge == Oyun.sira[0])
 	var s1 := Oyun.sira.duplicate()
 	s1.sort()
 	bak("sıra karışık, her boss bir kez", Oyun.sira != range(8) and s1 == range(8))
@@ -59,11 +70,11 @@ func _kos() -> void:
 		ilk[Oyun.sira[0]] = true
 	bak("ilk kata her boss gelebiliyor", ilk.size() == 8)
 	var s2 := Oyun.sira.duplicate()
-	Oyun.devam = {kat = 3, ilkeler = [], dirildi = false}
+	Oyun.devam = {kat = 5, ilkeler = [], dirildi = false}
 	Oyun.kaydet()
 	Oyun.sira = range(8)
-	bak("karışık sıra ve devam kayıttan döndü", Oyun.yukle(1) and Oyun.sira == s2 and Oyun.devam.kat == 3 and Oyun.dongu == 1)
+	bak("karışık sıra ve devam kayıttan döndü", Oyun.yukle(1) and Oyun.sira == s2 and Oyun.devam.kat == 5 and Oyun.dongu == 1)
 	Oyun.inise_basla(true)
-	bak("devam edince sıra değişmedi", Oyun.sira == s2 and Oyun.kat == 3)
+	bak("devam edince sıra değişmedi", Oyun.sira == s2 and Oyun.kat == 5)
 	print("BOSSLAR: %d hata" % hata)
 	get_tree().quit(1 if hata else 0)
