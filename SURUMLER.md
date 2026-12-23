@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+- The game has its own story now, The Eighth Piece. You are an ordinary villager. The moon rises red, the well begins to speak, and a child follows the voice down. You go after the child, and in the morning Michael is waiting by the well with a gift: you will die many times, and each time you will come back.
+- Seven bosses each gave Lucifer a piece of an earthly body: a voice, a hand, hunger, blood, flesh and bone, a name, a heart. Fell one and the piece is torn away. If he walks out in that body, the third war in the heavens begins.
+- A new opening, new words from Michael after every boss, and new lines for the Corpse Tower, Azazel, Baal and Lucifer.
+- Two endings. Keep the gift and go down again in New Game+, or give it back and see the morning. Your save stays either way.
+- The five origins are now people of the village. Their weapons, talismans and stats are unchanged.
+
+Fights, enemies and balance are unchanged. The myth of the New Creation is still in the Book. The Android build installs over 1.1.0 and keeps your saves; the new opening plays only for a new character.
+
+Known limits: the new story has not been played on a phone yet. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 1.1.0
 - Every region now has its own rule. Tall grass hides you in the Garden, and the first blow on an enemy that has not seen you strikes twice as hard. Wind pushes you, them and every arrow in the First Field. Fog closes in on the Hunting Woods. Bones fall during fights in the Towers of Blood. Pools of blood slow every foot by the River. Twin seals carry you across the room in the Corrupting Word. Grates breathe fire in Baal's Hearth. In Janlonala your stamina returns quickly only near a light. Falling bones, fire and blood work on your enemies too. Boss rooms are unchanged.
 - A creature book, inside the Book: all 27 kinds with their picture, the trick to beating them, how many you have felled, and a short story once you fell five. It also keeps the rule of each region you have walked.

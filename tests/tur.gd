@@ -160,6 +160,13 @@ func _kos() -> void:
 	ar.zafer_paneli()
 	await kare("zafer")
 	ar.kapat()
+	for e: Onsoz in [Onsoz.new(), SonEkrani.new()]:
+		ar.ekran_ac(e)
+		for k in e.sayfa.size():
+			await sn(0.9)
+			await kare("%s-%d" % ["son" if e is SonEkrani else "onsoz", k + 1])
+			if k < e.sayfa.size() - 1: e.ileri()
+		ar.kapat()
 	Oyun.inise_basla()
 	Oyun.okunan = []
 	ana._kur(false)

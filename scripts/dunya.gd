@@ -421,7 +421,7 @@ func boss_oldu(b: Boss) -> void:
 	parca(b.merkez(), Color("c5f5dc"), 70, -30)
 	ruh_uc(b.merkez(), int(b.b.ruh * Oyun.RUH_ORANI * b.olcek))
 	arayuz.boss_goster(null)
-	arayuz.duyuru(Dil.c("THE SHADOW HAS LIFTED") if Oyun.son_kat() else Dil.c("THE GATE IS OPEN"), Color("f3cf72"), 3.0)
+	arayuz.duyuru(Dil.c("THE SHADOW HAS LIFTED") if Oyun.son_kat() else Dil.c("THE GATE IS OPEN"), Color("f3cf72"), 3.0, "" if Oyun.gecit else Dil.c(Boss.PARCA[b.tur]))
 	_sis_govde.queue_free()
 	_sis.queue_free()
 	if Oyun.gecit:                                  # dinlenme yok: boss başına bir testi

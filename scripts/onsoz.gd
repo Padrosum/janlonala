@@ -1,15 +1,16 @@
 class_name Onsoz
 extends Ekran
-## Yeni karakterin önsözü. Yeni Yaratılış mitine dayanır; oyuncunun ölümü ve eşik oyunun kendi çerçevesidir.
+## Yeni karakterin önsözü. Oyunun kendi hikâyesidir (Sekizinci Parça), Yeni Yaratılış mitinin metni değildir.
 
 const SAYFA := [
-	"In the firsts there was Janlon.\nJanlon was Being.\n\nEvery being has its opposite.\nIts opposite was called Janlonala: Nothingness.",
-	"It rained blood in the heavens.\nLucifer was banished, cast into shadow,\nand founded himself a home inside nothingness.",
-	"The watchers descended, loved, and fell.\nTheir sons raised towers from corpses.\nThen came Baal, selling abundance.\nIn exchange he asked for the children.",
-	"You died, too.\n\nYou had not bound your heart to Janlonala,\nbut no one asked as you fell.",
-	"Footsteps in the dark.\nSomeone who makes flowers bloom where they step leaned down:\n\n\"Fear not!\"",
+	"It was the third age.\nThe heavens had gone to war twice.\n\nSomewhere below, someone was weaving himself a body\nfor the third.",
+	"You knew nothing of this.\nYour roof leaked. You owed your neighbor money.",
+	"Then the moon rose red, and the well began to speak.\nA child followed the voice down.\n\nNo one touched the rope. You did.",
+	"In the morning a stranger sat by the well.\nFlowers had opened where they stepped.\n\n\"You were afraid. Why did you go down?\"\n\"The child was down there.\"",
+	"\"I am Michael. If I go down, it is war. If you go, it is only a human going down.\nYou will die. Many times. Each time you will come back.\"\n\nA hand was laid on your chest.\n\n\"Fear not!\"",
 ]
 var i := 0
+var sayfa: Array = SAYFA
 var _y: Label
 
 func kur_ekran() -> void:
@@ -26,15 +27,15 @@ func kur_ekran() -> void:
 	goster()
 
 func goster() -> void:
-	_y.text = Dil.c(SAYFA[i])
+	_y.text = Dil.c(sayfa[i])
 	_y.modulate.a = 0
 	create_tween().tween_property(_y, "modulate:a", 1.0, 0.8)
 
 func ileri() -> void:
 	i += 1
-	if i >= SAYFA.size(): geri()
+	if i >= sayfa.size(): geri()
 	else: goster()
 
 func geri() -> void:
 	arayuz.kapat()
-	arayuz.duyuru(Dil.c("THE THRESHOLD"), Kit.ALTIN, 2.4, Dil.c("The gate opens downward. There is no way up."))
+	arayuz.duyuru(Dil.c("THE THRESHOLD"), Kit.ALTIN, 2.4, Dil.c("The bottom of the well. The gate opens further down."))

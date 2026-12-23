@@ -36,7 +36,7 @@ func _kos() -> void:
 	for k in Esya.STAT: _iste(Esya.STAT[k][0], "stat")
 	for k in Nesne.BILGI: _iste(Nesne.BILGI[k][0], "nesne")
 	for k in BedenEkrani.KART: for i in [0, 2]: _iste(BedenEkrani.KART[k][i], "beden")
-	for s in Esya.NADIR + Gorunus.BASLAR + Lore.PARCA + load("res://scripts/onsoz.gd").SAYFA + load("res://scripts/ors.gd").SOZ: _iste(s, "liste")
+	for s in Esya.NADIR + Gorunus.BASLAR + Lore.PARCA + load("res://scripts/onsoz.gd").SAYFA + SonEkrani.SON + Boss.PARCA.values() + load("res://scripts/ors.gd").SOZ: _iste(s, "liste")
 	for p in Gorunus.PARCALAR: _iste(p[1], "görünüş")
 	for p in Gorunus.RENK: for r in Gorunus.RENK[p]: _iste(r[0], "görünüş")
 	# biçim belirteçleri aynı sırada, harfler yazı tipinde

@@ -29,6 +29,9 @@ Android (experimental): `tools/android.sh build/android/Janlonala.apk`. It needs
 | Bag | Tab | Back | bag button |
 | Interact / pause | E / Esc | A / Start | on-screen prompt / pause button |
 
+## The story
+You are an ordinary villager who went down a well after a child. In the morning Michael gives you a gift: you will die, and you will come back. Below, seven beings have each given Lucifer a piece of an earthly body. Tear the pieces away before he can walk, or the third war in the heavens begins. There are two endings.
+
 ## The descent
 Eight regions, two floors each, 16 floors in all. On odd floors a **warden** holds the stairs, on even floors a **boss**. The order follows the myth:
 
@@ -91,9 +94,9 @@ godot --headless -- --tur=/tmp --dokunmatik      # opens every screen in the pho
 Tests use separate temporary saves and never touch the real one.
 
 ## Making a release
-Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.1.0 is 10100, 1.2.3 is 10203) and the heading in `SURUMLER.md`, then tag the same number:
+Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.2.0 is 10200, 1.2.3 is 10203) and the heading in `SURUMLER.md`, then tag the same number:
 ```
-git tag v1.1.0 && git push origin v1.1.0
+git tag v1.2.0 && git push origin v1.2.0
 ```
 GitHub Actions runs the tests, exports the Linux (AppImage), Windows and Android builds and publishes the release. If a test fails, nothing is released.
 

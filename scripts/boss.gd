@@ -14,14 +14,19 @@ const BILGI := {
 	nephilim = {ad = "THE FIRST NEPHILIM, KILLER OF HIS MOTHER", can = 2000, hiz = 44, ruh = 550, saldirilar = ["cekic", "supur", "hucum", "tas"], mermi = "kan",
 		sozler = ["\"Mother... you again?\"", "\"Monster. That is what she called me. MONSTER!\""]},
 	kule = {ad = "THE CORPSE TOWER, A THOUSAND CRIES", can = 2500, hiz = 9, ruh = 650, saldirilar = ["feryat", "kollar", "tas", "sarmal", "cagir"], mermi = "kan", cagir = "asker",
-		sozler = ["\"Count us. Count us. Count us.\"", "\"THERE IS ROOM FOR ONE MORE.\""]},
+		sozler = ["\"Count us. Count us. Count us.\"", "\"THIS ONE HAS A BREATH THAT DOES NOT END.\""]},
 	azazel = {ad = "AZAZEL, TEACHER OF MAGIC", can = 3000, hiz = 40, ruh = 750, saldirilar = ["run", "gudum", "isinlan", "yelpaze", "isin", "muhur"], mermi = "buyu",
-		sozler = ["\"Sit. The lesson begins.\"", "\"Creation was a sentence. I corrected it.\""]},
+		sozler = ["\"Sit. The lesson begins.\"", "\"So this is the breath. It came on its own feet.\""]},
 	baal = {ad = "BAAL, THE PRICE OF ABUNDANCE", can = 2300, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
-		sozler = ["\"You came to ask for abundance. What did you bring in return?\"", "\"One child was missing that night. You fed me stone!\""]},
+		sozler = ["\"Give me your breath, and I return every child.\"", "\"One child was missing that night. You fed me stone!\""]},
 	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 4800, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
-		sozler = ["\"One more animal made of earth who aspires to reach the stars.\"", "\"Will you take my life for an animal or two, O my brother?!\""]},
+		sozler = ["\"Give me your breath, and wake this morning. The well was never opened.\"", "\"He sent you to me. Did you never wonder why?\""]},
 }
+
+## Bossun Lucifer'ın bedenine verdiği parça; devrilince duyurulur.
+const PARCA := {fisilti = "Lucifer's body lost its voice", kayin = "Lucifer's body lost its hand", canavar = "Lucifer's body lost its hunger",
+	nephilim = "Lucifer's body lost its blood", kule = "Lucifer's body lost its flesh and bone", azazel = "Lucifer's body lost its name",
+	baal = "Lucifer's body lost its heart", lucifer = "\"He did not hide. I came down.\""}
 
 ## Derindeki bosslar daha sert vurur: oyuncunun canı ve zırhı da yol boyunca büyür.
 const SERTLIK := 0.11
@@ -488,7 +493,7 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 		poz = 1
 		Ses.cal("kukre", 0, 0.02)
 		dunya.sars(10)
-		dunya.arayuz.soz(Dil.c("\"Then fall with me!\"") if son_nefes else Dil.c(b.sozler[1]))
+		dunya.arayuz.soz(Dil.c("\"My brother hid behind an animal!\"") if son_nefes else Dil.c(b.sozler[1]))
 		_halka(16, 70, 12, b.mermi)
 		_bitir(1.2, 0.4)
 

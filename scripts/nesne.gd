@@ -4,7 +4,7 @@ extends Node2D
 
 const BILGI := {
 	ocak = ["Rest at the hearth", 4, 32], beden = ["Strengthen your body", 4, 32], sunak = ["Contemplate a first principle", 2, 32], merdiven = ["Descend", 1, 32], cikis = ["Return to the Threshold", 1, 32], kapi = ["Descend into nothingness", 1, 48],
-	yabanci = ["Talk to the Stranger", 4, 28], semyaza = ["Semyaza's anvil", 4, 48], agac = ["The Forbidden Tree", 1, 64], ayna = ["Look in the mirror", 1, 24],
+	yabanci = ["Talk to Michael", 4, 28], semyaza = ["Semyaza's anvil", 4, 48], agac = ["The Forbidden Tree", 1, 64], ayna = ["Look in the mirror", 1, 24],
 	sandik = ["Open the chest", 2, 24], depo = ["Your chest", 2, 32], ganimet = ["Take", 1, 32], kalinti = ["Reclaim your souls", 4, 16], testi = ["", 2, 16],
 }
 var dunya: Dunya

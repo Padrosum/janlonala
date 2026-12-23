@@ -352,16 +352,17 @@ func _ilke_karti(m: String, ek: String, sec: Callable) -> Dictionary:
 func yabanci() -> void:
 	var y: Array = Oyun.yenilen
 	var soz: String
-	if "lucifer" in y: soz = Dil.c("You saw my brother. Was he still laughing?\nI drew back my sword once. If you go down again, you may find him there.")
-	elif "baal" in y: soz = Dil.c("A child escaped that night, did you know? It was raining.\nBeneath you now is the shadow itself. He will call you an animal. Pay him no mind.")
-	elif "nephilim" in y: soz = Dil.c("Do not tell Semyaza. He already knows.\nThe towers' blood ran down into a river. Follow it, but do not listen to it.")
-	elif "azazel" in y: soz = Dil.c("Azazel used to speak with numbers, did you know? The numbers answered him.\nThere is a smell of smoke from below. No one down there is cooking.")
-	elif "kule" in y: soz = Dil.c("I was in human guise when I first saw that tower. I counted for as long as I could.\nMagic corrupts being. Behind the next gate, do not trust your eyes.")
-	elif "canavar" in y: soz = Dil.c("There was an archer in that forest. She loved the light that saved her. Everything began that way.\nTheir son is below.")
-	elif "kayin" in y: soz = Dil.c("I watched over them when they were small, in secret. Both of them.\nLook behind you when you enter the forest.")
-	elif "fisilti" in y: soz = Dil.c("Did it ask you, too? \"Whose garden is this?\" It is a beautiful question. The answer is not.\nSomeone is carrying a stone in the field. I could not make him put it down.")
+	if "lucifer" in y: soz = Dil.c("Was he still laughing? ... So he fell silent.\nThe shadow remains, and it will weave again. But the third war did not begin today.")
+	elif "baal" in y: soz = Dil.c("He has everything now but a breath that does not end. You carry it. I put it there.\nI did not tell you, because I was afraid you would not go down.\nNow you know. If you stay here, I will understand.")
+	elif "nephilim" in y: soz = Dil.c("You took back the blood. Say nothing to Semyaza. He heard his son's voice.\nThey know you down there now. Be careful.")
+	elif "azazel" in y: soz = Dil.c("You took back the name. What did Azazel say to you?\n... No, do not tell me. We will talk when you return. I promise.")
+	elif "kule" in y: soz = Dil.c("You took back the flesh and the bone. It listened to your chest?\n... It is nothing. Go on.")
+	elif "canavar" in y: soz = Dil.c("The hunger is gone from him. Now he only wants. Wanting is worse.\nSomeone below killed his own mother. Do not pity him too early.")
+	elif "kayin" in y: soz = Dil.c("That hand was the first to rise against a brother. Mine rose once, too. I lowered it.\nI still do not know if I was right.")
+	elif "fisilti" in y: soz = Dil.c("You took back his voice. He can call no one else from the well.\nNext is the hand. Someone in the field is still carrying a stone.")
+	elif Oyun.olum == 1: soz = Dil.c("You came back. They say the first is the hardest.\nI would not know. I have never died.")
 	elif Oyun.olum > 0: soz = [Dil.c("You came again. It is what I love most about humans."), Dil.c("Falling is not a bad thing. Staying there is."), Dil.c("A child used to climb a tree, fall, and climb again. I miss watching that.")].pick_random()
-	else: soz = Dil.c("Fear not!\nThis is the Threshold. Below is nothingness, above is heaven. Neither wants you yet.\nFeed the tree, show your weapon to the one in chains, then descend.")
+	else: soz = Dil.c("Fear not! This is the Threshold, the bottom of the well.\nSeven below each gave my brother a piece of a body. Take them back before he can walk.\nFeed the tree, show your weapon to the one in chains, then descend.")
 	var hediye: bool = not Oyun.butun_esya().any(func(e): return Esya.etkin_mi(e)) and not Oyun.canta_dolu()
 	var s: Array = []
 	if hediye: s.append({ad = Dil.c("Take what is offered"), alt = Dil.c("Active talisman: Raphael's Breath"), sec = func():
@@ -371,7 +372,7 @@ func yabanci() -> void:
 		Ses.cal("me")
 		bildir(Dil.c("Raphael's Breath equipped") + ("" if Kit.mobil else Dil.c("   [F] to use")), Esya.renk(Oyun.etkin))})
 	s.append({ad = Dil.c("Leave"), sec = func(): pass})
-	panel_ac(Dil.c("THE STRANGER"), soz, s)
+	panel_ac(Dil.c("MICHAEL"), soz, s)
 
 func gecit_sor() -> void:
 	panel_ac(Dil.c("BOSS GAUNTLET"), Dil.c("Eight bosses, one after another, against the clock.\nNo hearth between them: one flask and one first principle for each boss you fell.\nNo souls, no loot, and nothing is lost if you die.\nEnemies have New Game+1 strength."), [
@@ -382,6 +383,7 @@ func gecit_paneli(boss: int, sure: float, rekor: bool) -> void:
 		{ad = Dil.c("Again"), sec = func(): ana.gecide_basla()}, {ad = Dil.c("Back to the Threshold"), sec = func(): pass}], false, false)
 
 func zafer_paneli() -> void:
-	panel_ac(Dil.c("THE SHADOW HAS LIFTED"), Dil.c("The throne of Janlonala is empty. The one made of earth came a step closer to the stars.\nBut nothingness does not love a void. Below, it is filling again.\n\nDeaths: %d     Time: %d min") % [Oyun.olum, int(Oyun.sure) / 60], [
+	panel_ac(Dil.c("THE BODY HAS FALLEN"), Dil.c("The shadow remains, but it cannot walk. The third war did not begin today.\nMichael is waiting by the well. He can take the gift back.\n\nDeaths: %d     Time: %d min") % [Oyun.olum, int(Oyun.sure) / 60], [
 		{ad = Dil.c("New Game+%d") % Oyun.dongu, alt = Dil.c("Your items, tree and souls remain. Enemies grow stronger and bosses come in a random order on every descent. At the gate you can take on curses for more souls and loot."), sec = kapi_paneli},
-		{ad = Dil.c("Prepare at the Threshold first"), alt = Dil.c("New Game+%d begins when you go down through the gate") % Oyun.dongu, sec = func(): pass}], false, false)
+		{ad = Dil.c("Prepare at the Threshold first"), alt = Dil.c("New Game+%d begins when you go down through the gate") % Oyun.dongu, sec = func(): pass},
+		{ad = Dil.c("Give the gift back"), alt = Dil.c("Ending: Morning. Your save stays, and the well can still call you"), sec = func(): ekran_ac(SonEkrani.new())}], false, false)

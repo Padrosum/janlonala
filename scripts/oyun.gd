@@ -22,15 +22,15 @@ const BOSS_TILSIM := {fisilti = ["elma", 2], kayin = ["nephilim", 1], canavar = 
 ## Köken: başlangıç silahı, tılsımı ve küçük bir kalıcı eğilim.
 const KOKEN := {
 	avci = {ad = "Hunter's Lineage", silah = "mizrak", tilsim = "tuy", st = {dayan = 12, kritik = 0.03},
-		aciklama = "An ancestor used to tell of a light that saved them in the forest. No one believed it."},
+		aciklama = "You hunt for the village. An ancestor told of a light that saved them in the forest. No one believed it."},
 	kule = {ad = "Tower Runaway", silah = "gurz", tilsim = "kabuk", st = {can = 20, denge = 0.1},
-		aciklama = "You were born in the shadow of the corpse towers. There you learned to resemble death."},
+		aciklama = "You mend walls. Your grandparents fled the land of the towers and never said why."},
 	tas = {ad = "Stone Baby", silah = "kilic", tilsim = "kok", st = {can = 10, hasar = 0.05},
-		aciklama = "A stone was given to Baal in your place. You were meant to die that day."},
+		aciklama = "Your mother keeps a swaddled stone by the hearth. She never told you why."},
 	melez = {ad = "Half-Blood", silah = "tirpan", tilsim = "kan", st = {calma = 3, can = -10},
-		aciklama = "There is a trace of the watchers in your blood. You told no one of your thirst."},
+		aciklama = "You reap the village's wheat. When you cut your hand you feel a thirst, and you told no one."},
 	oksuz = {ad = "Whisper's Apprentice", silah = "hancer", tilsim = "ay", etkin = "a_ay", st = {buyu = 0.2, can = -5},
-		aciklama = "You know one line of what Azazel taught. One line is enough."},
+		aciklama = "You found one strange line in your grandmother's notebook. You never read it aloud."},
 }
 
 ## İlk İlkeler: yalnız o iniş boyunca geçerli güçler.
