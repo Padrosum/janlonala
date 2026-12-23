@@ -166,6 +166,7 @@ func _yerlestir() -> void:
 		nesne("semyaza", _p(Vector2i(19, 10)))
 		nesne("agac", _p(Vector2i(6, 11)) + Vector2(4, 0))
 		nesne("ayna", _p(Vector2i(16, 7)))
+		nesne("depo", _p(Vector2i(19, 7)))
 		nesne("beden", _p(Vector2i(15, 10)))
 		return
 	nesne("cikis", _p(z.odalar[0].orta + Vector2i(-3, -2)))
@@ -453,7 +454,7 @@ static func yay(m: Vector2, aci: float, r: float, derece: float) -> PackedVector
 	for i in 13: p.append(m + Vector2.from_angle(aci + deg_to_rad(derece) * (i / 12.0 - 0.5)) * r)
 	return p
 
-func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, renk: Color, kay := Vector2(0, -7)) -> void:
+func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, renk: Color, kay := Vector2(0, -7), kalin := 0.48) -> void:
 	var p := Polygon2D.new()
 	var n := 16
 	var nokta := PackedVector2Array()
@@ -464,7 +465,7 @@ func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, re
 		for i in n + 1: nokta.append(Vector2.from_angle(lerpf(-yari, yari, float(i) / n)) * r)
 		for i in n + 1:
 			var k := 1.0 - float(i) / n
-			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - 0.48 * sin(pow(k, 1.9) * PI)))          # savrulan uca doğru kalınlaşır, yön okunur
+			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - kalin * sin(pow(k, 1.9) * PI)))          # savrulan uca doğru kalınlaşır, yön okunur
 	p.polygon = nokta
 	p.material = parlak
 	p.color = renk
@@ -475,6 +476,23 @@ func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, re
 	var t := p.create_tween()
 	t.tween_property(p, "color:a", 0.0, 0.16).set_ease(Tween.EASE_IN)
 	t.tween_callback(p.queue_free)
+
+## Semyaza'nın zinciri: uzanıp geri çekilen halkalar.
+func zincir(sahip: Node2D, yon: Vector2, uz: float) -> void:
+	var z := Node2D.new()
+	z.position = Vector2(0, -7)
+	z.rotation = yon.angle()
+	for i in int(uz / 5):
+		var h := Polygon2D.new()
+		h.polygon = PackedVector2Array([Vector2(-3, -1.5), Vector2(3, -1.5), Vector2(3, 1.5), Vector2(-3, 1.5)] if i % 2 else [Vector2(-2, -0.5), Vector2(2, -0.5), Vector2(2, 0.5), Vector2(-2, 0.5)])
+		h.color = Color("c9b795") if i % 2 else Color("9a97a3")
+		h.position.x = 8 + i * 5
+		z.add_child(h)
+	sahip.add_child(z)
+	var t := z.create_tween()
+	t.tween_interval(0.07)
+	t.tween_property(z, "scale:x", 0.1, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(z.queue_free)
 
 func halka(p: Vector2, r: float, renk: Color) -> void:
 	var l := Line2D.new()
@@ -659,7 +677,7 @@ func ganimet_dusur(d: Dusman) -> void:
 		sayi(d.merkez() + Vector2(0, -8), Dil.c("+%d ash") % k, Color("9a97a3"))
 
 func _sahip(ad: String) -> bool:
-	return (Oyun.canta + Oyun.silahlar + Oyun.pasif + [Oyun.etkin]).any(func(e): return e != null and e.ad == ad)
+	return Oyun.butun_esya().any(func(e): return e.ad == ad)
 
 func boss_ganimeti(b: Boss) -> void:
 	Oyun.kul += 20 + 5 * Oyun.kat
@@ -667,7 +685,7 @@ func boss_ganimeti(b: Boss) -> void:
 	var oz: Array = Oyun.BOSS_TILSIM.get(b.tur, [])
 	var p := b.position.clamp(boss_alani.position + Vector2(50, 40), boss_alani.end - Vector2(50, 30))
 	if ef != "" and not _sahip(ef): ganimet(p + Vector2(-22, 14), Esya.silah(ef))
-	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.SILAH.keys().slice(0, 8).pick_random(), 3 if ef != "" or Oyun.kat >= 7 else 2))
+	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.siradan().pick_random(), 3 if ef != "" or Oyun.kat >= 7 else 2))
 	if b.tur == "lucifer" and Oyun.dongu >= 1 and not _sahip("michael"): ganimet(p + Vector2(0, 26), Esya.silah("michael"))
 	if not oz.is_empty() and not _sahip(oz[0]): ganimet(p + Vector2(22, 14), Esya.tilsim(oz[0], oz[1]))
 	else: ganimet(p + Vector2(22, 14), Esya.tilsim(["a_korkma", "a_bebek", "a_yagmur", "a_sifa", "a_kanat"].pick_random(), 1 + Oyun.kademe()))

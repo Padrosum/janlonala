@@ -13,6 +13,10 @@ func _kos() -> void:
 	var hepsi := []
 	for h in Zindan.HAVUZ: hepsi += h
 	bak("her tür bir bölgede geçiyor", Dusman.TUR.keys().all(func(t): return t in hepsi or t in Zindan.ELIT))
+	# silah şeridine kare eklenince düşman ve oyuncu sahneleri de aynı sayıyla kesmeli
+	var kes := w.dusman_ekle("asker", w.oyuncu.position, false)
+	bak("silah şeridi her sahnede aynı kesiliyor", kes.silah_s.hframes == Kit.SILAH_KARE and w.oyuncu.silah_s.hframes == Kit.SILAH_KARE and kes.silah_s.texture.get_width() == Kit.SILAH_KARE * 40)
+	kes.free()
 	for t: String in Dusman.TUR:
 		var o: Oyuncu = w.oyuncu
 		o.position = w._p(w.z.odalar[0].orta)

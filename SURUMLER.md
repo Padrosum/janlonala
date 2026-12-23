@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+- Five new weapons: the Hunter's Bow, Semyaza's Chain (drags enemies to you), Stone Fists (break guard fastest), the Seer's Staff (talisman power adds to its damage) and the Throwing Axe (flies out and comes back). They drop like any other weapon.
+- A chest at the Threshold. It holds 48 items, takes things from your bag or straight off you, and keeps them when you die.
+- Talismans show what they do: hover over one, or tap it on a phone, and a small scene plays its effect. The anvil also previews the result of a fusion.
+- Switch weapons with the mouse wheel.
+- Fixed: after using a controller or the J / K keys, aiming did not return to the mouse.
+
+The Android build installs over 0.7.0 and keeps your saves. Old saves carry over on every platform.
+
+Known limits: the new weapons and the chest have been played on a computer but not on a phone yet. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 0.7.0
 - Every boss now fights in an arena of its own, with its own shape, floor, scenery and one rule: fruit that heals at the foot of the Tree, stones that stun a charging Cain, thorns around the Clearing, a tower that crumbles, a river of blood that slows you, burning seals to break, grates that breathe fire, and a throne room swallowed by shadow.
 - Harder: bosses have much more health and enemies and bosses give 40% fewer souls. The deeper a boss, the harder it hits. You now carry at most four first principles; to take another you let one go. What you already own is unchanged.

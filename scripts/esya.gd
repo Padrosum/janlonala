@@ -7,8 +7,10 @@ extends RefCounted
 const NADIR := ["Common", "Wrought", "Blessed", "Ancient", "Legendary"]
 const NADIR_RENK := ["c9b795", "77b05a", "6a8fe0", "b06ad0", "f3a52b"]
 const CANTA := 30
+const SANDIK := 48               # eşikteki sandık
 const SV_MAX := 5
 
+## uzaktan: ok, ucok (üç ok), buyu, kure (patlayan küre), balta (gider, döner); cek: zincirle kendine çeker
 ## bicim: savur (yay), sapla (uzun ve dar), ez (öndeki daire), don (çepeçevre), atil (ileri fırla), dalga (yay + mermi)
 ## kombo adımı: [bicim, hasar çarpanı, hız çarpanı]
 const SILAH := {
@@ -28,6 +30,16 @@ const SILAH := {
 		kombo = [["savur", 1.0, 1.0], ["savur", 1.1, 0.9], ["sapla", 1.5, 1.1]], agir = ["ez", 2.0, "Cleaves with its full weight"]},
 	tirpan = {ad = "Scythe", kare = 11, hasar = 19, menzil = 42, aci = 175, hazir = 0.18, aktif = 0.14, toparla = 0.21, dayan = 18, denge = 16, itme = 60,
 		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["don", 1.4, 1.2]], agir = ["dalga", 1.7, "Sends out a wave of harvest"]},
+	yay = {ad = "Hunter's Bow", kare = 16, uzak = true, aciklama = "Weak at close range.", hasar = 13, menzil = 150, aci = 40, hazir = 0.16, aktif = 0.08, toparla = 0.20, dayan = 13, denge = 7, itme = 40,
+		kombo = [["ok", 1.0, 1.0], ["ok", 1.0, 0.9], ["ok", 1.4, 1.3]], agir = ["ucok", 0.8, "Looses three arrows at once"]},
+	zincir = {ad = "Semyaza's Chain", kare = 17, hasar = 17, menzil = 60, aci = 80, hazir = 0.16, aktif = 0.12, toparla = 0.20, dayan = 16, denge = 12, itme = 50,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["sapla", 1.4, 1.2]], agir = ["cek", 1.6, "Drags the enemy to you; bosses do not budge"]},
+	yumruk = {ad = "Stone Fists", kare = 18, aciklama = "Breaks guard faster than anything.", hasar = 11, menzil = 21, aci = 110, hazir = 0.055, aktif = 0.08, toparla = 0.10, dayan = 10, denge = 20, itme = 60,
+		kombo = [["sapla", 1.0, 1.0], ["sapla", 1.0, 0.9], ["sapla", 1.1, 0.9], ["ez", 1.5, 1.6]], agir = ["ez", 2.2, "Slams the ground and shakes all around"]},
+	asa = {ad = "Seer's Staff", kare = 19, uzak = true, aciklama = "Talisman power adds to its damage.", hasar = 12, menzil = 125, aci = 40, hazir = 0.15, aktif = 0.09, toparla = 0.20, dayan = 14, denge = 8, itme = 40,
+		kombo = [["buyu", 1.0, 1.0], ["buyu", 1.0, 0.9], ["buyu", 1.5, 1.3]], agir = ["kure", 2.0, "Hurls an orb that bursts"]},
+	firlatma = {ad = "Throwing Axe", kare = 20, hasar = 17, menzil = 29, aci = 120, hazir = 0.12, aktif = 0.12, toparla = 0.17, dayan = 15, denge = 14, itme = 100,
+		kombo = [["savur", 1.0, 1.0], ["savur", 1.0, 0.9], ["savur", 1.3, 1.1]], agir = ["balta", 1.2, "Flies out and back, cutting both ways"]},
 	# --- efsaneler: yalnız bosslardan ---
 	ana_kemigi = {ad = "Mother's Bone", kare = 12, efsane = true, hasar = 29, menzil = 35, aci = 140, hazir = 0.22, aktif = 0.14, toparla = 0.24, dayan = 21, denge = 38, itme = 200,
 		oz = [["denge", 0.3], ["hinc", 0.35]], lore = "What is left of the mother he killed. Her curse is still inside.",
@@ -106,10 +118,12 @@ static func rastgele(kat: float, sans := 0.0, elit := false) -> Dictionary:
 	if randf() < 0.5:
 		var z := randf() - sans * 0.12 - kat * 0.05 - (0.2 if elit else 0.0)
 		var n := 3 if z < 0.03 else (2 if z < 0.2 else (1 if z < 0.55 else 0))
-		return silah(SILAH.keys().filter(func(k): return not SILAH[k].get("efsane", false)).pick_random(), n)
+		return silah(siradan().pick_random(), n)
 	var etkin := randf() < 0.18
 	var aday: Array = TILSIM.keys().filter(func(k): return bool(TILSIM[k].get("etkin", false)) == etkin and not TILSIM[k].get("ozel", false))
 	return tilsim(aday.pick_random(), 2 if randf() < 0.08 + kat * 0.07 else 1)
+
+static func siradan() -> Array: return SILAH.keys().filter(func(k): return not SILAH[k].get("efsane", false))
 
 static func ad(e: Dictionary) -> String:
 	if e.t == "silah": return Dil.c(SILAH[e.ad].ad) + (" +%d" % e.sv if e.sv > 0 else "")
@@ -150,6 +164,7 @@ static func aciklama(e: Dictionary) -> String:
 		y.append(Dil.c("Damage %d   Range %d   Cost %d") % [silah_hasari(e), b.menzil, b.dayan])
 		y.append(Dil.c("%d-hit combo   Speed: %s") % [b.kombo.size(), Dil.c("fast") if b.hazir < 0.1 else (Dil.c("medium") if b.hazir < 0.19 else Dil.c("slow"))])
 		y.append(Dil.c("Heavy: ") + Dil.c(b.agir[2]))
+		if b.has("aciklama"): y.append(Dil.c(b.aciklama))
 	else:
 		var t: Dictionary = TILSIM[e.ad]
 		y.append((Dil.c("Active talisman") if t.get("etkin", false) else (Dil.c("Special talisman") if t.get("ozel", false) else Dil.c("Talisman"))) + Dil.c(", rank %d") % e.rutbe)

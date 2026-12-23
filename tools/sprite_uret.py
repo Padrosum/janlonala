@@ -483,6 +483,27 @@ def silahlar():
     k.append(kilic(16, 5, BRONZ, LAPIS, KIZIL))                                             # 13 Kurban Bıçağı
     k.append(kilic(25, 5, ramp('1a0f1e', '3d1220', '6e1b2a', 'd1503f'), BRONZ, ATES))       # 14 Sürgünün Kılıcı
     k.append(kilic(23, 5, ramp('7a6a40', 'c5b27a', 'f3e6b0', 'ffffff'), BRONZ))             # 15 Michael'in Kılıcı
+    t = Tuval(40, 16)                                                 # 16 avcı yayı
+    for i in range(40):
+        a = -1.35+i/39*2.7; x, y = 5+math.cos(a)*8, 8+math.sin(a)*7; t.px(x, y, KIL[3] if i < 20 else KIL[2]); t.px(x+1, y, BRONZ[2] if abs(i-20) < 5 else KIL[1])
+    t.cizgi(6, 1, 6, 15, KEMIK[3]); t.dik(6, 8, 14, 1, KIL[2]); t.dik(20, 7, 2, 3, KEMIK[3]); t.px(22, 8, KEMIK[3]); k.append(t)
+    t = Tuval(40, 16); t.dik(1, 7, 6, 3, KIL[1]); t.dik(1, 7, 6, 1, KIL[2]); t.dik(7, 6, 2, 5, BRONZ[2])   # 17 Semyaza'nın zinciri
+    for i in range(6):
+        x, y = 10+i*4, 7+round(math.sin(i*1.3)*2)
+        if i % 2: t.dik(x, y+1, 4, 1, TAS[3])
+        else: t.dik(x, y, 4, 3, TAS[2]); t.dik(x, y, 4, 1, KEMIK[3]); t.dik(x+1, y+1, 2, 1, CIZGI)
+    t.cokgen([(33, 5), (36, 5), (39, 8), (36, 12), (33, 11)], BRONZ); k.append(t)
+    t = Tuval(40, 16)                                                 # 18 taş yumruklar
+    for x, y in ((13, 5), (7, 11)):
+        t.elips(x, y, 5, 4, TAS); t.dik(x-6, y-2, 3, 5, BRONZ[2])
+        for j in (-2, 0, 2): t.px(x+4, y+j, TAS[3]); t.px(x+3, y+j, CIZGI)
+        t.px(x-1, y-1, LAPIS[3]); t.px(x, y, LAPIS[3])
+    k.append(t)
+    t = Tuval(40, 16); t.dik(1, 8, 25, 2, KIL[1]); t.dik(1, 8, 25, 1, KIL[3])                   # 19 kâhin asası
+    for i in range(24): a = .5+i/23*5.2; t.px(30+math.cos(a)*5, 8+math.sin(a)*5, BRONZ[3]); t.px(30+math.cos(a)*4, 8+math.sin(a)*4, BRONZ[1])
+    t.elips(30, 8, 2.6, 2.6, HAYAL); t.dik(22, 7, 2, 4, BRONZ[2]); k.append(t)
+    t = Tuval(40, 16); t.dik(3, 7, 17, 2, KIL[1]); t.dik(3, 7, 17, 1, KIL[3]); t.dik(5, 7, 3, 2, KIZIL[2])       # 20 fırlatma baltası
+    t.cokgen([(14, 7), (12, 1), (17, 0), (22, 2), (23, 7), (20, 12), (15, 9)], DEMIR); t.dik(13, 0, 6, 1, DEMIR[3]); t.dik(15, 6, 4, 3, BRONZ[2]); k.append(t)
     for t in k: t.cizgile()
     serit('silahlar', k)
     ik = []
@@ -542,7 +563,15 @@ def esik():
         else: t.dik(3, 5, 18, 6, KIL[2]); t.dik(3, 5, 18, 1, KIL[3])
         for x in (3, 11, 19): t.dik(x, 5 if not i else 2, 2, 15 if not i else 5, BRONZ[2])
         t.dik(10, 10, 4, 4, BRONZ[3]); t.cizgile(); k.append(t)
-    serit('sandik', k)
+    serit('sandik', k); k = []
+    for i in range(2):                                                  # eşikteki sandık: büyük, lapis kakmalı
+        t = Tuval(32, 30); t.dik(3, 15, 26, 12, KIL[1]); t.dik(3, 20, 26, 1, KIL[0]); t.dik(3, 26, 26, 1, KIL[0])
+        if i: t.dik(3, 3, 26, 8, KIL[2]); t.dik(5, 5, 22, 5, LAPIS[1]); t.dik(4, 11, 24, 4, CIZGI); t.dik(8, 12, 5, 2, BRONZ[3]); t.dik(17, 12, 7, 2, LAPIS[3])
+        else: t.dik(3, 7, 26, 8, KIL[2]); t.dik(4, 6, 24, 1, KIL[3]); t.dik(3, 14, 26, 1, KIL[0])
+        for x in (3, 26): t.dik(x, 3 if i else 7, 3, 8, BRONZ[2]); t.dik(x, 15, 3, 12, BRONZ[1])
+        for x in (9, 21): t.dik(x, 17, 2, 2, LAPIS[3]); t.dik(x, 23, 2, 2, LAPIS[2])
+        t.dik(14, 14, 4, 6, BRONZ[3]); t.dik(15, 16, 2, 2, CIZGI); t.cizgile(); k.append(t)
+    serit('depo', k)
 
 def menu_arka():
     W, H = 480, 270; r = random.Random(12)

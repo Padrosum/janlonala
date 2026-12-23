@@ -5,6 +5,7 @@ extends Canli
 enum D { NORMAL, SALDIRI, YUVARLAN, IC, SERSEM, OLU }
 
 const HIZ := 88.0
+const UZAKTAN := ["ok", "ucok", "buyu", "kure", "balta"]
 const YUVARLAN_SURE := 0.36
 const YUVARLAN_HIZ := 205.0
 
@@ -35,6 +36,8 @@ var kaydirma := Vector2.ZERO     # dokunmatik: parmak kaydırılan yöne yuvarla
 var yuvarlanan := []             # Gölge Adımı ile vurulanlar
 var zehir := 0.0
 var kalkan_t := 0.0
+var tekerlek_t := 0.0            # bir kaydırma birden çok çentik gönderir; silah bir kez değişsin
+var ucan: Mermi                  # fırlatılan balta; dönene dek el boş
 var kilit := false               # sinematik / panel
 var bot := Callable()            # test botu girdi üretir
 
@@ -55,6 +58,11 @@ func menzil() -> float: return silah().menzil * (1.0 + Oyun.stat("menzil"))
 func hiz() -> float: return HIZ * (1.0 + Oyun.stat("hiz")) * (dunya.arena.yuruyus() if dunya.arena else 1.0)
 
 func _unhandled_input(o: InputEvent) -> void:
+	if not Kit.mobil and not kilit and o is InputEventMouseButton and o.pressed and o.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if tekerlek_t <= 0 and (tampon == "" or tampon_t <= 0):          # beklenen yuvarlanmayı ezmesin
+			tampon = "degistir"
+			tampon_t = 0.5                                        # saldırı sürüyorsa bitince değişir
+		tekerlek_t = 0.2
 	if Kit.mobil: fareyle = false
 	elif o is InputEventMouseMotion or o is InputEventMouseButton: fareyle = true
 	elif o is InputEventJoypadButton or (o is InputEventJoypadMotion and absf(o.axis_value) > 0.4): fareyle = false
@@ -93,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	kalkan_t = maxf(0, kalkan_t - delta)
 	tampon_t -= delta
 	kombo_t -= delta
+	tekerlek_t -= delta
 	pusu_t -= delta
 	buyu_t = maxf(0, buyu_t - delta)
 	dayan_bekle -= delta
@@ -173,6 +182,7 @@ func _eylem_baslat(g: Dictionary) -> bool:
 		_gec(D.YUVARLAN)
 		return true
 	for e in ["hafif", "agir"]:
+		if is_instance_valid(ucan): break
 		if _tuket(e):
 			if g.nisan.length() > 2: bakis = g.nisan.normalized()
 			agir = e == "agir"
@@ -206,13 +216,17 @@ func _hazir() -> float: return silah().hazir * (2.4 if agir else 1.0) * adim[2]
 
 func _vur(s: Dictionary) -> void:
 	kombo_t = 0.75
+	if adim[0] in UZAKTAN:
+		_firlat(s)
+		if agir and Oyun.var_mi("civi"): _civi()
+		return
 	var m := menzil() * (1.15 if agir else 1.0)
 	var aci: float = s.aci
 	var renk := Color("fff0c0") if not agir else Color("f7a52b")
 	if Oyun.silah().nadir >= 3: renk = Esya.renk(Oyun.silah()).lightened(0.35)
 	Ses.cal("agir" if agir or adim[1] >= 1.4 else "savur")
 	match adim[0]:
-		"sapla", "atil":
+		"sapla", "atil", "cek":
 			aci = minf(aci, 44.0)
 			m *= 1.15 if adim[0] == "sapla" else 1.5
 		"don": aci = 360.0
@@ -222,14 +236,17 @@ func _vur(s: Dictionary) -> void:
 		Ses.cal("sarsinti", -9)
 		dunya.halka(ez_p, ez_r, renk)
 		dunya.sars(4.0)
-	else: dunya.kesik(self, bakis.angle(), m, aci, yon_isareti, renk)
+	elif adim[0] == "cek": dunya.zincir(self, bakis, m)
+	else: dunya.kesik(self, bakis.angle(), m, aci, yon_isareti, renk, Vector2(0, -7), 0.16 if m > 55 and aci > 60 else 0.48)
 	var isabet := false
 	for d in get_tree().get_nodes_in_group("dusman"):
 		if d.oldu: continue
 		var degdi: bool = d.merkez().distance_to(ez_p) < ez_r + d.yaricap if adim[0] == "ez" else _yayda(d.merkez(), d.yaricap, m, aci)
 		if degdi:
 			isabet = true
-			_hasar_ver(d, Esya.silah_hasari(Oyun.silah()) * adim[1], s.denge * (2.0 if agir else adim[1]), s.itme * (1.5 if agir else 1.0))
+			var itme: float = s.itme * (1.5 if agir else 1.0)
+			if adim[0] == "cek": itme = -sqrt(1240.0 * maxf(0, d.merkez().distance_to(merkez()) - d.yaricap - 14))      # sürtünme 620: tam önüne gelir
+			_hasar_ver(d, Esya.silah_hasari(Oyun.silah()) * adim[1], s.denge * (2.0 if agir else adim[1]), itme)
 	for n in get_tree().get_nodes_in_group("kirilan"):
 		if _yayda(n.global_position, 7, m, aci): n.kiril()
 	if isabet:
@@ -239,8 +256,40 @@ func _vur(s: Dictionary) -> void:
 		var w := dunya.mermi(merkez(), bakis * 250.0, Esya.silah_hasari(Oyun.silah()) * adim[1] * 0.7 * Oyun.hasar_carpani(), "dalga", true)
 		w.genis = 20.0
 		w.omur = 0.65
-	if agir and Oyun.var_mi("civi"):
-		for i in 3: dunya.mermi(merkez(), bakis.rotated((i - 1) * 0.22) * 230.0, Esya.silah_hasari(Oyun.silah()) * 0.6 * Oyun.hasar_carpani(), "civi", true)
+	if agir and Oyun.var_mi("civi"): _civi()
+
+func _civi() -> void:
+	for i in 3: dunya.mermi(merkez(), bakis.rotated((i - 1) * 0.22) * 230.0, Esya.silah_hasari(Oyun.silah()) * 0.6 * Oyun.hasar_carpani(), "civi", true)
+
+## Uzaktan vuran hamleler. Mermi değdiğinde hasar, silahın kendi vuruşu gibi hesaplanır.
+func _firlat(s: Dictionary) -> void:
+	var h: float = Esya.silah_hasari(Oyun.silah()) * adim[1]
+	var gard: float = s.denge * (1.5 if agir else adim[1])
+	Ses.cal({ok = "ok", ucok = "ok", balta = "agir"}.get(adim[0], "buyu"), -7)
+	if adim[0] in ["buyu", "kure"]: h *= 1.0 + Oyun.stat("buyu")
+	var bas := merkez()
+	for i in 3 if adim[0] == "ucok" else 1:
+		var y := bakis.rotated((i - 1) * 0.17) if adim[0] == "ucok" else bakis
+		var hizi: float = {ok = 330.0, ucok = 330.0, buyu = 230.0, kure = 165.0, balta = 270.0}[adim[0]]
+		var w := dunya.mermi(bas + y * 7, y * hizi, 0, {ok = "avci", ucok = "avci", buyu = "asa"}.get(adim[0], adim[0]), true)
+		w.omur = (100.0 * (1.0 + Oyun.stat("menzil")) if adim[0] == "balta" else menzil() * 1.15) / hizi
+		w.vurus = func(d: Canli, yon: Vector2):
+			var k := 0.6 if s.kombo[0][0] == "ok" and d.merkez().distance_to(bas) < 34 + d.yaricap else 1.0
+			_hasar_ver(d, h * k, gard, s.itme, yon)
+		match adim[0]:
+			"balta":
+				w.genis = 5.0
+				w.material = null                  # parlak karışımda demir görünmez
+				ucan = w
+			"kure":
+				w.vurus = func(_d: Canli, _yon: Vector2): pass
+				w.bitis = func(p: Vector2):
+					dunya.halka(p, 36, Color("62bfae"))
+					dunya.parca(p, Color("c5f5dc"), 22, 0)
+					dunya.sars(3)
+					Ses.cal("sarsinti", -10)
+					for d in get_tree().get_nodes_in_group("dusman"):
+						if not d.oldu and d.merkez().distance_to(p) < 36 + d.yaricap: _hasar_ver(d, h, gard, s.itme, (d.merkez() - p).normalized())
 
 func _yayda(p: Vector2, r: float, menzil: float, aci: float) -> bool:
 	var f := p - merkez()
@@ -249,12 +298,12 @@ func _yayda(p: Vector2, r: float, menzil: float, aci: float) -> bool:
 	if f.length() > r + 4 and absf(rad_to_deg(bakis.angle_to(f))) > aci * 0.5 + pay: return false
 	return dunya.gorus(merkez(), p)
 
-func _hasar_ver(d: Canli, hasar: float, denge: float, itme: float) -> void:
+func _hasar_ver(d: Canli, hasar: float, denge: float, itme: float, yon := Vector2.ZERO) -> void:
 	hasar *= Oyun.hasar_carpani() * randf_range(0.92, 1.08)
 	var kritik := randf() < Oyun.stat("kritik") or pusu_t > 0
 	pusu_t = 0
 	if kritik: hasar *= 1.8 + Oyun.stat("kritik_g")
-	d.vurul(hasar, (d.merkez() - merkez()).normalized() * itme, denge * (1.0 + Oyun.stat("denge")), kritik)
+	d.vurul(hasar, (yon if yon != Vector2.ZERO else (d.merkez() - merkez()).normalized()) * itme, denge * (1.0 + Oyun.stat("denge")), kritik)
 	if Oyun.var_mi("yanma"): d.yanma = 3.0
 
 ## Etkin tılsım: gücü rütbe ve "buyu" statıyla artar.
@@ -366,11 +415,11 @@ func _gorunum(yon: Vector2) -> void:
 		D.SERSEM: govde.frame = 14
 		_: govde.frame = 4 + int(Time.get_ticks_msec() / 75.0) % 6 if yon.length() > 0.1 else int(Time.get_ticks_msec() / 220.0) % 4
 	govde.modulate = Color(0.75, 1, 0.6) if zehir > 0 else Color.WHITE
-	el.visible = durum != D.YUVARLAN and durum != D.IC
+	el.visible = durum != D.YUVARLAN and durum != D.IC and not is_instance_valid(ucan)
 	var s := silah()
 	var a := bakis.angle()
 	var uz := 5.0
-	var itis: bool = adim[0] in ["sapla", "atil"] if durum == D.SALDIRI else s.aci < 60
+	var itis: bool = adim[0] in ["sapla", "atil", "cek", "ok", "ucok", "buyu", "kure"] if durum == D.SALDIRI else s.aci < 60
 	if durum == D.SALDIRI:
 		var hazir := _hazir()
 		var yari := deg_to_rad(s.aci * 0.5 + 20) if adim[0] != "don" else PI

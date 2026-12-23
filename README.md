@@ -25,7 +25,7 @@ Android (experimental): `tools/android.sh build/android/Janlonala.apk`. It needs
 | Light / heavy attack | left / right click (J / K) | X / RB | weapon button / wave button |
 | Roll | Space | B | roll button, or swipe an empty spot |
 | Drink from the flask | Q | LB | flask button |
-| Active talisman / switch weapon | F / X | Y / R3 | their icons |
+| Active talisman / switch weapon | F / X or mouse wheel | Y / R3 | their icons |
 | Bag | Tab | Back | bag button |
 | Interact / pause | E / Esc | A / Start | on-screen prompt / pause button |
 
@@ -46,6 +46,8 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 - The first time you reach a floor, you read the piece of the myth that belongs there, and its chapter opens in the Book.
 - **Boss arenas**: each of the eight bosses has a hand-made room with its own hazard or help. Maps are in `scripts/arena_harita.gd`, rules in `scripts/arena.gd`, art in `tools/arena_uret.py`.
 - **Hearths**, in the dungeon and at the Threshold, turn souls into permanent health and stamina (10 levels each).
+- **Weapons**: 13 kinds, from swords and spears to a bow, a chain that drags enemies in, stone fists, a staff and a throwing axe, plus four legendary ones from bosses.
+- **Your chest** at the Threshold keeps 48 items, separate from the 30 in your bag.
 - You carry at most four first principles in a descent; to take another you let one go. Each can be held twice, a few only once.
 - Your deepest floor is recorded. The gate at the Threshold takes you to any floor you have reached.
 - After clearing a floor you can return to the Threshold with your souls and later continue with your first principles.
@@ -59,7 +61,7 @@ Identifiers and code comments are in Turkish.
 - `scripts/oyun.gd`: save slots, origins, first principles, equipment, and `hesapla()`, where all stats are summed
 - `scripts/esya.gd`: weapons (`SILAH`), talismans (`TILSIM`), fusion recipes (`TARIF`), random traits. Most balancing lives here.
 - `scripts/agac.gd`: Forbidden Tree progression · `scripts/gorunus.gd`: character colors and headgear
-- Screens (based on `ekran.gd`): `ana_menu`, `yaratici`, `onsoz`, `envanter`, `ors`, `agac_ekrani`, `kitap`, `lore`, `beden_ekrani` (health and stamina), `kat_sec`, `ayarlar`, `dugme_duzeni` (touch layout); shared parts in `kit.gd`
+- Screens (based on `ekran.gd`): `ana_menu`, `yaratici`, `onsoz`, `envanter`, `depo_ekrani` (chest), `ors`, `agac_ekrani`, `kitap`, `lore`, `beden_ekrani` (health and stamina), `kat_sec`, `ayarlar`, `dugme_duzeni` (touch layout); shared parts in `kit.gd`, talisman previews in `onizleme.gd`
 - `scripts/zindan.gd`: procedural generator · `scripts/dunya.gd`: builds the floor, pathfinding, effects
 - `scripts/oyuncu.gd`, `dusman.gd` (`TUR` table; spread over regions by `HAVUZ` in `zindan.gd`), `boss.gd` (attacks are `_s_*`), shared base `canli.gd`
 - `scripts/dokunma.gd`: touch buttons, aiming and swipes; the stick is `addons/virtual_joystick`
@@ -82,9 +84,9 @@ godot --headless -- --tur=/tmp --dokunmatik      # opens every screen in the pho
 Tests use separate temporary saves and never touch the real one.
 
 ## Making a release
-Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (0.7.0 is 700) and the heading in `SURUMLER.md`, then tag the same number:
+Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (0.8.0 is 800) and the heading in `SURUMLER.md`, then tag the same number:
 ```
-git tag v0.7.0 && git push origin v0.7.0
+git tag v0.8.0 && git push origin v0.8.0
 ```
 GitHub Actions runs the tests, exports the Linux (AppImage), Windows and Android builds and publishes the release. If a test fails, nothing is released.
 

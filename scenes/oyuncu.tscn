@@ -32,7 +32,7 @@ shape = SubResource("c")
 [node name="Silah" type="Sprite2D" parent="El"]
 texture = ExtResource("3")
 offset = Vector2(14, 0)
-hframes = 16
+hframes = 21
 
 [node name="Isik" type="PointLight2D" parent="."]
 position = Vector2(0, -8)
