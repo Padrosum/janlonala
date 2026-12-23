@@ -88,7 +88,7 @@ godot --headless -- --tur=/tmp --dokunmatik      # opens every screen in the pho
 Tests use separate temporary saves and never touch the real one.
 
 ## Making a release
-Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.0.0 is 1000) and the heading in `SURUMLER.md`, then tag the same number:
+Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.0.0 is 10000, 1.2.3 is 10203) and the heading in `SURUMLER.md`, then tag the same number:
 ```
 git tag v1.0.0 && git push origin v1.0.0
 ```
