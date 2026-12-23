@@ -2,6 +2,8 @@ class_name AnaMenu
 extends Ekran
 ## Ana menü: katmanlı Kızıl Ay manzarası, kan yağmuru ve kayıt yuvaları.
 
+const DESTEK := "https://buymeacoffee.com/padrosum"
+
 var _katman: Array = []
 var _damla: Array[Vector3] = []
 var _t := 0.0
@@ -45,6 +47,19 @@ func kur_ekran() -> void:
 	koy(_yer, Vector2(84, 292 if Kit.mobil else 318))
 	var alt := Kit.etiket(Dil.c("From the myth of the New Creation   ·   %s") % ProjectSettings.get_setting("application/config/version"), 22, Color("8f6a6a"))
 	koy(alt, Vector2(940 if Kit.mobil else 1010, 770))
+	var d := Kit.dugme(Dil.c("Support the developer"), func(): OS.shell_open(DESTEK), 400, true, 34)
+	d.icon = load("res://assets/sprites/kahve.png")
+	d.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	d.expand_icon = true
+	d.add_theme_constant_override("icon_max_width", 48)
+	d.add_theme_constant_override("h_separation", 14)
+	for r in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: d.add_theme_color_override(r, Color("1a1013"))
+	d.add_theme_color_override("font_outline_color", Color.TRANSPARENT)
+	d.add_theme_stylebox_override("normal", Kit.stil(Kit.ALTIN, Color("87502a")))
+	d.add_theme_stylebox_override("hover", Kit.stil(Color("ffe39a"), Color("fff0c0")))
+	d.add_theme_stylebox_override("pressed", Kit.stil(Kit.BRONZ, Color("fff0c0")))
+	d.add_theme_stylebox_override("focus", Kit.stil(Color.TRANSPARENT, Color.WHITE))
+	koy(d, Vector2(960, 676))
 	ana_liste()
 
 func _arka_yerles() -> void:

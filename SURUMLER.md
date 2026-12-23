@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+- Every region now has its own rule. Tall grass hides you in the Garden, and the first blow on an enemy that has not seen you strikes twice as hard. Wind pushes you, them and every arrow in the First Field. Fog closes in on the Hunting Woods. Bones fall during fights in the Towers of Blood. Pools of blood slow every foot by the River. Twin seals carry you across the room in the Corrupting Word. Grates breathe fire in Baal's Hearth. In Janlonala your stamina returns quickly only near a light. Falling bones, fire and blood work on your enemies too. Boss rooms are unchanged.
+- A creature book, inside the Book: all 27 kinds with their picture, the trick to beating them, how many you have felled, and a short story once you fell five. It also keeps the rule of each region you have walked.
+- The game opens with a short Padros Gaming screen. Any key, click or tap skips it.
+- A button in the main menu to support the developer.
+
+The Android build installs over 1.0.0 and keeps your saves. Old saves carry over on every platform; the creature book starts filling from this version on.
+
+Known limits: the region rules and the creature book have not been played on a phone yet. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 1.0.0
 - Eight new enemies, one for each region, and each asks for a different answer. The Root travels underground and strikes where you stand. The Stone Bearer blocks from the front. The Web Weaver slows you. The Blood Drinker heals the others. The Heap of Corpses splits in two. The Mirror sends out two false copies. The Drummer drives the others faster. Broken Wing vanishes and appears behind you. The first time you meet one, a short hint tells you its trick.
 - Ambush rooms: one room on every floor shuts its doors behind you. Two waves come, then a chest appears and the doors open.

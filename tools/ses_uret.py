@@ -93,3 +93,8 @@ def savas(ad, k, vuru, tohum):
         if bar >= 4 and i % 4 == 0: ekle(o, tel(nota(k*2, int(m[(i//4) % 8])), 1.2, .7), i*b, .4)
     bitir(ad, o)
 savas('muzik_boss', 130.8, 132, 5); savas('muzik_son', 110, 150, 9)
+# açılış: kare belirir (pes tel), iki nokta düşer (tık, tık), yazıyla akor açılır
+A = np.zeros(int(3*SR)); ekle(A, DUM, 0, .7); ekle(A, tel(nota(146.8, 0)/2, 2.4, .4), 0, .8)
+for i, s in enumerate((.56, .72)): ekle(A, TEK, s, .35); ekle(A, tel(nota(146.8, 4+i*3), 1.6, .7), s, .5)
+for i in (0, 2, 4, 7): ekle(A, tel(nota(146.8, i), 2, .4), .78+i*.02, .4)
+yaz('acilis', yanki(A, 1.6, .3)[:int(3*SR)]*np.linspace(1, 0, int(3*SR))**.6, .7, True)

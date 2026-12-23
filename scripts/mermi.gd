@@ -20,6 +20,7 @@ var genis := 0.0          # >0 ise dalga: geniş ve delip geçer
 func _physics_process(delta: float) -> void:
 	if gudum > 0: hiz = hiz.rotated(clampf(hiz.angle_to(dunya.hedef() - position), -gudum * delta, gudum * delta))
 	position += hiz * delta
+	if dunya.kural and ne != "balta": position += dunya.kural.ruzgar() * 60.0 * delta
 	omur -= delta
 	queue_redraw()
 	if ne == "balta":

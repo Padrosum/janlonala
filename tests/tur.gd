@@ -42,6 +42,25 @@ func tasma(ad: String, p: Control) -> void:
 func _kos() -> void:
 	var ar = ana.arayuz
 	Engine.time_scale = 1.0
+	ar.ekran_ac(Acilis.new())
+	await sn(1.0)
+	await kare("acilis")
+	for i in 40:
+		if ar.panel is AnaMenu: break
+		await sn(0.1)
+	if not ar.panel is AnaMenu:
+		hata += 1
+		print("  HATA   açılış menüye geçmedi")
+	ar.ekran_ac(Acilis.new())                       # bir tuş hemen geçirir
+	await sn(0.1)
+	var tus := InputEventKey.new()
+	tus.keycode = KEY_SPACE
+	tus.pressed = true
+	Input.parse_input_event(tus)
+	await sn(0.6)
+	if not ar.panel is AnaMenu:
+		hata += 1
+		print("  HATA   açılış tuşla geçilmiyor")
 	await kare("menu")
 	ar.panel.yuvalar(true)
 	await kare("yuvalar")
@@ -122,6 +141,18 @@ func _kos() -> void:
 		await kare("dugme-duzeni")
 	ar.ekran_ac(Kitap.new().kur(ar.kapat))
 	await kare("kitap")
+	Oyun.tanidik = ["yilan", "sarmasik", "asker", "kok", "korkuluk", "karga", "kural0", "kural1", "kurt"]
+	Oyun.oldurulen = {"yilan": 12, "kok": 2}
+	ar.panel.find_children("*", "Button", true, false).filter(func(b): return "/ 27" in b.text)[0].pressed.emit()
+	await kare("defter")
+	ar.panel.ac("kok")
+	await kare("defter-yarim")
+	ar.panel.ac_bolge(1)
+	await kare("defter-bolge")
+	ar.panel.geri()
+	if not ar.panel is Kitap:
+		hata += 1
+		print("  HATA   defterden Kitap'a dönülmedi")
 	ar.yabanci()
 	await kare("yabanci")
 	ar.yardim(ar.kapat)

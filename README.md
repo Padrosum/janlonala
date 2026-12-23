@@ -45,6 +45,8 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 
 - The first time you reach a floor, you read the piece of the myth that belongs there, and its chapter opens in the Book.
 - **27 kinds of enemies.** The ones in bold change how you fight: they block from the front, heal the others, split in two, send out false copies or strike from under your feet. The first time you meet one, a short hint tells you its trick.
+- **Region rules**: every region changes the fight in one way. Tall grass hides you, wind bends arrows, fog shortens sight, bones fall during fights, blood slows every foot, twin seals carry you across the room, grates breathe fire, and in Janlonala stamina returns near the light. Most of them work on your enemies too.
+- **The creature book**, inside the Book, fills as you meet the 27 kinds: a picture, the trick, and a story once you have felled five.
 - **Ambush rooms**: one room on every floor shuts its doors behind you. Survive two waves and a chest appears.
 - **Boss arenas**: each of the eight bosses has a hand-made room with its own hazard or help. Maps are in `scripts/arena_harita.gd`, rules in `scripts/arena.gd`, art in `tools/arena_uret.py`.
 - **Hearths**, in the dungeon and at the Threshold, turn souls into permanent health and stamina (10 levels each).
@@ -65,8 +67,8 @@ Identifiers and code comments are in Turkish.
 - `scripts/oyun.gd`: save slots, origins, first principles, equipment, and `hesapla()`, where all stats are summed
 - `scripts/esya.gd`: weapons (`SILAH`), talismans (`TILSIM`), fusion recipes (`TARIF`), random traits. Most balancing lives here.
 - `scripts/agac.gd`: Forbidden Tree progression · `scripts/gorunus.gd`: character colors and headgear
-- Screens (based on `ekran.gd`): `ana_menu`, `yaratici`, `onsoz`, `envanter`, `depo_ekrani` (chest), `ors`, `agac_ekrani`, `kitap`, `lore`, `beden_ekrani` (health and stamina), `kat_sec`, `ayarlar`, `dugme_duzeni` (touch layout); shared parts in `kit.gd`, talisman previews in `onizleme.gd`
-- `scripts/zindan.gd`: procedural generator · `scripts/dunya.gd`: builds the floor, pathfinding, effects
+- Screens (based on `ekran.gd`): `ana_menu`, `yaratici`, `onsoz`, `envanter`, `depo_ekrani` (chest), `ors`, `agac_ekrani`, `kitap`, `defter` (creature book), `acilis` (opening logo), `lore`, `beden_ekrani` (health and stamina), `kat_sec`, `ayarlar`, `dugme_duzeni` (touch layout); shared parts in `kit.gd`, talisman previews in `onizleme.gd`
+- `scripts/zindan.gd`: procedural generator · `scripts/dunya.gd`: builds the floor, pathfinding, effects · `scripts/bolge.gd`: the rule of each region
 - `scripts/oyuncu.gd`, `dusman.gd` (`TUR` table; spread over regions by `HAVUZ` in `zindan.gd`), `boss.gd` (attacks are `_s_*`), shared base `canli.gd`
 - `scripts/dokunma.gd`: touch buttons, aiming and swipes; the stick is `addons/virtual_joystick`
 - `scripts/arayuz.gd`: HUD and panels · `scripts/ana.gd`: screen flow
@@ -79,6 +81,7 @@ godot --headless --fixed-fps 60 -- --bot --olumsuz --tekkat --kat=1   # a bot th
 godot --headless -- --akis                       # save migration, bag, anvil, talismans, tree, death, bosses, victory
 godot --headless --fixed-fps 60 -- --bosslar     # 16 floors, 8 bosses, every attack, victory, New Game+
 godot --headless --fixed-fps 60 -- --dusmanlar   # can each enemy land an attack; tricks of the new ones; the ambush room
+godot --headless --fixed-fps 60 -- --bolgeler    # the rule of each region, the creature book
 godot --headless -- --donus                      # menu Back buttons, leaving the dungeon, continuing where you left off
 godot --headless --fixed-fps 60 -- --dokunmatik --dokunma   # touch controls
 godot --headless -- --ceviri                     # Turkish: nothing missing, formats match, the font has every letter
@@ -88,11 +91,14 @@ godot --headless -- --tur=/tmp --dokunmatik      # opens every screen in the pho
 Tests use separate temporary saves and never touch the real one.
 
 ## Making a release
-Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.0.0 is 10000, 1.2.3 is 10203) and the heading in `SURUMLER.md`, then tag the same number:
+Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.1.0 is 10100, 1.2.3 is 10203) and the heading in `SURUMLER.md`, then tag the same number:
 ```
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.1.0 && git push origin v1.1.0
 ```
 GitHub Actions runs the tests, exports the Linux (AppImage), Windows and Android builds and publishes the release. If a test fails, nothing is released.
+
+## Support
+If you like the game, you can support the developer: [buymeacoffee.com/padrosum](https://buymeacoffee.com/padrosum)
 
 ## License
 Copyright (C) 2026 Adrian Padros
