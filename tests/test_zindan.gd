@@ -5,6 +5,7 @@ extends SceneTree
 func _init() -> void:
 	var hata := 0
 	var imza := {}
+	var pusu := 0
 	var sayi := []
 	sayi.resize(16)
 	sayi.fill(0)
@@ -22,6 +23,17 @@ func _init() -> void:
 		var g := {}
 		_gez(z, z.odalar[z.boss_oda].orta, kapi, g)
 		if g.has(bas): ne = "boss kapısı sızdırıyor"
+		# pusu kapıları kapanınca oda gerçekten kapanıyor, iki dalga dolu
+		if z.pusu_oda < 0 or z.pusu_dalga.size() != 2: ne = "pusu yok"
+		else:
+			var pk := {}
+			for h in z.pusu_kapilari(): pk[h] = true
+			var pg := {}
+			_gez(z, z.odalar[z.pusu_oda].orta, pk, pg)
+			if pg.has(bas): ne = "pusu odası sızdırıyor"
+			var yabanci := func(d): return z.odalar[z.pusu_oda].alan.has_point(d.hucre)
+			if z.dusmanlar.any(yabanci): ne = "pusu odası boş değil"
+			pusu += z.pusu_dalga[0].size() + z.pusu_dalga[1].size()
 		if z.dusmanlar.size() < 10: ne = "az düşman"
 		if z.bosslu != (kat % 2 == 1) or z.dusmanlar.filter(func(x): return x.get("bekci", false)).size() != (0 if z.bosslu else 1): ne = "boss/bekçi düzeni"
 		if z.bosslu:                     # arena: kapı üstten değil; doğuş, ganimet, merdiven ve oyuncu yerleri açık
@@ -35,7 +47,7 @@ func _init() -> void:
 		if ne != "":
 			hata += 1
 			if hata < 10: print("HATA tohum=%d kat=%d: %s" % [i * 7919 + 13, kat, ne])
-	print("600 zindan, %d farklı, %d hata; kat başına ort. düşman %s" % [imza.size(), hata, sayi.map(func(s): return s / 37)])
+	print("600 zindan, %d farklı, %d hata; kat başına ort. düşman %s, pusuda ort. %.1f" % [imza.size(), hata, sayi.map(func(s): return s / 37), pusu / 600.0])
 	quit(1 if hata or imza.size() < 600 else 0)
 
 func _gez(z: Zindan, bas: Vector2i, engel: Dictionary, g := {}) -> int:

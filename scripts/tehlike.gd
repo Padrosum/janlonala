@@ -8,6 +8,7 @@ var sure := 0.8
 var hasar := 15.0
 var takip: Node2D            # verilirse onunla birlikte hareket eder
 var alev := false            # söndükten sonra bir süre yanmayı sürdürür
+var ag := false              # örümcek ağı: bir süre kalır, içinde yürüyen yavaşlar
 var zehir := 0.0
 var uzunluk := 0.0           # >0 ise ışın
 var sadece_uyari := false
@@ -26,7 +27,8 @@ func _physics_process(delta: float) -> void:
 		if _yak <= 0 and dunya.oyuncu.merkez().distance_to(global_position) < r:
 			_yak = 0.7
 			dunya.oyuncu.hasar_al(7, global_position, 20)
-	if t >= sure + (3.0 if alev else 0.18): queue_free()
+	if ag and t > sure and dunya.oyuncu.merkez().distance_to(global_position) < r: dunya.oyuncu.yavas = 0.15
+	if t >= sure + (5.0 if ag else 3.0 if alev else 0.18): queue_free()
 
 func _patla() -> void:
 	if sadece_uyari:
@@ -35,7 +37,7 @@ func _patla() -> void:
 	var o := dunya.oyuncu
 	var p := to_local(o.merkez())
 	var ic := absf(p.y) < r + 3 and p.x > 0 and p.x < uzunluk if uzunluk > 0 else p.length() < r + 3
-	if ic and o.hasar_al(hasar, global_position, 170) and zehir > 0: o.zehir = zehir
+	if ic and o.hasar_al(hasar, global_position, 20 if ag else 170) and zehir > 0: o.zehir = zehir
 	if uzunluk <= 0:
 		dunya.sars(3.5)
 		Ses.cal("sarsinti", -11)
@@ -56,6 +58,13 @@ func _draw() -> void:
 			var p := Vector2.from_angle(i * 2.4) * r * (0.25 + 0.08 * i)
 			var b := 6.0 + 3.0 * sin(t * 11 + i * 1.7)
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-3, 0), p + Vector2(0, -b), p + Vector2(3, 0)]), Color("f7a52b") if i % 2 else Color("ffe08a"))
+	elif t >= sure and ag:
+		var a := minf(0.75, (sure + 5.0 - t) * 0.8)
+		draw_circle(Vector2.ZERO, r, Color(0.8, 0.85, 0.8, a * 0.2))
+		for i in 8:
+			var y := Vector2.from_angle(i * TAU / 8 + 0.2)
+			draw_line(Vector2.ZERO, y * r, Color(0.92, 0.94, 0.88, a), 1.0)
+			for u: float in [0.35, 0.65, 0.95]: draw_line(y * r * u, y.rotated(TAU / 8) * r * u, Color(0.92, 0.94, 0.88, a * 0.8), 1.0)
 	elif t >= sure: draw_circle(Vector2.ZERO, r, Color(1, 0.9, 0.6, 0.8 - (t - sure) * 4))
 	else:
 		draw_circle(Vector2.ZERO, r, Color(c, 0.14))

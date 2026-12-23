@@ -16,6 +16,10 @@ var boss_alani := Rect2()
 var arena: Arena
 var boss_basladi := false
 var kat_bitti := false
+var pusu_durum := 0            # 0 bekliyor, 1-2 dalga, 3 bitti
+var _pusu_d: Array = []
+var _pusu_t := 0.0
+var _pusu_kapi: Array = []
 var yem: Node2D                # Taş Bebek: düşmanlar ona yönelir
 var kamera: Camera2D
 var varlik: Node2D         # y-sıralı
@@ -225,12 +229,98 @@ func _yol_ac() -> void:
 	arayuz.duyuru(Dil.c("THE WAY IS OPEN"), Color("f3cf72"), 2.0, Dil.c("The warden has fallen"))
 	Ses.cal("kapi", -4)
 
-func dusman_ekle(tur: String, p: Vector2, elit: bool) -> Dusman:
+func dusman_ekle(tur: String, p: Vector2, elit: bool, ek := {}) -> Dusman:
 	var d: Dusman = preload("res://scenes/dusman.tscn").instantiate()
 	d.kur(self, tur, elit)
+	for k in ek: d.set(k, ek[k])
 	d.position = p
 	varlik.add_child(d)
 	return d
+
+## Ceset yığını ikiye bölünür.
+func bol(tur: String, p: Vector2, pusudan: bool) -> void:
+	if not is_inside_tree(): return
+	for s: int in [-1, 1]:
+		var y := p + Vector2(11 * s, 0)
+		var d := dusman_ekle(tur, p if duvar_mi(y) else y, false, {kucuk = true, pusudan = pusudan})
+		d.uyandir()
+		d._bekle = 0.6
+		d.itilme = Vector2(120 * s, 0)
+		if pusudan: _pusu_d.append(d)
+
+# --- pusu odası ---
+func _pusu(delta: float) -> void:
+	if z.pusu_oda < 0 or pusu_durum == 3 or oyuncu.oldu: return
+	var o: Dictionary = z.odalar[z.pusu_oda]
+	var alan := Rect2(Vector2(o.alan.position) * K, Vector2(o.alan.size) * K)
+	if pusu_durum == 0:
+		if alan.grow(-36).has_point(oyuncu.position): _pusu_basla()
+		return
+	if not alan.grow(24).has_point(oyuncu.position):          # bir yolunu bulup çıktıysa kapılar kilitli kalmasın
+		_pusu_bitir(o)
+		return
+	_pusu_d = _pusu_d.filter(func(d): return is_instance_valid(d) and not d.oldu)
+	for d in _pusu_d:
+		if not alan.grow(8).has_point(d.position): d.position = _p(o.orta)
+	_pusu_t = 0.0 if not _pusu_d.is_empty() else _pusu_t + delta
+	if _pusu_t < 0.8: return
+	if pusu_durum == 2: _pusu_bitir(o)
+	else: _pusu_dalgasi(2)
+
+func _pusu_basla() -> void:
+	for h in z.pusu_kapilari():
+		var g := StaticBody2D.new()
+		g.position = _p(h)
+		var c := CollisionShape2D.new()
+		c.shape = RectangleShape2D.new()
+		c.shape.size = Vector2(K, K)
+		g.add_child(c)
+		var s := _sprite("engel", 3, Vector2(0, -6), g)
+		s.frame = randi() % 3
+		s.material = parlak
+		s.scale.y = 0.1
+		s.create_tween().tween_property(s, "scale:y", 1.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		varlik.add_child(g)
+		_pusu_kapi.append(g)
+		z._dolu[h] = "sutun"                              # mermi ve yol bulma da geçmesin
+	_akis_hesapla()
+	Ses.cal("kapi", -2)
+	sars(5)
+	arayuz.duyuru(Dil.c("AMBUSH"), Color("d1503f"), 1.8, Dil.c("The way out is closed"))
+	_pusu_dalgasi(1)
+
+func _pusu_dalgasi(n: int) -> void:
+	pusu_durum = n
+	_pusu_t = 0.0
+	if n == 2: arayuz.duyuru(Dil.c("SECOND WAVE"), Color("d1503f"), 1.2)
+	var a: Rect2i = z.odalar[z.pusu_oda].alan
+	for tur: String in z.pusu_dalga[n - 1]:
+		var p := _p(z.odalar[z.pusu_oda].orta)
+		for _i in 40:                                        # oyuncunun dibinde belirme
+			var h := Vector2i(randi_range(a.position.x + 1, a.end.x - 2), randi_range(a.position.y + 1, a.end.y - 2))
+			if z.gecilir(h) and not z.kati.has(h) and _p(h).distance_to(oyuncu.position) > 70:
+				p = _p(h)
+				break
+		var d := dusman_ekle(tur, p, false, {pusudan = true})
+		parca(d.merkez(), Color("6f55c8"), 18, -30)
+		d.uyandir()
+		d._bekle = randf_range(0.8, 1.4)
+		_pusu_d.append(d)
+	Ses.cal("buyu", -6)
+
+func _pusu_bitir(o: Dictionary) -> void:
+	pusu_durum = 3
+	for h in z.pusu_kapilari(): z._dolu.erase(h)
+	for g in _pusu_kapi:
+		parca(g.position, Color("6f55c8"), 5, -20)
+		g.queue_free()
+	_pusu_kapi = []
+	_akis_hesapla()
+	Ses.cal("kapi", -4)
+	arayuz.duyuru(Dil.c("THE WAY IS OPEN"), Color("f3cf72"), 1.6)
+	var p := _p(o.orta)
+	if oyuncu.position.distance_to(p) < 26: p += Vector2(0, -36 if oyuncu.position.y >= p.y else 36)
+	nesne("sandik", p)
 
 func _sprite(ad: String, n: int, p: Vector2, ebeveyn: Node) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -268,6 +358,7 @@ func _physics_process(delta: float) -> void:
 		var o := z.oda_bul(hucre(oyuncu.position))
 		if o >= 0: gorulen[o] = true
 	_dikenler(delta)
+	_pusu(delta)
 	if boss and not boss_basladi and not oyuncu.oldu:
 		var ic := boss_alani.grow_individual(-20, -20, -20, -20)
 		if ic.has_point(oyuncu.position): _boss_basla()
@@ -407,7 +498,7 @@ func nisan_hedefi(p: Vector2, yon: Vector2, menzil: float, onceki = null) -> Can
 func saldiran_sayisi() -> int:
 	var n := 0
 	for d in get_tree().get_nodes_in_group("dusman"):
-		if d is Dusman and d.durum in [Dusman.D.HAZIR, Dusman.D.SALDIRI]: n += 1
+		if d is Dusman and not d.yardimci() and d.durum in [Dusman.D.HAZIR, Dusman.D.SALDIRI]: n += 1
 	return n
 
 # --- görüş ve yol ---
@@ -590,12 +681,13 @@ func _tehlike_yap(p: Vector2, r: float, sure: float, hasar: float) -> Tehlike:
 	h.hasar = hasar
 	return h
 
-func tehlike(p: Vector2, r: float, sure: float, hasar: float, takip: Node2D = null, zehir := 0.0, alev := false) -> void:
+func tehlike(p: Vector2, r: float, sure: float, hasar: float, takip: Node2D = null, zehir := 0.0, alev := false) -> Tehlike:
 	var h := _tehlike_yap(p, r, sure, hasar)
 	h.takip = takip
 	h.zehir = zehir
 	h.alev = alev
 	alt.add_child(h)
+	return h
 
 func isin(p: Vector2, aci: float, uz: float, gen: float, sure: float, hasar: float) -> void:
 	var h := _tehlike_yap(p, gen, sure, hasar)

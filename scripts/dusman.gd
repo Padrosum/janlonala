@@ -31,8 +31,30 @@ const TUR := {
 	kor = {can = 40, hiz = 36, hasar = 12, menzil = 125, hazir = 0.6, topar = 1.4, denge = 26, ruh = 28, silah = -1, r = 7, stil = "alev", isik = "ff8a30"},
 	# janlonala
 	dusmus = {can = 78, hiz = 52, hasar = 14, menzil = 95, hazir = 0.65, topar = 1.1, denge = 40, ruh = 46, silah = -1, r = 7, stil = "halka", isik = "d0a060"},
+	# v1.0: her biri dövüşün sırasını değiştirir
+	kok = {can = 38, hiz = 96, hasar = 15, menzil = 18, hazir = 0.7, topar = 1.7, denge = 20, ruh = 20, silah = -1, r = 6, stil = "kok"},
+	tasci = {can = 74, hiz = 36, hasar = 20, menzil = 32, hazir = 0.75, topar = 1.2, denge = 44, ruh = 32, silah = -1, r = 7, stil = "ez", kalkan = true},
+	agci = {can = 36, hiz = 50, hasar = 8, menzil = 130, hazir = 0.6, topar = 2.2, denge = 16, ruh = 24, silah = -1, r = 6, stil = "ag", isik = "a0b890"},
+	emici = {can = 40, hiz = 52, hasar = 12, menzil = 130, hazir = 0.7, topar = 1.6, denge = 14, ruh = 34, silah = -1, r = 6, stil = "sifa", isik = "d05050"},
+	yigin = {can = 90, hiz = 26, hasar = 18, menzil = 38, hazir = 0.7, topar = 1.2, denge = 50, ruh = 36, silah = -1, r = 9, stil = "atil", atil = 170, olunce = "bol"},
+	yansi = {can = 44, hiz = 66, hasar = 14, menzil = 60, hazir = 0.45, topar = 1.0, denge = 16, ruh = 38, silah = -1, r = 6, stil = "atil", atil = 250, kopya = 2, isik = "9cc4dc"},
+	davulcu = {can = 48, hiz = 44, hasar = 0, menzil = 150, hazir = 0.5, topar = 1.6, denge = 18, ruh = 34, silah = -1, r = 6, stil = "davul", isik = "f7a52b"},
+	kanat = {can = 70, hiz = 58, hasar = 13, menzil = 140, hazir = 0.75, topar = 1.3, denge = 30, ruh = 50, silah = -1, r = 7, stil = "tuy", isik = "b9a2ff"},
 	rahip = {can = 38, hiz = 40, hasar = 12, menzil = 135, hazir = 0.7, topar = 1.3, denge = 16, ruh = 32, silah = 5, r = 6, stil = "buyu"},
 }
+
+## İlk karşılaşmada bir kez gösterilen ad ve ipucu (Oyun.tanidik).
+const AD := {
+	kok = ["The Root", "It comes from below. Step off the cracks."],
+	tasci = ["The Stone Bearer", "His stone stops blows. Get behind him or break his guard."],
+	agci = ["The Web Weaver", "Her webs slow you. Roll out."],
+	emici = ["The Blood Drinker", "It heals the others. Kill it first."],
+	yigin = ["The Heap of Corpses", "When it falls, it splits in two."],
+	yansi = ["The Mirror", "Only the true one casts a shadow."],
+	davulcu = ["The Drummer", "His drum drives the others faster."],
+	kanat = ["Broken Wing", "It vanishes and appears behind you."],
+}
+const BUYU_MESAFE := 110.0       # şifacı ve davulcunun erişimi
 
 @onready var govde: Sprite2D = $Govde
 @onready var el: Node2D = $El
@@ -54,6 +76,13 @@ var _ikinci := false
 var _bar_t := 0.0
 var _daire := randf_range(-1, 1)     # sağa/sola dolanma eğilimi
 var _bekle := 0.0
+var kucuk := false               # ceset yığınından kopan parça
+var sahte := false               # aynanın kopyası
+var kopyalar: Array = []
+var pusudan := false             # pusu dalgasından geldi
+var cosku := 0.0                 # davul: hızlı
+var _kopya_t := 0.0
+var _hasta: Dusman               # şifacının seçtiği
 
 func kur(d: Dunya, ne: String, el_it: bool) -> void:
 	dunya = d
@@ -70,6 +99,12 @@ func _ready() -> void:
 		v = v.duplicate()
 		v.hazir /= 1.2
 		v.hiz *= 1.2
+	if kucuk:
+		v = v.duplicate()
+		v.merge({can = v.can * 0.35, hasar = v.hasar * 0.6, hiz = v.hiz * 2.0, ruh = v.ruh * 0.25, r = 6, denge = 14, olunce = "", hazir = v.hazir * 0.75}, true)
+	if sahte:
+		v = v.duplicate()
+		v.merge({can = 1, hasar = v.hasar * 0.5, ruh = 0}, true)
 	var zor := (1.0 + 0.4 * Oyun.derinlik()) * (1.0 + 0.5 * Oyun.seviye())
 	can_en = v.can * zor * (2.2 if elit else 1.0)
 	can = can_en
@@ -81,6 +116,8 @@ func _ready() -> void:
 	silah_s.visible = v.silah >= 0
 	if v.silah >= 0: silah_s.frame = v.silah
 	if v.has("isik"): dunya.isik_ekle(self, Vector2(0, -8), Color(v.isik), 0.55, 0.32)      # koyu türler karanlıkta seçilsin
+	if kucuk: scale = Vector2(0.65, 0.65)
+	if sahte: $Golge.visible = false                 # tek ipucu: sahtenin gölgesi yok
 	if elit:
 		scale = Vector2(1.25, 1.25)
 		govde.self_modulate = Color(1.25, 0.85, 0.75)
@@ -92,6 +129,10 @@ func uyandir() -> void:
 	if durum == D.UYKU:
 		_gec(D.TAKIP)
 		_bekle = randf_range(0.1, 0.5)
+		if AD.has(tur) and not sahte and not kucuk and Oyun.tani(tur): dunya.arayuz.bildir(Dil.c(AD[tur][0]) + ": " + Dil.c(AD[tur][1]), Color("f3cf72"), 6.0)
+
+func gomulu() -> bool: return v.stil == "kok" and durum in [D.UYKU, D.TAKIP, D.HAZIR]
+func yardimci() -> bool: return v.stil in ["sifa", "davul"]
 
 func _gec(d: D) -> void:
 	durum = d
@@ -103,6 +144,9 @@ func _physics_process(delta: float) -> void:
 	t += delta
 	_bar_t -= delta
 	_bekle -= delta
+	if cosku > 0:
+		cosku -= delta
+		if durum == D.HAZIR: t += delta * 0.25
 	if yanma > 0:
 		yanma -= delta
 		_yanma_t -= delta
@@ -132,7 +176,8 @@ func _physics_process(delta: float) -> void:
 		D.TAKIP: _takip(fark, uzak, gorur, delta)
 		D.HAZIR:
 			yuru(Vector2.ZERO, delta)
-			if t < v.hazir * 0.7: bakis = bakis.slerp(fark.normalized(), 0.15).normalized()
+			if v.has("kalkan"): _agir_don(fark, delta)
+			elif t < v.hazir * 0.7: bakis = bakis.slerp(fark.normalized(), 0.15).normalized()
 			if t >= v.hazir:
 				_gec(D.SALDIRI)
 				_vurus()
@@ -153,11 +198,22 @@ func _takip(fark: Vector2, uzak: float, gorur: bool, delta: float) -> void:
 	if dunya.oyuncu.oldu:
 		yuru(Vector2.ZERO, delta)
 		return
-	if gorur: bakis = fark.normalized()
-	var yon := Vector2.ZERO
-	var uzaktan: bool = v.stil in ["ok", "buyu", "gudum", "alev", "halka"]
 	if gorur:
-		if uzaktan and uzak < 65: yon = -fark.normalized() + fark.orthogonal().normalized() * _daire
+		if v.has("kalkan"): _agir_don(fark, delta)
+		else: bakis = fark.normalized()
+	if v.has("kopya") and not sahte:
+		_kopya_t -= delta
+		if gorur and _kopya_t <= 0 and not kopyalar.any(func(k): return is_instance_valid(k) and not k.oldu):
+			_kopya_t = 11.0
+			_kopyala()
+	if v.stil == "sifa" and _bekle <= 0 and _hasta_bul():
+		Ses.cal("uyari", -16)
+		_gec(D.HAZIR)
+		return
+	var yon := Vector2.ZERO
+	var uzaktan: bool = v.stil in ["ok", "buyu", "gudum", "alev", "halka", "ag", "sifa", "davul", "tuy"]
+	if gorur:
+		if uzaktan and uzak < (95 if yardimci() else 65): yon = -fark.normalized() + fark.orthogonal().normalized() * _daire
 		elif uzak > v.menzil * 0.8: yon = fark.normalized() if uzak < 60 else dunya.akis_yon(global_position)
 		elif _bekle > 0: yon = fark.orthogonal().normalized() * signf(_daire) * 0.5
 	else:
@@ -166,15 +222,63 @@ func _takip(fark: Vector2, uzak: float, gorur: bool, delta: float) -> void:
 	for d in get_tree().get_nodes_in_group("dusman"):                      # birbirinin içine girme
 		var f: Vector2 = global_position - d.global_position
 		if d != self and f.length() < 16 and f.length() > 0.1: yon += f.normalized() * 0.7
-	yuru(yon.limit_length(1.0) * v.hiz, delta)
+	yuru(yon.limit_length(1.0) * v.hiz * (1.35 if cosku > 0 else 1.0), delta)
 	if gorur and uzak < v.menzil and _bekle <= 0:
-		if v.stil == "savur" or v.stil == "ez" or dunya.saldiran_sayisi() < 3:
+		if v.stil == "davul" and _yoldaslar().is_empty(): return            # tek başına kalan davulcu yalnız kaçar
+		if v.stil == "savur" or v.stil == "ez" or yardimci() or dunya.saldiran_sayisi() < 3:
 			Ses.cal("uyari", -16)
 			_ikinci = false
 			if v.has("arkana") and randf() < 0.5:                         # gölge: yanında belirip oradan atılır
 				_isinlan(dunya.oyuncu.position, 36, 50)
 				bakis = (dunya.hedef() - merkez()).normalized()
+			if v.stil == "tuy" and randf() < 0.6:
+				_arkaya()
+				bakis = (dunya.hedef() - merkez()).normalized()
 			_gec(D.HAZIR)
+
+## Taş taşıyan yavaş döner: arkasına geçilebilsin.
+func _agir_don(fark: Vector2, delta: float) -> void: bakis = bakis.rotated(clampf(bakis.angle_to(fark), -1.9 * delta, 1.9 * delta))
+
+func _yoldaslar() -> Array:
+	return get_tree().get_nodes_in_group("dusman").filter(func(d): return d is Dusman and d != self and not d.oldu and not d.yardimci() and d.durum != D.UYKU and d.global_position.distance_to(global_position) < BUYU_MESAFE)
+
+func _hasta_bul() -> bool:
+	_hasta = null
+	var az := 0.75
+	for d in _yoldaslar():
+		if not d.sahte and d.can / d.can_en < az and dunya.gorus(merkez(), d.merkez()):
+			az = d.can / d.can_en
+			_hasta = d
+	return _hasta != null
+
+func _arkaya() -> void:
+	var o := dunya.oyuncu
+	var p := o.position - o.bakis.normalized() * 54
+	if dunya.duvar_mi(p) or not dunya.gorus(o.merkez(), p + Vector2(0, -6)):
+		_isinlan(o.position, 45, 70)
+		return
+	dunya.parca(merkez(), Color("6f55c8"), 14, -20)
+	position = p
+	dunya.parca(merkez(), Color("6f55c8"), 14, -20)
+
+## Ayna: iki sahte çıkar, sonra hangisinin gerçek olduğu karışsın diye yer değiştirir.
+func _kopyala() -> void:
+	kopyalar = []
+	var yer := [position]
+	for i in v.kopya:
+		var p := position + Vector2.from_angle(TAU * (i + randf() * 0.4) / v.kopya) * 30
+		if dunya.duvar_mi(p) or not dunya.gorus(merkez(), p + Vector2(0, -6)): p = position + Vector2(randf_range(-6, 6), randf_range(-6, 6))
+		yer.append(p)
+	yer.shuffle()
+	position = yer.pop_back()
+	for p: Vector2 in yer:
+		var k := dunya.dusman_ekle(tur, p, false, {sahte = true})
+		k.uyandir()
+		k._bekle = randf_range(0.4, 1.4)
+		kopyalar.append(k)
+	_bekle = randf_range(0.6, 1.4)
+	dunya.halka(merkez(), 34, Color("9cc4dc"))
+	Ses.cal("buyu", -12)
 
 ## Oyuncunun çevresinde, yürünür bir noktada belir.
 func _isinlan(p: Vector2, az: float, cok: float) -> void:
@@ -217,6 +321,34 @@ func _vurus() -> void:
 		"halka":
 			Ses.cal("buyu", -8)
 			for i in 8: dunya.mermi(merkez(), Vector2.from_angle(bakis.angle() + TAU * i / 8) * 95, hasar, "alev", false)
+		"kok":
+			Ses.cal("sarsinti", -9)
+			dunya.parca(merkez(), Color("6d3e30"), 16, 0)
+			if dunya.oyuncu.merkez().distance_to(merkez()) < 25: _isabet(170)
+		"ag":
+			Ses.cal("ok", -12)
+			dunya.tehlike(dunya.hedef(), 22, 0.65, hasar).ag = true
+		"sifa":
+			if is_instance_valid(_hasta) and not _hasta.oldu:
+				var n: float = _hasta.can_en * (0.1 if _hasta.elit else 0.25)
+				_hasta.can = minf(_hasta.can_en, _hasta.can + n)
+				_hasta._bar_t = 3.0
+				Ses.cal("ic", -12)
+				dunya.sayi(_hasta.merkez(), "+%d" % n, Color("9fe07a"))
+				dunya.parca(_hasta.merkez(), Color("d1503f"), 14, -30)
+			else:
+				Ses.cal("buyu", -10)
+				for i in 2: dunya.mermi(merkez() + bakis * 8, bakis.rotated((i - 0.5) * 0.24) * 115, hasar, "kan", false)
+			_hasta = null
+			_bekle = 0.9
+		"davul":
+			Ses.cal("sarsinti", -12)
+			dunya.halka(merkez(), BUYU_MESAFE, Color("f7a52b"))
+			for d in _yoldaslar(): d.cosku = 3.6
+			_bekle = 1.2
+		"tuy":
+			Ses.cal("savur", -8)
+			for i in 5: dunya.mermi(merkez() + bakis * 8, bakis.rotated((i - 2) * 0.24) * 135, hasar, "tuy", false)
 		"patlak":
 			dunya.tehlike(merkez(), 32, 0.12, hasar)
 			_ol()
@@ -244,6 +376,14 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 	if oldu: return
 	uyandir()
 	var infaz := durum == D.SERSEM and not sessiz
+	if gomulu() and not sessiz:                                           # toprağın altındayken az işler
+		n *= 0.35
+		denge_h = 0
+	if v.has("kalkan") and durum in [D.TAKIP, D.HAZIR] and itme.length() > 1 and itme.normalized().dot(bakis) < -0.35:
+		n *= 0.2
+		itme *= 0.3
+		Ses.cal("red", -10)
+		dunya.parca(merkez() + bakis * 9, Color("9a97a3"), 6, 0)
 	if infaz:                                                             # denge kırıkken kritik vuruş
 		n *= 2.0 + Oyun.stat("infaz")
 		kritik = true
@@ -261,12 +401,18 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 		if denge >= v.denge * (1.6 if elit else 1.0) and not infaz and durum != D.SERSEM:
 			_gec(D.SERSEM)
 			dunya.sayi(merkez() + Vector2(0, -12), Dil.c("GUARD BROKEN"), Color("ffd84a"))
-		elif durum == D.HAZIR and yaricap < 8 and not elit and t < v.hazir * 0.5: _gec(D.TAKIP)
+		elif durum == D.HAZIR and yaricap < 8 and not elit and not v.has("kalkan") and not gomulu() and t < v.hazir * 0.5: _gec(D.TAKIP)
 	if can <= 0: _ol()
 
 func _ol() -> void:
 	oldu = true
 	remove_from_group("dusman")
+	if sahte:                                                             # dağılır: ruh da ganimet de yok
+		Ses.cal("testi", -12)
+		dunya.parca(merkez(), Color("9cc4dc"), 18, 0)
+		eri(0.2, queue_free)
+		return
+	for k in kopyalar: if is_instance_valid(k) and not k.oldu: k._ol()
 	Ses.cal("dusman_ol", -8)
 	var r := int(v.ruh * Oyun.RUH_ORANI * Oyun.KALABALIK * (1 + 0.5 * Oyun.derinlik()) * (3 if elit else 1))
 	dunya.ruh_uc(merkez(), r)
@@ -278,7 +424,8 @@ func _ol() -> void:
 	if "patla" in Oyun.lanetler: dunya.tehlike.call_deferred(merkez(), 26, 0.75, hasar * 0.8)
 	if v.get("olunce", "") == "halka":
 		for i in 6: dunya.mermi(merkez(), Vector2.from_angle(TAU * i / 6) * 70, hasar * 0.7, "kan", false)
-	dunya.ganimet_dusur(self)
+	elif v.get("olunce", "") == "bol" and not (dunya.boss and dunya.kat_bitti): dunya.bol.call_deferred(tur, position, pusudan)
+	if not kucuk: dunya.ganimet_dusur(self)
 	el.visible = false
 	queue_redraw()
 	eri(0.45, queue_free)
@@ -289,6 +436,11 @@ func _gorunum() -> void:
 	govde.frame = 4 + int(ms / 90.0) % 6 if velocity.length() > 12 and durum == D.TAKIP else int(ms / 230.0) % 4
 	govde.position = Vector2(randf_range(-1, 1), 0) if durum == D.HAZIR and t > v.hazir * 0.5 else Vector2.ZERO
 	govde.modulate = Color(0.6, 0.6, 0.85) if durum == D.SERSEM or donuk > 0 else (Color(1.5, 1.15, 1.0) if durum == D.HAZIR else Color.WHITE)
+	if cosku > 0 and durum in [D.TAKIP, D.TOPARLAN]: govde.modulate = Color(1.35, 1.1, 0.75)
+	if v.stil == "kok":
+		govde.visible = not gomulu()
+		$Golge.visible = govde.visible
+	elif v.stil == "tuy" and durum == D.HAZIR: govde.modulate.a = minf(1.0, t / 0.3)          # gölgeden belirir
 	var a := bakis.angle()
 	if v.stil in ["savur", "ez"]:
 		if durum == D.HAZIR: a -= 1.9 * minf(1, t / (v.hazir * 0.5))
@@ -301,6 +453,8 @@ func _gorunum() -> void:
 
 func _draw() -> void:
 	if oldu: return
+	if gomulu(): _catlak()
+	if v.has("kalkan") and durum in [D.TAKIP, D.HAZIR]: draw_arc(Vector2(0, -yaricap), 13, bakis.angle() - 0.9, bakis.angle() + 0.9, 9, Color(0.85, 0.85, 0.95, 0.4), 2.0)
 	if durum == D.HAZIR:                                                   # yerde saldırı uyarısı
 		var k: float = t / v.hazir
 		var m := Vector2(0, -yaricap)
@@ -309,8 +463,24 @@ func _draw() -> void:
 			draw_circle(m + bakis * 20, 27, Color(1, 0.25, 0.15, 0.15))
 			draw_circle(m + bakis * 20, 27 * k, Color(1, 0.25, 0.15, 0.22))
 		elif v.stil == "patlak": draw_circle(m, 32 * k, Color(1, 0.25, 0.15, 0.25))
+		elif v.stil == "kok":
+			draw_circle(m, 22, Color(1, 0.25, 0.15, 0.15))
+			draw_circle(m, 22 * k, Color(1, 0.25, 0.15, 0.22))
+		elif v.stil == "sifa" and is_instance_valid(_hasta): draw_line(m, m.lerp(to_local(_hasta.merkez()), k), Color(0.95, 0.3, 0.3, 0.7), 2.0)
+		elif v.stil == "davul": draw_arc(m, 10 + 14 * k, 0, TAU, 24, Color(1, 0.7, 0.2, 0.6), 1.0)
 		else: draw_line(m, m + bakis * minf(v.menzil, 60) * k, Color(1, 0.35, 0.2, 0.4), 1.0)
 	if _bar_t > 0 or elit:
 		var u := -26.0 if yaricap < 8 else -36.0
 		draw_rect(Rect2(-9, u, 18, 3), Color("120c14"))
 		draw_rect(Rect2(-8, u + 1, 16 * maxf(0, can / can_en), 1), Color("ffb03a") if elit else Color("d1503f"))
+
+## Köke ait yer işareti: kabaran toprak ve çatlaklar.
+func _catlak() -> void:
+	var s := sin(Time.get_ticks_msec() * 0.012) if durum != D.UYKU else 0.0
+	draw_set_transform(Vector2(0, -2), 0, Vector2(1, 0.55))
+	draw_circle(Vector2.ZERO, 8 + s, Color("3d2322"))
+	draw_circle(Vector2(0, -2), 5.5 + s, Color("6d3e30"))
+	draw_set_transform(Vector2.ZERO)
+	for i in 5:
+		var y := Vector2.from_angle(i * TAU / 5 + 0.4) * Vector2(1, 0.6)
+		draw_polyline(PackedVector2Array([y * 6, y.rotated(0.25) * 10, y * (14 + s)]), Color("120c14"), 1.0)

@@ -2,7 +2,7 @@ class_name Mermi
 extends Node2D
 ## Ok, büyü, yılan, taş (düşman) ve çivi (oyuncu) mermileri.
 
-const RENK := {ok = ["c9b795", "87502a"], buyu = ["c5f5dc", "3452b4"], yilan = ["a3b956", "2f7f80"], tas = ["d09058", "6d3e30"], kan = ["ff6a50", "6e1b2a"], alev = ["fff0a0", "d9541e"], dalga = ["fff0c0", "f7a52b"], civi = ["ff8a70", "a32c33"],
+const RENK := {ok = ["c9b795", "87502a"], buyu = ["c5f5dc", "3452b4"], yilan = ["a3b956", "2f7f80"], tas = ["d09058", "6d3e30"], kan = ["ff6a50", "6e1b2a"], alev = ["fff0a0", "d9541e"], dalga = ["fff0c0", "f7a52b"], tuy = ["f0e4c3", "6f55c8"], civi = ["ff8a70", "a32c33"],
 	avci = ["fff0c0", "c98a3c"], asa = ["e8fff4", "2f9f8f"], kure = ["e8fff4", "2f9f8f"], balta = ["e4e2e6", "6a6875"]}
 var dunya: Dunya
 var hiz := Vector2.ZERO
@@ -74,7 +74,7 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, n, k)
 		draw_circle(Vector2.ZERO, n * 0.55, a)
 		return
-	if ne in ["ok", "civi", "avci"]:
+	if ne in ["ok", "civi", "avci", "tuy"]:
 		draw_line(-y * 6, y * 6, Color("120c14"), 4.0)
 		draw_line(-y * 6, y * 5, k, 2.0)
 		draw_line(y, y * 6, a, 2.0)

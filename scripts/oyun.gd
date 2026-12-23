@@ -59,7 +59,7 @@ const ILKE_TOPLAM := 4
 ## Düşman ve boss ruhlarının genel oranı.
 const RUH_ORANI := 0.6
 ## Geniş zindanda düşman çok; kat başına toplam ruh ve ganimet aynı kalsın diye düşman başına pay azalır.
-const KALABALIK := 0.77
+const KALABALIK := 0.54
 
 ## Yeni Oyun+ lanetleri: inişten önce seçilir, iniş boyunca sürer.
 const LANETLER := {
@@ -100,6 +100,7 @@ var olum := 0
 var en_derin := 0                # bu döngüde ulaşılan en derin kat; kapıdan buraya kadar seçilir
 var sira: Array = range(KATLAR.size())   # kaçıncı sırada hangi bölge/boss
 var okunan: Array = []           # mitin okunan parçaları (Lore.PARCA)
+var tanidik: Array = []          # ilk kez görülen düşmanlar: ipucu bir kez çıkar (Dusman.AD)
 var yenilen: Array = []          # devrilen bosslar (kitapta açılır)
 var sure := 0.0
 var lanet_sec: Array = []        # sonraki iniş için seçilen lanetler
@@ -434,6 +435,12 @@ func esige_don(kat_bitti: bool) -> void:
 	inisi_bitir()
 
 # --- Boss Geçidi ---
+## Bu tür ilk kez mi görülüyor?
+func tani(tur: String) -> bool:
+	if tur in tanidik: return false
+	tanidik.append(tur)
+	return true
+
 func gecit_acik() -> bool: return KATLAR.all(func(k): return k.boss in yenilen)
 
 func gecide_basla() -> void:
@@ -509,6 +516,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	olum = 0
 	en_derin = 0
 	yenilen = []
+	tanidik = []
 	okunan = []
 	sure = 0
 	lanet_sec = []
@@ -530,7 +538,7 @@ func kaydet() -> void:
 		k = {kat = kat, ruh = ruh}
 		r = 0
 	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en}
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
@@ -582,6 +590,7 @@ func yukle(y: int) -> bool:
 		if not kalinti.is_empty(): kalinti.kat = 0
 	olum = int(d.get("olum", 0))
 	en_derin = clampi(int(d.get("en_derin", 0)), 0, KAT_SAYISI - 1)
+	tanidik = d.get("tanidik", [])
 	okunan = d.get("okunan", []).map(func(x): return int(x))
 	if int(d.get("surum", 1)) < 4:                  # 8 katlı sürüm: her kat bir bölgenin ilk katı oldu
 		if int(d.get("surum", 1)) < 3: en_derin = 0

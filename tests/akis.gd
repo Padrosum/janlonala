@@ -13,7 +13,12 @@ func bak(ne: String, dogru: bool) -> void:
 	print(("  tamam  " if dogru else "  HATA   ") + ne)
 	if not dogru: hata += 1
 
-func sn(s: float) -> void: await get_tree().create_timer(s, true, false, true).timeout
+## s saniye bekler; ekran geçişi sürüyorsa bitmesini de bekler (yavaş makinede sabit süre yetmiyordu).
+func sn(s: float) -> void:
+	await get_tree().create_timer(s, true, false, true).timeout
+	for i in 600:
+		if not ana._gecis: return
+		await get_tree().process_frame
 func bul(tur: String) -> Nesne:
 	for n in get_tree().get_nodes_in_group("etkilesim"):
 		if n.tur == tur and not n.is_queued_for_deletion(): return n

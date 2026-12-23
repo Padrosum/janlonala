@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+- Eight new enemies, one for each region, and each asks for a different answer. The Root travels underground and strikes where you stand. The Stone Bearer blocks from the front. The Web Weaver slows you. The Blood Drinker heals the others. The Heap of Corpses splits in two. The Mirror sends out two false copies. The Drummer drives the others faster. Broken Wing vanishes and appears behind you. The first time you meet one, a short hint tells you its trick.
+- Ambush rooms: one room on every floor shuts its doors behind you. Two waves come, then a chest appears and the doors open.
+- More enemies on every floor: about 40% more in all, ambushes included. Souls and loot per enemy are lower, so a floor pays about what it did before. Bosses are unchanged.
+
+The Android build installs over 0.9.0 and keeps your saves. Old saves carry over on every platform.
+
+Known limits: the new enemies and ambush rooms have not been played on a phone yet. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 0.9.0
 - Wider dungeons: rooms are about twice as large, corridors are five tiles wide, every floor has one more room, and more enemies wait in them. Souls and loot per enemy are lower, so a floor pays about what it did before. Boss arenas are unchanged.
 - New Game+ has curses. At the gate, take up to three of six into the next descent: weaker flasks, bosses that start in their second phase, enemies that burst after death, cold hearths, slower stamina, faster enemies. Each one gives 20% more souls and 35% more loot, and with all three every boss drops one more item.

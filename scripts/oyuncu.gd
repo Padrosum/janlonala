@@ -35,6 +35,7 @@ var yuvarlan_yon := Vector2.RIGHT
 var kaydirma := Vector2.ZERO     # dokunmatik: parmak kaydırılan yöne yuvarlan
 var yuvarlanan := []             # Gölge Adımı ile vurulanlar
 var zehir := 0.0
+var yavas := 0.0               # >0: ağda, yürüyüş yavaş (yuvarlanma değil)
 var kalkan_t := 0.0
 var tekerlek_t := 0.0            # bir kaydırma birden çok çentik gönderir; silah bir kez değişsin
 var ucan: Mermi                  # fırlatılan balta; dönene dek el boş
@@ -55,7 +56,7 @@ func silah_guncelle() -> void:
 	silah_s.frame = silah().kare
 	dayan = minf(dayan, Oyun.dayan_max())
 func menzil() -> float: return silah().menzil * (1.0 + Oyun.stat("menzil"))
-func hiz() -> float: return HIZ * (1.0 + Oyun.stat("hiz")) * (dunya.arena.yuruyus() if dunya.arena else 1.0)
+func hiz() -> float: return HIZ * (1.0 + Oyun.stat("hiz")) * (dunya.arena.yuruyus() if dunya.arena else 1.0) * (0.5 if yavas > 0 else 1.0)
 
 func _unhandled_input(o: InputEvent) -> void:
 	if not Kit.mobil and not kilit and o is InputEventMouseButton and o.pressed and o.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -103,6 +104,7 @@ func _physics_process(delta: float) -> void:
 	kombo_t -= delta
 	tekerlek_t -= delta
 	pusu_t -= delta
+	yavas -= delta
 	buyu_t = maxf(0, buyu_t - delta)
 	dayan_bekle -= delta
 	if dayan_bekle <= 0 and durum != D.SALDIRI:
