@@ -12,6 +12,7 @@ var son_yer := Vector2.ZERO
 var takildi := 0.0
 var kovala := 0.0
 var yol := PackedInt32Array()
+var pusu_d := 0
 var hedef_h := Vector2i(-1, -1)
 
 func _ready() -> void:
@@ -67,6 +68,9 @@ func _yol_yon(o: Oyuncu, hedef: Vector2) -> Vector2:
 	var w: Dunya = ana.dunya
 	var h := w.hucre(hedef)
 	var z := w.z
+	if w.pusu_durum != pusu_d:                        # kapılar kapanır, açılır: yol yeniden
+		pusu_d = w.pusu_durum
+		hedef_h = Vector2i(-1, -1)
 	if h != hedef_h or yol.size() != z.g * z.y:
 		hedef_h = h
 		yol.resize(z.g * z.y)

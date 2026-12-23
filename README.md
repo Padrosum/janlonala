@@ -34,16 +34,18 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 
 | Floors | Region | Creatures | Boss |
 |---|---|---|---|
-| 1-2 | Forbidden Garden | snakes, flesh-eating flowers | The Whisper |
-| 3-4 | The First Field | scarecrows, crows, scorpions | Cain |
-| 5-6 | The Hunting Woods | wolves, exploding mushrooms, archers | The Monster of the Woods |
-| 7-8 | Towers of Blood | half-bloods, skeletons, ghosts | The First Nephilim |
-| 9-10 | River of Blood | crawling corpses, half-bloods, ghosts | The Corpse Tower |
-| 11-12 | The Corrupting Word | sorcerer's apprentices, shadows, priests | Azazel |
-| 13-14 | Baal's Hearth | sacrificers, living embers, giants, priests | Baal |
-| 15-16 | Janlonala | fallen angels, shadows, priests, giants | Lucifer |
+| 1-2 | Forbidden Garden | snakes, flesh-eating flowers, **the Root** | The Whisper |
+| 3-4 | The First Field | scarecrows, crows, scorpions, **the Stone Bearer** | Cain |
+| 5-6 | The Hunting Woods | wolves, exploding mushrooms, archers, **the Web Weaver** | The Monster of the Woods |
+| 7-8 | Towers of Blood | half-bloods, skeletons, ghosts, **the Blood Drinker** | The First Nephilim |
+| 9-10 | River of Blood | crawling corpses, half-bloods, ghosts, **the Heap of Corpses**, the Blood Drinker | The Corpse Tower |
+| 11-12 | The Corrupting Word | sorcerer's apprentices, shadows, priests, **the Mirror** | Azazel |
+| 13-14 | Baal's Hearth | sacrificers, living embers, giants, priests, **the Drummer** | Baal |
+| 15-16 | Janlonala | fallen angels, shadows, priests, giants, **Broken Wing** | Lucifer |
 
 - The first time you reach a floor, you read the piece of the myth that belongs there, and its chapter opens in the Book.
+- **27 kinds of enemies.** The ones in bold change how you fight: they block from the front, heal the others, split in two, send out false copies or strike from under your feet. The first time you meet one, a short hint tells you its trick.
+- **Ambush rooms**: one room on every floor shuts its doors behind you. Survive two waves and a chest appears.
 - **Boss arenas**: each of the eight bosses has a hand-made room with its own hazard or help. Maps are in `scripts/arena_harita.gd`, rules in `scripts/arena.gd`, art in `tools/arena_uret.py`.
 - **Hearths**, in the dungeon and at the Threshold, turn souls into permanent health and stamina (10 levels each).
 - **Weapons**: 13 kinds, from swords and spears to a bow, a chain that drags enemies in, stone fists, a staff and a throwing axe, plus four legendary ones from bosses.
@@ -76,7 +78,7 @@ godot --headless -s tests/test_zindan.gd                              # 600 dung
 godot --headless --fixed-fps 60 -- --bot --olumsuz --tekkat --kat=1   # a bot that plays by itself
 godot --headless -- --akis                       # save migration, bag, anvil, talismans, tree, death, bosses, victory
 godot --headless --fixed-fps 60 -- --bosslar     # 16 floors, 8 bosses, every attack, victory, New Game+
-godot --headless --fixed-fps 60 -- --dusmanlar   # can each of the 19 enemies land an attack
+godot --headless --fixed-fps 60 -- --dusmanlar   # can each enemy land an attack; tricks of the new ones; the ambush room
 godot --headless -- --donus                      # menu Back buttons, leaving the dungeon, continuing where you left off
 godot --headless --fixed-fps 60 -- --dokunmatik --dokunma   # touch controls
 godot --headless -- --ceviri                     # Turkish: nothing missing, formats match, the font has every letter
@@ -86,9 +88,9 @@ godot --headless -- --tur=/tmp --dokunmatik      # opens every screen in the pho
 Tests use separate temporary saves and never touch the real one.
 
 ## Making a release
-Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (0.9.0 is 900) and the heading in `SURUMLER.md`, then tag the same number:
+Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.0.0 is 1000) and the heading in `SURUMLER.md`, then tag the same number:
 ```
-git tag v0.9.0 && git push origin v0.9.0
+git tag v1.0.0 && git push origin v1.0.0
 ```
 GitHub Actions runs the tests, exports the Linux (AppImage), Windows and Android builds and publishes the release. If a test fails, nothing is released.
 

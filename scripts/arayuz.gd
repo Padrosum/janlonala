@@ -81,8 +81,8 @@ func duyuru(yazi: String, renk: Color, sure: float, alt := "") -> void:
 func sayi(p: Vector2, yazi: String, renk: Color) -> void:
 	_sayilar.append({p = p + Vector2(randf_range(-5, 5), -8), yazi = yazi, renk = renk, t = 0.0})
 
-func bildir(yazi: String, renk: Color) -> void:
-	_bildiri.append({yazi = yazi, renk = renk, t = 0.0})
+func bildir(yazi: String, renk: Color, sure := 3.5) -> void:
+	_bildiri.append({yazi = yazi, renk = renk, t = 3.5 - sure})
 	if _bildiri.size() > 4: _bildiri.pop_front()
 
 func soz(yazi: String) -> void: _soz = {yazi = yazi, t = 0.0}
