@@ -45,7 +45,7 @@ func _kos() -> void:
 	bak("önsöz açıldı", ar.panel is Onsoz)
 	ar.panel.geri()
 	bak("köken silahı ve tılsımı", Oyun.silah().ad == "tirpan" and Oyun.pasif[0].ad == "kan" and is_equal_approx(Oyun.can_max(), 90))
-	bak("eşikteki nesneler", ["kapi", "yabanci", "semyaza", "agac", "ayna"].all(func(t): return bul(t) != null))
+	bak("eşikteki nesneler", ["kapi", "yabanci", "semyaza", "agac", "ayna", "depo"].all(func(t): return bul(t) != null))
 	bul("yabanci").kullan()
 	ar.panel.find_children("*", "Button", true, false)[0].pressed.emit()
 	bak("Yabancı tılsım verdi", Oyun.etkin != null and Oyun.etkin.ad == "a_sifa")
@@ -81,6 +81,30 @@ func _kos() -> void:
 	Oyun.parcala(ti)
 	bak("parçalama kül verdi", Oyun.kul > ku)
 	ar.kapat()
+	# --- eşikteki sandık
+	bul("depo").kullan()
+	bak("sandık açıldı", ar.panel is DepoEkrani)
+	var once: int = Oyun.canta.size()
+	var yedek: Array = Oyun.canta.duplicate(true)
+	ar.panel._bas("canta", 0)
+	bak("ilk basış yalnız seçer", Oyun.sandik.is_empty())
+	ar.panel._bas("canta", 0)
+	bak("ikinci basış sandığa koyar", Oyun.sandik == [yedek[0]] and Oyun.canta.size() == once - 1)
+	bak("tek silah bırakılamaz", not Oyun.sandiga_koy("silah", 0) and Oyun.silahlar[0] != null)
+	var pas: Dictionary = Oyun.pasif[0]
+	bak("kuşanılan tılsım sandığa girer", Oyun.sandiga_koy("pasif", 0) and Oyun.pasif[0] == null and Oyun.sandik[-1] == pas)
+	bak("boş göz bir şey koymaz", not Oyun.sandiga_koy("pasif", 0) and not Oyun.sandiga_koy("canta", 99) and Oyun.sandik.size() == 2)
+	ar.panel.geri()
+	Oyun.sandik = []
+	bak("sandık kayıttan döndü", Oyun.yukle(1) and Oyun.sandik.size() == 2 and Oyun.sandik[1].ad == pas.ad)
+	var dolu_: Array = Oyun.canta
+	Oyun.canta = range(Esya.CANTA).map(func(_i): return Esya.tilsim("kan"))
+	bak("çanta doluyken sandıktan alınmaz", not Oyun.sandiktan_al(0) and Oyun.sandik.size() == 2)
+	Oyun.canta = dolu_
+	Oyun.sandiktan_al(1)
+	Oyun.sandiktan_al(0)
+	bak("eşyalar geri alındı", Oyun.sandik.is_empty() and Oyun.canta.size() == once + 1)
+	Oyun.kusan(Oyun.canta.find_custom(func(e): return e.ad == pas.ad))
 	# --- örs
 	Oyun.kul = 500
 	bul("semyaza").kullan()
@@ -103,6 +127,10 @@ func _kos() -> void:
 		var p := t.split("+")
 		if Esya.birlestir(Esya.tilsim(p[1]), Esya.tilsim(p[0])).get("ad", "") != Esya.TARIF[t]: bak("tarif bozuk " + t, false)
 	ar.kapat()
+	var oniz := Onizleme.new()
+	var eksik := Esya.TILSIM.keys().filter(func(t): return not oniz.has_method("_t_" + t))
+	oniz.free()
+	bak("her tılsımın önizlemesi var %s" % [eksik], eksik.is_empty())
 	# --- iniş, tılsımlar, her silah
 	var ruh0 := Oyun.ruh
 	bul("kapi").kullan()
@@ -115,6 +143,29 @@ func _kos() -> void:
 		await sn(0.12)
 		bak("kumanda: düşman yokken bakış yürünen yöne döner (%s)" % y[0], ky.bakis.dot(y[1]) > 0.97)
 		Input.action_release(y[0])
+	# fare tekerleği: bir kaydırma (birçok çentik) silahı bir kez değiştirir, ikinci kaydırma geri alır
+	Oyun.silahlar = [Esya.silah("kilic"), Esya.silah("gurz")]
+	Oyun.el = 0
+	Oyun.hesapla()
+	for tur in 2:
+		for i in 4:
+			for bas in [true, false]:
+				var te := InputEventMouseButton.new()
+				te.button_index = MOUSE_BUTTON_WHEEL_DOWN if tur == 0 else MOUSE_BUTTON_WHEEL_UP
+				te.pressed = bas
+				te.position = Vector2(700, 400)
+				Input.parse_input_event(te)
+			await sn(0.04)
+		await sn(0.3)
+		bak("fare tekerleği silahı bir kez değiştirir (%d)" % (tur + 1), Oyun.el == 1 - tur)
+	Oyun.silahlar[1] = null
+	ky.fareyle = false                         # kumandadan fareye dönüş
+	var hr := InputEventMouseMotion.new()
+	hr.position = Vector2(720, 400)
+	hr.relative = Vector2(20, 0)
+	Input.parse_input_event(hr)
+	await sn(0.1)
+	bak("fare oynayınca nişan fareye döner", ky.fareyle)
 	ky.fareyle = true
 	var o: Oyuncu = ana.dunya.oyuncu
 	var d: Dusman = ana.dunya.dusman_ekle("galla", o.position + Vector2(28, 0), false)
@@ -123,12 +174,16 @@ func _kos() -> void:
 		Oyun.hesapla()
 		for a in Esya.SILAH[ad].kombo + [Esya.SILAH[ad].agir]:
 			d.can = 9999
+			d.donuk = 3                          # mermi beklenirken karşılık vermesin
 			d.position = o.position + Vector2(24, 0)
 			o.bakis = Vector2.RIGHT
 			o.adim = a
 			o._vur(Esya.SILAH[ad])
+			if a[0] in Oyuncu.UZAKTAN: await sn(0.25)
 			if d.can >= 9999: bak("%s / %s isabet etmedi" % [ad, a[0]], false)
-	bak("12 silahın bütün hamleleri isabet etti", true)
+	bak("%d silahın bütün hamleleri isabet etti" % Esya.SILAH.size(), true)
+	Oyun.can = Oyun.can_max()
+	await _yeni_silahlar(o)
 	for ad in ["a_ay", "a_yagmur", "a_kanat", "a_bebek", "a_sifa", "a_korkma"]:
 		d.can = 9999
 		d.donuk = 0
@@ -224,3 +279,46 @@ func _kos() -> void:
 	bak("okunmadan kapalı", not Lore.bolum_acik(metin, []))
 	print("AKIŞ: %d hata" % hata)
 	get_tree().quit(1 if hata else 0)
+
+## Yay, zincir, asa ve fırlatma baltası söylendiği gibi mi davranıyor.
+func _yeni_silahlar(o: Oyuncu) -> void:
+	var w: Dunya = ana.dunya
+	var yer := w._p(w.z.odalar[0].alan.get_center()) if "alan" in w.z.odalar[0] else o.position
+	o.position = yer
+	o.kilit = true
+	for x in get_tree().get_nodes_in_group("dusman"):
+		x.set_physics_process(false)
+		if x.position.distance_to(yer) < 120: x.position = yer + Vector2(0, 900)          # okun önünde durmasın
+	await sn(0.8)                        # önceki silahların havadaki dalgaları bitsin
+	var d := w.dusman_ekle("asker", yer + Vector2(24, 0), false)
+	var yakin: float = await _vur_olc(o, d, "yay", false, 20.0)
+	var uzak: float = await _vur_olc(o, d, "yay", false, 48.0)
+	bak("yay uzaktan vurur, yakında zayıf (%.1f / %.1f)" % [yakin, uzak], uzak > 9 and yakin > 0 and yakin < uzak * 0.85)
+	bak("asanın küresi patlar", await _vur_olc(o, d, "asa", true, 48.0) > 15)
+	await _vur_olc(o, d, "zincir", true, 58.0)
+	bak("zincir düşmanı çeker (%.0f)" % d.position.distance_to(o.position), d.position.distance_to(o.position) < 40)
+	var balta: float = await _vur_olc(o, d, "firlatma", true, 48.0)
+	bak("balta gidip dönerken iki kez keser, ele döner (%.0f)" % balta, balta > 30 and not is_instance_valid(o.ucan))
+	d.free()
+	for x in get_tree().get_nodes_in_group("dusman"): x.set_physics_process(true)
+	o.kilit = false
+
+## Bir hamleyi verilen uzaklıktan vurur, verdiği hasarı döndürür.
+func _vur_olc(o: Oyuncu, d: Dusman, ad: String, agir: bool, uz: float) -> float:
+	await sn(0.05)
+	Oyun.silahlar[0] = {t = "silah", ad = ad, nadir = 0, sv = 0, oz = [], yuva = []}
+	Oyun.hesapla()
+	o.pusu_t = 0
+	seed(3)
+	d.can = 9999
+	d.denge = 0
+	d.durum = Dusman.D.TAKIP
+	d.donuk = 5
+	d.itilme = Vector2.ZERO
+	d.position = o.position + Vector2(uz, 0)
+	o.bakis = Vector2.RIGHT
+	o.agir = agir
+	o.adim = Esya.SILAH[ad].agir if agir else Esya.SILAH[ad].kombo[0]
+	o._vur(Esya.SILAH[ad])
+	await sn(0.9)
+	return 9999.0 - d.can

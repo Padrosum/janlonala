@@ -45,6 +45,14 @@ func _sec(i: int, yer := "", n := 0) -> void:
 	sec_n = n
 	tazele()
 
+## Eşya gözü. Seçim varken fareyle üstüne gelinen eşya geçici olarak gösterilir, fare çekilince seçili olan döner.
+func _goz(e: Variant, boy: int, bas: Callable, bak: Callable, secili := false, bos_yazi := "") -> Button:
+	var b := Kit.yuva(e, boy, bas, bak, secili, bos_yazi)
+	if e != null and not Kit.mobil:
+		b.mouse_entered.connect(func(): if _secili() != null: _goster(e, is_same(e, _secili())))
+		b.mouse_exited.connect(func(): if _secili() != null: _goster(_secili(), true))
+	return b
+
 func _bak(e: Variant) -> void: if e != null: ayrinti(e, false)
 
 func tazele() -> void:
@@ -52,15 +60,15 @@ func tazele() -> void:
 	Kit.bosalt(_sol)
 	Kit.bosalt(_izgara)
 	var odak: Button = null
-	_sol.add_child(Kit.etiket(Dil.c("WEAPONS") + ("" if Kit.mobil else Dil.c("   (X: switch)")), 24, Kit.SOLUK))
+	_sol.add_child(Kit.etiket(Dil.c("WEAPONS") + ("" if Kit.mobil else Dil.c("   (X or wheel: switch)")), 24, Kit.SOLUK))
 	var s := Kit.kutu(false, 8)
-	for i in 2: s.add_child(Kit.yuva(Oyun.silahlar[i], 96, func(): _sec(-1, "silah", i), _bak, sec_yer == "silah" and sec_n == i, Dil.c("empty")))
+	for i in 2: s.add_child(_goz(Oyun.silahlar[i], 96, func(): _sec(-1, "silah", i), _bak, sec_yer == "silah" and sec_n == i, Dil.c("empty")))
 	s.add_child(Kit.etiket(Dil.c("In hand:\n") + Esya.ad(Oyun.silah()), 24, Esya.renk(Oyun.silah()), false, 130))
 	_sol.add_child(s)
 	_sol.add_child(Kit.etiket(Dil.c("TALISMANS") + ("" if Kit.mobil else Dil.c("   (F: use the active one)")), 24, Kit.SOLUK))
 	s = Kit.kutu(false, 8)
-	s.add_child(Kit.yuva(Oyun.etkin, 80, func(): _sec(-1, "etkin"), _bak, sec_yer == "etkin", "etkin"))
-	for i in Oyun.pasif_sayisi(): s.add_child(Kit.yuva(Oyun.pasif[i], 80, func(): _sec(-1, "pasif", i), _bak, sec_yer == "pasif" and sec_n == i, Dil.c("empty")))
+	s.add_child(_goz(Oyun.etkin, 80, func(): _sec(-1, "etkin"), _bak, sec_yer == "etkin", "etkin"))
+	for i in Oyun.pasif_sayisi(): s.add_child(_goz(Oyun.pasif[i], 80, func(): _sec(-1, "pasif", i), _bak, sec_yer == "pasif" and sec_n == i, Dil.c("empty")))
 	_sol.add_child(s)
 	_sol.add_child(Kit.etiket(Dil.c("STATS"), 24, Kit.SOLUK))
 	var d := (Dil.c("Health %d   Stamina %d\nFlasks %d   Hit %d") if Kit.mobil else Dil.c("Health %d   Stamina %d   Flasks %d\nHit %d")) % [Oyun.can_max(), Oyun.dayan_max(), Oyun.testi_max(), Esya.silah_hasari(Oyun.silah()) * (1 + Oyun.stat("hasar"))]
@@ -72,7 +80,7 @@ func tazele() -> void:
 	_sol.add_child(kay)
 	for i in Esya.CANTA:
 		var e: Variant = Oyun.canta[i] if i < Oyun.canta.size() else null
-		var b := Kit.yuva(e, 80, func(): _sec(i), _bak, i == sec_i)
+		var b := _goz(e, 80, func(): _sec(i), _bak, i == sec_i)
 		if yuva_modu and (e == null or e.t != "tilsim" or Esya.etkin_mi(e)): b.modulate.a = 0.3
 		_izgara.add_child(b)
 		if i == maxi(sec_i, 0): odak = b
@@ -84,16 +92,12 @@ func tazele() -> void:
 	if yuva_modu or sec_yer == "": Kit.odakla(odak)
 
 func ayrinti(e: Dictionary, islem: bool) -> void:
-	if not islem and _secili() != null: return          # seçim varken gezinme ayrıntıyı bozmaz
+	if not islem and _secili() != null: return          # seçim varken tuşla gezinme ayrıntıyı bozmaz
+	_goster(e, islem)
+
+func _goster(e: Dictionary, islem: bool) -> void:
 	Kit.bosalt(_sag)
-	_sag.add_child(Kit.etiket(Esya.ad(e), 38, Esya.renk(e), false, 390))
-	var kay := ScrollContainer.new()
-	kay.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var ic := Kit.kutu(true, 6)
-	ic.add_child(Kit.etiket(Esya.aciklama(e), 24, Kit.KEMIK, false, 375))
-	kay.add_child(ic)
-	_sag.add_child(kay)
+	var ic := Kit.ayrinti(_sag, e)
 	if islem and e.t == "silah" and sec_i >= 0:           # eldekiyle karşılaştır
 		var f := int(Esya.silah_hasari(e)) - int(Esya.silah_hasari(Oyun.silah()))
 		ic.add_child(Kit.etiket(Dil.c("%+d damage compared to the one in hand") % f, 25, Color("9fe07a") if f >= 0 else Kit.KIZIL))

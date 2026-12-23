@@ -74,6 +74,7 @@ var kul := 0                     # parçalanan eşyadan çıkan; örste harcanı
 var beden := {can = 0, dayan = 0}   # BEDEN seviyeleri
 var agac := {}                   # Yasak Ağaç: "dal.düğüm" -> rütbe
 var canta: Array = []
+var sandik: Array = []           # eşikteki sandıkta bekleyenler
 var silahlar: Array = [null, null]
 var el := 0                      # elde tutulan silah yuvası
 var pasif: Array = [null, null, null]
@@ -250,6 +251,38 @@ func cikar(yer: String, i: int) -> bool:
 	hesapla()
 	return true
 
+func sandik_dolu() -> bool: return sandik.size() >= Esya.SANDIK
+## Üstündeki, çantadaki ve sandıktaki her şey.
+func butun_esya() -> Array: return (canta + sandik + silahlar + pasif + [etkin]).filter(func(e): return e != null)
+
+## Çantadaki ya da kuşanılan eşyayı sandığa koy. Son silah bırakılamaz.
+func sandiga_koy(yer: String, i: int) -> bool:
+	if sandik_dolu(): return false
+	var e: Variant = null
+	match yer:
+		"canta": if i < canta.size(): e = canta.pop_at(i)
+		"silah":
+			if silahlar[1 - i] == null: return false
+			e = silahlar[i]
+			silahlar[i] = null
+			if e != null: el = 1 - i
+		"pasif":
+			e = pasif[i]
+			pasif[i] = null
+		"etkin":
+			e = etkin
+			etkin = null
+	if e == null: return false
+	sandik.append(e)
+	hesapla()
+	return true
+
+func sandiktan_al(i: int) -> bool:
+	if i >= sandik.size() or canta_dolu(): return false
+	canta.append(sandik.pop_at(i))
+	esya_degisti.emit()
+	return true
+
 func parcala(i: int) -> void:
 	var e: Dictionary = canta[i]
 	kul += Esya.kul_degeri(e)
@@ -395,6 +428,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	beden = {can = 0, dayan = 0}
 	agac = {}
 	canta = []
+	sandik = []
 	silahlar = [Esya.silah(KOKEN[koken].silah), null]
 	el = 0
 	pasif = [Esya.tilsim(KOKEN[koken].tilsim), null, null]
@@ -422,7 +456,7 @@ func kaydet() -> void:
 	if iniste and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
 		k = {kat = kat, ruh = ruh}
 		r = 0
-	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, silahlar = silahlar, el = el,
+	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
 		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
@@ -450,6 +484,7 @@ func yukle(y: int) -> bool:
 		var bd: Dictionary = d.get("beden", {})
 		for b: String in BEDEN: beden[b] = clampi(int(bd.get(b, 0)), 0, BEDEN[b][1])
 		canta = d.get("canta", []).map(Esya.duzelt).filter(func(e): return not e.is_empty())
+		sandik = d.get("sandik", []).map(Esya.duzelt).filter(func(e): return not e.is_empty())
 		silahlar = _yuvalar(d.get("silahlar", []), 2)
 		pasif = _yuvalar(d.get("pasif", []), 3)
 		etkin = _yuvalar([d.get("etkin")], 1)[0]

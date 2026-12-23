@@ -9,6 +9,7 @@ const ALTIN := Color("f3cf72")
 const BRONZ := Color("c98a3c")
 const KIZIL := Color("d1503f")
 
+const SILAH_KARE := 21             # silahlar.png ve silah_ikon.png kaç kare
 static var mobil := false          # telefon/tablet ya da --dokunmatik
 
 ## Telefonda küçük yazılar büyür.
@@ -82,7 +83,7 @@ static func kare_doku(yol: String, n: int, i: int) -> AtlasTexture:
 	return a
 
 static func ikon(e: Dictionary) -> Texture2D:
-	return kare_doku("silah_ikon", 16, Esya.kare(e)) if e.t == "silah" else kare_doku("tilsimlar", 22, Esya.kare(e))
+	return kare_doku("silah_ikon", SILAH_KARE, Esya.kare(e)) if e.t == "silah" else kare_doku("tilsimlar", 22, Esya.kare(e))
 
 ## Eşya kutusu. e null ise boş yuva; üstüne gelince/odaklanınca `bak` çağrılır.
 static func yuva(e: Variant, boy: int, bas: Callable, bak: Callable, secili := false, bos_yazi := "") -> Button:
@@ -113,6 +114,19 @@ static func yuva(e: Variant, boy: int, bas: Callable, bak: Callable, secili := f
 		b.add_theme_color_override("font_color", Color("6d6a7a"))
 	b.focus_entered.connect(func(): bak.call(e))
 	return b
+
+## Eşyanın adı, tılsımsa önizlemesi ve kayan açıklaması. Açıklama kutusunu döndürür; altına ek satır konabilir.
+static func ayrinti(sag: Container, e: Dictionary) -> BoxContainer:
+	sag.add_child(etiket(Esya.ad(e), 38, Esya.renk(e), false, 390))
+	if e.t == "tilsim": sag.add_child(Onizleme.new().kur(e, Vector2(390, 156)))
+	var kay := ScrollContainer.new()
+	kay.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var ic := kutu(true, 6)
+	ic.add_child(etiket(Esya.aciklama(e), 24, KEMIK, false, 375))
+	kay.add_child(ic)
+	sag.add_child(kay)
+	return ic
 
 static func odakla(b: Control) -> void:
 	if b: b.grab_focus.call_deferred()

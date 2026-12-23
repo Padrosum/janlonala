@@ -5,7 +5,7 @@ extends Node2D
 const BILGI := {
 	ocak = ["Rest at the hearth", 4, 32], beden = ["Strengthen your body", 4, 32], sunak = ["Contemplate a first principle", 2, 32], merdiven = ["Descend", 1, 32], cikis = ["Return to the Threshold", 1, 32], kapi = ["Descend into nothingness", 1, 48],
 	yabanci = ["Talk to the Stranger", 4, 28], semyaza = ["Semyaza's anvil", 4, 48], agac = ["The Forbidden Tree", 1, 64], ayna = ["Look in the mirror", 1, 24],
-	sandik = ["Open the chest", 2, 24], ganimet = ["Take", 1, 32], kalinti = ["Reclaim your souls", 4, 16], testi = ["", 2, 16],
+	sandik = ["Open the chest", 2, 24], depo = ["Your chest", 2, 32], ganimet = ["Take", 1, 32], kalinti = ["Reclaim your souls", 4, 16], testi = ["", 2, 16],
 }
 var dunya: Dunya
 var tur := "ocak"
@@ -18,7 +18,7 @@ func _ready() -> void:
 	if tur == "ganimet":
 		var sil: bool = esya.t == "silah"
 		s.texture = load("res://assets/sprites/%s.png" % ("silah_ikon" if sil else "tilsimlar"))
-		s.hframes = 16 if sil else 22
+		s.hframes = Kit.SILAH_KARE if sil else 22
 		s.frame = Esya.kare(esya)
 		if sil: s.scale = Vector2(0.75, 0.75)
 	else:
@@ -38,10 +38,10 @@ func _ready() -> void:
 	add_child(s)
 	if tur in ["merdiven", "cikis"]: z_index = -1
 	add_to_group("kirilan" if tur == "testi" else "etkilesim")
-	if tur in ["ocak", "beden", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis"]:
-		var renk: Color = {ocak = Color("ff9a40"), beden = Color("ff9a40"), sunak = Color("6a8fe0"), kalinti = Color("62bfae"), yabanci = Color("ffe6a0"), cikis = Color("ffe6a0"), kapi = Color("8a6fd0"), semyaza = Color("8fa0c8"), agac = Color("a8d070"), ganimet = Esya.renk(esya) if tur == "ganimet" else Color.WHITE}[tur]
+	if tur in ["ocak", "beden", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis", "depo"]:
+		var renk: Color = {ocak = Color("ff9a40"), beden = Color("ff9a40"), sunak = Color("6a8fe0"), kalinti = Color("62bfae"), yabanci = Color("ffe6a0"), cikis = Color("ffe6a0"), kapi = Color("8a6fd0"), semyaza = Color("8fa0c8"), agac = Color("a8d070"), depo = Color("f3cf72"), ganimet = Esya.renk(esya) if tur == "ganimet" else Color.WHITE}[tur]
 		dunya.isik_ekle(self, Vector2(0, -12), renk, 1.1 if tur in ["ocak", "beden"] else 0.65, 1.0)
-	if tur in ["ocak", "beden", "sunak", "yabanci", "semyaza", "agac", "ayna", "sandik"]:
+	if tur in ["ocak", "beden", "sunak", "yabanci", "semyaza", "agac", "ayna", "sandik", "depo"]:
 		var g := StaticBody2D.new()
 		var k := CollisionShape2D.new()
 		k.shape = RectangleShape2D.new()
@@ -51,6 +51,7 @@ func _ready() -> void:
 
 func _process(_d: float) -> void:
 	if tur == "ganimet": s.position.y = sin(Time.get_ticks_msec() * 0.004) * 2 - 2
+	if tur == "depo": s.frame = 1 if dunya.arayuz.panel is DepoEkrani else 0
 	if BILGI[tur][1] == 4: s.frame = int(Time.get_ticks_msec() / 130.0) % 4
 
 func ipucu() -> String:
@@ -91,6 +92,9 @@ func kullan() -> void:
 		"semyaza": dunya.arayuz.ekran_ac(Ors.new())
 		"agac": dunya.arayuz.ekran_ac(AgacEkrani.new())
 		"ayna": dunya.arayuz.ekran_ac(Yaratici.new().kur(Oyun.yuva, true))
+		"depo":
+			Ses.cal("kapi", -10)
+			dunya.arayuz.ekran_ac(DepoEkrani.new())
 		"sandik":
 			kullanildi = true
 			s.frame = 1

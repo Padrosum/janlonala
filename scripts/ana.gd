@@ -69,6 +69,8 @@ func menuye_don() -> void:
 func fare_ekran() -> Vector2: return get_viewport().get_mouse_position() / 3.0
 
 func _unhandled_input(o: InputEvent) -> void:
+	if o is InputEventMouse and is_instance_valid(dunya) and arayuz.oynaniyor():          # Kap fareyi geçirmez, oyuncuya buradan ulaşır
+		dunya.oyuncu._unhandled_input(o)
 	if o is InputEventKey and o.pressed and o.physical_keycode == KEY_F11:
 		var tam := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		Oyun.ayar.tamekran = not tam
