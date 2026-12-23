@@ -52,6 +52,8 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 - Your deepest floor is recorded. The gate at the Threshold takes you to any floor you have reached.
 - After clearing a floor you can return to the Threshold with your souls and later continue with your first principles.
 - Beyond Lucifer lies **New Game+**: you keep your items and growth, enemies get stronger, regions and bosses come in a random order on every descent, and the floor record starts over.
+- **Curses** (New Game+): take up to three into a descent, for more souls and loot.
+- **Boss Gauntlet**: after all eight bosses have fallen once, fight them back to back against the clock.
 
 ## Languages
 English and Turkish, switched in Settings. On the first start the game follows the system language. English is the source text in the code; the Turkish text is in `scripts/dil_tr.gd`, and the Book shows the Turkish original of the myth.
@@ -84,9 +86,9 @@ godot --headless -- --tur=/tmp --dokunmatik      # opens every screen in the pho
 Tests use separate temporary saves and never touch the real one.
 
 ## Making a release
-Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (0.8.0 is 800) and the heading in `SURUMLER.md`, then tag the same number:
+Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (0.9.0 is 900) and the heading in `SURUMLER.md`, then tag the same number:
 ```
-git tag v0.8.0 && git push origin v0.8.0
+git tag v0.9.0 && git push origin v0.9.0
 ```
 GitHub Actions runs the tests, exports the Linux (AppImage), Windows and Android builds and publishes the release. If a test fails, nothing is released.
 

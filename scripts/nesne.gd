@@ -34,6 +34,7 @@ func _ready() -> void:
 			w.rotation = -PI / 2
 			w.position = Vector2(-9 + i * 9, -28)
 			add_child(w)
+	if tur == "ocak" and "ocak" in Oyun.lanetler: s.modulate = Color(0.45, 0.5, 0.7)
 	s.offset.y = -s.texture.get_height() / 2.0 + (16 if tur in ["merdiven", "cikis"] else 4)
 	add_child(s)
 	if tur in ["merdiven", "cikis"]: z_index = -1
@@ -56,6 +57,7 @@ func _process(_d: float) -> void:
 
 func ipucu() -> String:
 	if tur == "merdiven" and Oyun.son_kat(): return Dil.c("Leave the shadow behind")
+	if tur == "ocak" and "ocak" in Oyun.lanetler: return Dil.c("A cold hearth: strengthen your body")
 	return Esya.ad(esya) if tur == "ganimet" else Dil.c(BILGI[tur][0])
 func etkin() -> bool: return not kullanildi
 

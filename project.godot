@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Janlonala"
-config/version="0.8.0"
+config/version="0.9.0"
 config/description="Descent into Nothingness: a top-down pixel art souls-like roguelike"
 run/main_scene="res://scenes/ana.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

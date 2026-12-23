@@ -8,6 +8,10 @@ func kur_ekran() -> void:
 	if not Oyun.devam.is_empty():
 		var k: int = Oyun.devam.kat
 		ilk = koy(Kit.dugme(Dil.c("Where you left off: floor %d, %s   (with %d first principles)") % [k + 1, Dil.c(Oyun.kat_bilgi(k).ad), Oyun.devam.ilkeler.size()], func(): in_(true, 0), 1000, true, 30), Vector2(60, 140))
+	var ust := Kit.kutu(false, 14)
+	if Oyun.dongu > 0: ust.add_child(Kit.dugme(Dil.c("Curses: %d / %d") % [Oyun.lanet_sec.size(), Oyun.LANET_SINIR], func(): arayuz.ekran_ac(LanetEkrani.new()), 260, true, 28))
+	if Oyun.gecit_acik(): ust.add_child(Kit.dugme(Dil.c("Boss Gauntlet") + (Dil.c("   ·   best %d / 8, %s") % [Oyun.gecit_en.boss, Oyun.sure_yaz(Oyun.gecit_en.sure)] if not Oyun.gecit_en.is_empty() else ""), arayuz.gecit_sor, 260, true, 28))
+	koy(ust, Vector2(400, 14))
 	var izgara := GridContainer.new()
 	izgara.columns = 4
 	izgara.add_theme_constant_override("h_separation", 12)

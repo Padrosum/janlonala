@@ -66,10 +66,14 @@ func _ready() -> void:
 	if Kit.mobil:                       # dokunmatikte tepki payı
 		v = v.duplicate()
 		v.hazir *= 1.2
-	var zor := (1.0 + 0.4 * Oyun.derinlik()) * (1.0 + 0.5 * Oyun.dongu)
+	if "av" in Oyun.lanetler:
+		v = v.duplicate()
+		v.hazir /= 1.2
+		v.hiz *= 1.2
+	var zor := (1.0 + 0.4 * Oyun.derinlik()) * (1.0 + 0.5 * Oyun.seviye())
 	can_en = v.can * zor * (2.2 if elit else 1.0)
 	can = can_en
-	hasar = v.hasar * (1.0 + 0.2 * Oyun.derinlik() + 0.3 * Oyun.dongu) * (1.2 if elit else 1.0)
+	hasar = v.hasar * (1.0 + 0.2 * Oyun.derinlik() + 0.3 * Oyun.seviye()) * (1.2 if elit else 1.0)
 	yaricap = v.r
 	govde.texture = load("res://assets/sprites/%s.png" % tur)
 	govde.offset.y = -govde.texture.get_height() / 2.0 + 2
@@ -264,13 +268,14 @@ func _ol() -> void:
 	oldu = true
 	remove_from_group("dusman")
 	Ses.cal("dusman_ol", -8)
-	var r := int(v.ruh * Oyun.RUH_ORANI * (1 + 0.5 * Oyun.derinlik()) * (3 if elit else 1))
+	var r := int(v.ruh * Oyun.RUH_ORANI * Oyun.KALABALIK * (1 + 0.5 * Oyun.derinlik()) * (3 if elit else 1))
 	dunya.ruh_uc(merkez(), r)
 	Oyun.can = minf(Oyun.can_max(), Oyun.can + Oyun.stat("calma"))
 	if Oyun.var_mi("dolum") and randf() < 0.07 and Oyun.testi < Oyun.testi_max():
 		Oyun.testi += 1
 		dunya.sayi(merkez(), Dil.c("+1 FLASK"), Color("f7a52b"))
 	if Oyun.var_mi("patla"): dunya.patlat.call_deferred(merkez(), 34, 14 * Oyun.hasar_carpani())
+	if "patla" in Oyun.lanetler: dunya.tehlike.call_deferred(merkez(), 26, 0.75, hasar * 0.8)
 	if v.get("olunce", "") == "halka":
 		for i in 6: dunya.mermi(merkez(), Vector2.from_angle(TAU * i / 6) * 70, hasar * 0.7, "kan", false)
 	dunya.ganimet_dusur(self)

@@ -98,7 +98,7 @@ func _kos() -> void:
 	bas("Return")
 	await sn(1.7)
 	bak("boss sonrası dönüş", ana.dunya.esik and Oyun.ruh == r)
-	bak("devam ve kat kaydı kayıttan döndü", Oyun.yukle(1) and Oyun.devam == {kat = 2, ilkeler = ["ofke"], dirildi = false} and Oyun.en_derin == 2 and Oyun.ruh == r)
+	bak("devam ve kat kaydı kayıttan döndü", Oyun.yukle(1) and Oyun.devam == {kat = 2, ilkeler = ["ofke"], dirildi = false, lanetler = []} and Oyun.en_derin == 2 and Oyun.ruh == r)
 	bul("kapi").kullan()
 	bak("kapı kat seçtiriyor: üçü açık, dördüncüsü kapalı", ar.panel is KatSec and not bas("Floor 4"))
 	await sn(0.2)

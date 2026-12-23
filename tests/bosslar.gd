@@ -151,6 +151,9 @@ func _kos() -> void:
 	var d: Button = ana.arayuz.panel.find_children("*", "Button", true, false)[0]
 	bak("panelde Yeni Oyun+ düğmesi", d.text.begins_with("New Game+1"))
 	d.pressed.emit()
+	await sn(0.2)
+	bak("Yeni Oyun+ kapıyı açar", ana.arayuz.panel is KatSec)
+	ana.arayuz.panel.in_(false, 0)
 	await sn(1.7)
 	bak("Yeni Oyun+ başladı", Oyun.iniste and Oyun.kat == 0 and ana.dunya.z.bolge == Oyun.sira[0])
 	var s1 := Oyun.sira.duplicate()

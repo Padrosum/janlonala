@@ -102,6 +102,19 @@ func _kos() -> void:
 	ar.ekran_ac(KatSec.new())
 	await kare("kapi")
 	Oyun.devam = {}
+	Oyun.dongu = 1
+	Oyun.yenilen = Oyun.KATLAR.map(func(k): return k.boss)
+	Oyun.gecit_en = {boss = 8, sure = 754.0}
+	Oyun.lanet_sec = ["evre", "ocak"]
+	ar.ekran_ac(KatSec.new())
+	await kare("kapi-yeni-oyun")
+	ar.ekran_ac(LanetEkrani.new())
+	await kare("lanetler")
+	ar.gecit_sor()
+	await kare("gecit-aciklama")
+	ar.gecit_paneli(5, 401.0, false)
+	await kare("gecit-sonuc")
+	Oyun.dongu = 0
 	ar.ekran_ac(Ayarlar.new().kur(ar.kapat))
 	await kare("ayarlar")
 	if Kit.mobil:
@@ -144,5 +157,10 @@ func _kos() -> void:
 	await sn(4.5)
 	if ar.panel: ar.kapat()
 	await kare("kat-bitti")
+	Oyun.gecide_basla()
+	Oyun.lanetler = ["evre", "hava"]
+	ana._kur(false)
+	await sn(1.0)
+	await kare("gecit")
 	print("TUR %s: %d hata" % ["TAMAM" if hata == 0 else "BİTTİ", hata])
 	get_tree().quit(1 if hata else 0)
