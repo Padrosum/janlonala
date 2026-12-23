@@ -277,6 +277,7 @@ func _kos() -> void:
 	bak("16 mit parçası kaynakla harfi harfine aynı", Lore.PARCA.size() == 16 and Lore.PARCA.all(func(p): return p in metin and Lore.bolum_adi(Lore.PARCA.find(p)) != ""))
 	bak("bütün bölümler sonunda açılıyor", Kitap.bolumler().filter(func(b): return b[1] != "").all(func(b): return Lore.bolum_acik(b[1], range(16))))
 	bak("okunmadan kapalı", not Lore.bolum_acik(metin, []))
+	await _lanet_ve_gecit()
 	print("AKIŞ: %d hata" % hata)
 	get_tree().quit(1 if hata else 0)
 
@@ -322,3 +323,106 @@ func _vur_olc(o: Oyuncu, d: Dusman, ad: String, agir: bool, uz: float) -> float:
 	o._vur(Esya.SILAH[ad])
 	await sn(0.9)
 	return 9999.0 - d.can
+
+## Yeni Oyun+ lanetleri ve Boss Geçidi: seçim, etki, kayıt, derece; ruhlara ve inişe dokunmama.
+func _lanet_ve_gecit() -> void:
+	var ar = ana.arayuz
+	Oyun.yeni_oyun(1, "Geçit", "tas", Gorunus.varsayilan())
+	Oyun.okunan = range(16)
+	Oyun.lanet_sec = ["hava"]
+	Oyun.inise_basla()
+	bak("ilk oyunda lanet işlemez", Oyun.lanetler.is_empty())
+	Oyun.inisi_bitir()
+	Oyun.dongu = 1
+	Oyun.lanet_sec = []
+	var r0 := Oyun.stat("ruh")
+	ar.ekran_ac(LanetEkrani.new())
+	for l in ["evre", "patla", "ocak", "av"]: ar.panel.sec(l)
+	bak("en çok üç lanet", Oyun.lanet_sec == ["evre", "patla", "ocak"])
+	ar.panel.sec("patla")
+	ar.panel.sec("hava")
+	Oyun.kaydet()
+	Oyun.lanet_sec = []
+	bak("lanet seçimi kayıttan döndü", Oyun.yukle(1) and Oyun.lanet_sec == ["evre", "ocak", "hava"])
+	ar.kapat()
+	Oyun.en_derin = 5
+	Oyun.inise_basla(false, 1)
+	ana._kur(false)
+	await sn(0.2)
+	bak("lanetler ruhu ve ganimeti artırdı", is_equal_approx(Oyun.stat("ruh"), r0 + 0.6) and Oyun.stat("bulma") > 1.0 and Oyun.stat("yenile") < -0.3)
+	Oyun.can = 10
+	ana.dunya.dinlen(bul("ocak"))
+	bak("sönük ocak iyileştirmez", Oyun.can == 10)
+	ana.dunya.boss.uyan()
+	bak("boss ikinci evrede başlar", ana.dunya.boss.evre == 2)
+	Oyun.lanetler = ["patla"]
+	var d: Dusman = ana.dunya.dusman_ekle("asker", ana.dunya.oyuncu.position + Vector2(8, 0), false)
+	await sn(0.1)
+	ana.dunya.oyuncu.yenilmez = 0
+	Oyun.can = 100
+	d.vurul(9999, Vector2.ZERO, 0)
+	await sn(1.2)
+	bak("huzursuz ölü patladı", Oyun.can < 100)
+	Oyun.esige_don(true)
+	bak("yarım iniş lanetini hatırlar", Oyun.devam.lanetler == ["patla"] and Oyun.lanetler.is_empty())
+	# geçit
+	bak("geçit başta kapalı", not Oyun.gecit_acik())
+	Oyun.yenilen = Oyun.KATLAR.map(func(k): return k.boss)
+	bak("sekiz boss düşünce açılır", Oyun.gecit_acik())
+	Oyun.ruh = 777
+	Oyun.sira = [7, 6, 5, 4, 3, 2, 1, 0]
+	var onceki := [Oyun.devam.duplicate(true), Oyun.en_derin, Oyun.olum, Oyun.kul, Oyun.sira.duplicate()]
+	ana._kur(true)
+	await sn(0.2)
+	var dugme := func(yazi: String):
+		var b: Array = ar.panel.find_children("*", "Button", true, false).filter(func(x): return x.text.begins_with(yazi))
+		if b.is_empty(): bak("düğme yok: " + yazi, false)
+		else: b[0].pressed.emit()
+	bul("kapi").kullan()
+	dugme.call("Curses")
+	await sn(0.1)
+	dugme.call("Back to the gate")
+	await sn(0.1)
+	bak("lanet ekranı kapıya döner", ar.panel is KatSec)
+	dugme.call("Boss Gauntlet")
+	await sn(0.1)
+	dugme.call("Back to the gate")
+	await sn(0.1)
+	bak("geçit açıklamasından kapıya dönülür", ar.panel is KatSec)
+	dugme.call("Boss Gauntlet")
+	await sn(0.1)
+	dugme.call("Begin")
+	await sn(1.6)
+	bak("Başla düğmesi geçidi açar", Oyun.gecit and Oyun.kat == 1 and not ana.dunya.esik and ar.panel == null)
+	for i in 8:
+		if i: ana._kur(false)
+		await sn(0.3)
+		var w: Dunya = ana.dunya
+		if w.boss.tur != Oyun.KATLAR[i].boss or w.z.odalar.size() != 2 or bul("cikis"): bak("geçit %d. boss" % (i + 1), false)
+		Oyun.can = 50
+		Oyun.testi = 1
+		w.oyuncu.position = w.boss_alani.get_center() + Vector2(0, 60)
+		await sn(0.3)
+		w.oyuncu.yenilmez = 99
+		w.boss.vurul(99999, Vector2.ZERO, 0)
+		w.boss.vurul(9999999, Vector2.ZERO, 0)
+		await sn(3.4)
+		if not w.kat_bitti or Oyun.testi != 2 or Oyun.can > 60 or bul("merdiven") == null: bak("geçit arası %d (testi %d, can %d)" % [i + 1, Oyun.testi, Oyun.can], false)
+		if i < 7: Oyun.kat += 2
+	bak("sekiz arena sırayla oynandı", Oyun.son_kat() and Oyun.gecit_dur)
+	bul("merdiven").kullan()
+	await sn(1.6)
+	bak("derece yazıldı, eşiğe dönüldü", Oyun.gecit_en.get("boss", 0) == 8 and Oyun.gecit_en.sure > 5 and not Oyun.gecit and ana.dunya.esik and ar.panel != null)
+	bak("geçit kayda dokunmadı", Oyun.ruh == 777 and onceki == [Oyun.devam, Oyun.en_derin, Oyun.olum, Oyun.kul, Oyun.sira])
+	dugme.call("Again")
+	await sn(1.6)
+	bak("Yeniden düğmesi geçidi açar", Oyun.gecit and Oyun.kat == 1 and ar.panel == null)
+	Oyun.kaydet()
+	Oyun.oldu()
+	bak("geçitte ölüm bedelsiz", Oyun.ruh == 777 and Oyun.olum == onceki[2] and Oyun.kalinti.is_empty() and not Oyun.gecit)
+	Oyun.gecit_sure = 1
+	bak("az boss rekoru bozmaz, kısa süre bozar", not Oyun.gecit_yaz(5) and Oyun.gecit_yaz(8) and Oyun.gecit_en.sure == 1.0)
+	Oyun.kaydet()
+	bak("derece ve ruhlar kayıttan döndü", Oyun.yukle(1) and Oyun.gecit_en == {boss = 8, sure = 1.0} and Oyun.ruh == 777)
+	ana._kur(true)
+	await sn(0.2)

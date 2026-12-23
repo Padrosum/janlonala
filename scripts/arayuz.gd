@@ -59,7 +59,9 @@ func _boyut() -> void:
 		sol = clampf(g.position.x * W / p.x, 0, 120)
 		sag = W - clampf((p.x - g.end.x) * W / p.x, 0, 120)
 
-func harita_sol() -> float: return sag - 38 - (dunya.z.g * 1.7 if Oyun.iniste else 210.0)
+## Büyük katların haritası köşeye sığsın.
+func harita_olcek() -> float: return minf(1.7, minf(270.0 / dunya.z.g, 215.0 / dunya.z.y))
+func harita_sol() -> float: return sag - 38 - (dunya.z.g * harita_olcek() if Oyun.iniste else 210.0)
 
 func oynaniyor() -> bool: return not panel and is_instance_valid(dunya) and is_instance_valid(dunya.oyuncu) and not dunya.oyuncu.oldu and not ana._gecis
 
@@ -170,6 +172,8 @@ func _ciz() -> void:
 	var ilk := _ilke_satirlari()
 	for i in ilk.size():
 		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + i * (28 if Kit.mobil else 24)), ilk[i], Kit.boyu(24), Color("6a8fe0"))
+	for i in Oyun.lanetler.size():
+		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + (ilk.size() + i) * (28 if Kit.mobil else 24)), Dil.c(Oyun.LANETLER[Oyun.lanetler[i]].ad), Kit.boyu(24), Kit.KIZIL)
 	for i in _bildiri.size():
 		var bi := _bildiri[i]
 		_yazi(Vector2(orta, (530 if Kit.mobil else 590) - (_bildiri.size() - 1 - i) * 34), bi.yazi, 32, Color(bi.renk, minf(1, (3.5 - bi.t) * 2)), true)
@@ -216,7 +220,7 @@ func _kusanilan() -> void:
 
 func _harita() -> void:
 	var z := dunya.z
-	var o := 1.7
+	var o := harita_olcek()
 	var bas := Vector2(sag - 30 - z.g * o, 26)
 	cizim.draw_rect(Rect2(bas - Vector2(8, 8), Vector2(z.g, z.y) * o + Vector2(16, 16)), Color(0, 0, 0, 0.45))
 	for i in z.odalar.size():
@@ -231,7 +235,9 @@ func _harita() -> void:
 		var renk: Color = {boss = Color("a32c33"), inis = Color("7a4a2a"), ocak = Color("d9801e"), me = Color("3452b4")}.get(a.tur, Color("8f7d6c"))
 		cizim.draw_rect(Rect2(bas + Vector2(a.alan.position) * o, Vector2(a.alan.size) * o), renk if gor else Color("3a3238"))
 	# çıkış (yukarı, açık) ve iniş (aşağı, turuncu); kat bitince büyür ve yanıp söner
-	var vurgu := dunya.kat_bitti
+	if Oyun.gecit:
+		_yazi(Vector2(sag - 130, bas.y + z.y * o + 36), "%d / 8   %s" % [Oyun.gecit_boss(true), Oyun.sure_yaz(Oyun.gecit_sure)], 30, Kit.ALTIN, true)
+	var vurgu := dunya.kat_bitti and not Oyun.gecit
 	var r := (7.0 + 1.5 * sin(Time.get_ticks_msec() * 0.006)) if vurgu else 6.0
 	for n in get_tree().get_nodes_in_group("etkilesim"):
 		if n.tur in ["cikis", "merdiven"]: _ok(bas + n.position / 16.0 * o, r, n.tur == "cikis")
@@ -301,13 +307,14 @@ func yardim(geri: Callable) -> void:
 func duraklat_paneli() -> void:
 	var s: Array = [{ad = Dil.c("Resume"), sec = func(): pass}, {ad = Dil.c("Bag"), sec = func(): ekran_ac(Envanter.new())}, {ad = Dil.c("Book"), sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
 		{ad = Dil.c("Settings"), sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))}, {ad = Dil.c("How to play"), sec = func(): yardim(duraklat_paneli)}]
-	if Oyun.iniste: s.append({ad = Dil.c("Give up"), alt = Dil.c("Your souls stay on this floor. To return with them, go to the up arrow on the map"), sec = func(): ana.vazgec()})
-	s.append({ad = Dil.c("Save and quit to menu"), alt = Dil.c("The descent is cut short, your souls wait for you on this floor") if Oyun.iniste else "", sec = func(): ana.menuye_don()})
+	if Oyun.gecit: s.append({ad = Dil.c("Give up"), alt = Dil.c("The gauntlet ends here. You lose nothing"), sec = func(): ana.vazgec()})
+	elif Oyun.iniste: s.append({ad = Dil.c("Give up"), alt = Dil.c("Your souls stay on this floor. To return with them, go to the up arrow on the map"), sec = func(): ana.vazgec()})
+	s.append({ad = Dil.c("Save and quit to menu"), alt = Dil.c("The descent is cut short, your souls wait for you on this floor") if Oyun.iniste and not Oyun.gecit else "", sec = func(): ana.menuye_don()})
 	panel_ac(Dil.c("PAUSED"), "", s)
 
 ## Eşikteki kapı: ulaşılan katlar arasından seçtirir; ilk inişte doğrudan açılır.
 func kapi_paneli() -> void:
-	if Oyun.en_derin == 0 and Oyun.devam.is_empty(): ana.inise_basla()
+	if Oyun.en_derin == 0 and Oyun.devam.is_empty() and Oyun.dongu == 0: ana.inise_basla()
 	else: ekran_ac(KatSec.new())
 
 func cikis_paneli() -> void:
@@ -366,7 +373,15 @@ func yabanci() -> void:
 	s.append({ad = Dil.c("Leave"), sec = func(): pass})
 	panel_ac(Dil.c("THE STRANGER"), soz, s)
 
+func gecit_sor() -> void:
+	panel_ac(Dil.c("BOSS GAUNTLET"), Dil.c("Eight bosses, one after another, against the clock.\nNo hearth between them: one flask and one first principle for each boss you fell.\nNo souls, no loot, and nothing is lost if you die.\nEnemies have New Game+1 strength."), [
+		{ad = Dil.c("Begin"), sec = func(): ana.gecide_basla()}, {ad = Dil.c("Back to the gate"), sec = kapi_paneli}])
+
+func gecit_paneli(boss: int, sure: float, rekor: bool) -> void:
+	panel_ac(Dil.c("THE GAUNTLET IS CLEARED") if boss >= 8 else Dil.c("THE GAUNTLET ENDS"), Dil.c("Bosses felled: %d / 8     Time: %s") % [boss, Oyun.sure_yaz(sure)] + ("\n" + Dil.c("A new best!") if rekor else ("\n" + Dil.c("Your best: %d / 8 in %s") % [Oyun.gecit_en.boss, Oyun.sure_yaz(Oyun.gecit_en.sure)] if not Oyun.gecit_en.is_empty() else "")), [
+		{ad = Dil.c("Again"), sec = func(): ana.gecide_basla()}, {ad = Dil.c("Back to the Threshold"), sec = func(): pass}], false, false)
+
 func zafer_paneli() -> void:
 	panel_ac(Dil.c("THE SHADOW HAS LIFTED"), Dil.c("The throne of Janlonala is empty. The one made of earth came a step closer to the stars.\nBut nothingness does not love a void. Below, it is filling again.\n\nDeaths: %d     Time: %d min") % [Oyun.olum, int(Oyun.sure) / 60], [
-		{ad = Dil.c("New Game+%d") % Oyun.dongu, alt = Dil.c("Your items, tree and souls remain. Enemies grow stronger and bosses come in a random order on every descent."), sec = func(): ana.inise_basla()},
+		{ad = Dil.c("New Game+%d") % Oyun.dongu, alt = Dil.c("Your items, tree and souls remain. Enemies grow stronger and bosses come in a random order on every descent. At the gate you can take on curses for more souls and loot."), sec = kapi_paneli},
 		{ad = Dil.c("Prepare at the Threshold first"), alt = Dil.c("New Game+%d begins when you go down through the gate") % Oyun.dongu, sec = func(): pass}], false, false)

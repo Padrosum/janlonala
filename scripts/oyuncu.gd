@@ -124,7 +124,7 @@ func _physics_process(delta: float) -> void:
 			if t >= 0.75: _gec(D.NORMAL)
 			elif t >= 0.45 and not vurdu:
 				vurdu = true
-				var iyi := Oyun.can_max() * 0.45 * (1.0 + Oyun.stat("testi_g"))
+				var iyi := Oyun.can_max() * 0.45 * (1.0 + Oyun.stat("testi_g")) * (0.5 if "testi" in Oyun.lanetler else 1.0)
 				Oyun.can = minf(Oyun.can_max(), Oyun.can + iyi)
 				zehir = 0
 				dunya.parca(merkez(), Color("fff0a0"), 14, -30)

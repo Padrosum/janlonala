@@ -17,7 +17,7 @@ func _kos() -> void:
 			n += 1
 	bak("koddaki %d metin tarandı" % n, n > 200)
 	# veri tabloları
-	for t in [Esya.SILAH, Esya.TILSIM, Oyun.KOKEN, Oyun.ILKELER]:
+	for t in [Esya.SILAH, Esya.TILSIM, Oyun.KOKEN, Oyun.ILKELER, Oyun.LANETLER]:
 		for k in t:
 			for a in ["ad", "aciklama", "lore"]: _iste(t[k].get(a, ""), k)
 			if t[k].has("agir"): _iste(t[k].agir[2], k)

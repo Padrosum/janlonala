@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+- Wider dungeons: rooms are about twice as large, corridors are five tiles wide, every floor has one more room, and more enemies wait in them. Souls and loot per enemy are lower, so a floor pays about what it did before. Boss arenas are unchanged.
+- New Game+ has curses. At the gate, take up to three of six into the next descent: weaker flasks, bosses that start in their second phase, enemies that burst after death, cold hearths, slower stamina, faster enemies. Each one gives 20% more souls and 35% more loot, and with all three every boss drops one more item.
+- Boss Gauntlet: once you have beaten all eight bosses, fight them one after another against the clock. There is no hearth between them, only one flask and one first principle per boss. It costs nothing to lose, and the gate remembers your best run.
+
+The Android build installs over 0.8.0 and keeps your saves. Old saves carry over on every platform.
+
+Known limits: the wider dungeons have not been played on a phone yet. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 0.8.0
 - Five new weapons: the Hunter's Bow, Semyaza's Chain (drags enemies to you), Stone Fists (break guard fastest), the Seer's Staff (talisman power adds to its damage) and the Throwing Axe (flies out and comes back). They drop like any other weapon.
 - A chest at the Threshold. It holds 48 items, takes things from your bag or straight off you, and keeps them when you die.

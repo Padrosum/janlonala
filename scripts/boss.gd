@@ -57,9 +57,9 @@ func _ready() -> void:
 	yaricap = 15
 	var ev := Oyun.KATLAR.find_custom(func(k): return k.boss == tur)
 	olcek = (1.0 + 0.2 * (Oyun.kat / 2)) / (1.0 + 0.2 * ev)
-	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.dongu)
+	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.seviye())
 	can = can_en
-	guc = (1.0 + SERTLIK * ev) * (1.0 + 0.3 * Oyun.dongu) * (1.0 + 0.06 * (Oyun.kat / 2)) / (1.0 + 0.06 * ev)
+	guc = (1.0 + SERTLIK * ev) * (1.0 + 0.3 * Oyun.seviye()) * (1.0 + 0.06 * (Oyun.kat / 2)) / (1.0 + 0.06 * ev)
 	govde.texture = load("res://assets/sprites/boss_%s.png" % tur)
 	_malzeme_kur(govde)
 
@@ -67,6 +67,7 @@ func merkez() -> Vector2: return global_position + Vector2(0, -16)
 
 func uyan() -> void:
 	uyanik = true
+	if "evre" in Oyun.lanetler: evre = 2
 	add_to_group("dusman")
 	poz = 1
 	Ses.cal("kukre", -2, 0.02)

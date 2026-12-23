@@ -35,7 +35,8 @@ var _isik_doku: Texture2D = preload("res://assets/sprites/isik.png")
 
 func _ready() -> void:
 	if esik: _esik_kur()
-	else: z = Zindan.uret(Oyun.tohum, Oyun.kat, Oyun.sira[Oyun.kat / 2])
+	elif Oyun.gecit: z = Zindan.uret_gecit(Oyun.tohum, Oyun.kat, Oyun.bolge())
+	else: z = Zindan.uret(Oyun.tohum, Oyun.kat, Oyun.bolge())
 	alt = Node2D.new()
 	varlik = Node2D.new()
 	varlik.y_sort_enabled = true
@@ -169,14 +170,14 @@ func _yerlestir() -> void:
 		nesne("depo", _p(Vector2i(19, 7)))
 		nesne("beden", _p(Vector2i(15, 10)))
 		return
-	nesne("cikis", _p(z.odalar[0].orta + Vector2i(-3, -2)))
+	if not Oyun.gecit: nesne("cikis", _p(z.odalar[0].orta + Vector2i(-3, -2)))
 	for h in z.testiler: nesne("testi", _p(h))
 	for o in z.odalar:
 		if o.tur == "ocak": nesne("ocak", _p(o.orta))
 		elif o.tur == "me": nesne("sunak", _p(o.orta))
 	for h in z.sandiklar: nesne("sandik", _p(h))
 	dusmanlari_diz()
-	if not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == Oyun.kat:
+	if not Oyun.gecit and not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == Oyun.kat:
 		var aday := z.odalar.filter(func(o): return o.tur == "savas")
 		nesne("kalinti", _p(aday.pick_random().orta))
 	var bo: Dictionary = z.odalar[z.boss_oda]
@@ -327,17 +328,21 @@ func boss_oldu(b: Boss) -> void:
 	arayuz.duyuru(Dil.c("THE SHADOW HAS LIFTED") if Oyun.son_kat() else Dil.c("THE GATE IS OPEN"), Color("f3cf72"), 3.0)
 	_sis_govde.queue_free()
 	_sis.queue_free()
-	Oyun.can = Oyun.can_max()
-	Oyun.testi = Oyun.testi_max()
+	if Oyun.gecit:                                  # dinlenme yok: boss başına bir testi
+		Oyun.testi = mini(Oyun.testi + 1, Oyun.testi_max())
+		Oyun.gecit_dur = Oyun.son_kat()
+	else:
+		Oyun.can = Oyun.can_max()
+		Oyun.testi = Oyun.testi_max()
 	Oyun.kata_ulas(Oyun.kat + 1)
 	if b.tur not in Oyun.yenilen: Oyun.yenilen.append(b.tur)
-	boss_ganimeti(b)
+	if not Oyun.gecit: boss_ganimeti(b)
 	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
 	await get_tree().create_timer(2.6, false).timeout
 	if not is_inside_tree(): return
 	if not Oyun.son_kat():
 		nesne("sunak", o + Vector2(-44, 0))
-		nesne("cikis", o + Vector2(-112, 0))
+		if not Oyun.gecit: nesne("cikis", o + Vector2(-112, 0))
 	nesne("merdiven", o if Oyun.son_kat() else o + Vector2(112, 0))
 	Ses.cal("kapi", -8)
 
@@ -348,6 +353,9 @@ func oyuncu_oldu() -> void:
 	ana.oldu()
 
 func dinlen(n: Nesne) -> void:
+	if "ocak" in Oyun.lanetler:
+		arayuz.bildir(Dil.c("The hearth is cold"), Color("9a97a3"))
+		return
 	Ses.cal("ocak")
 	Oyun.can = Oyun.can_max()
 	Oyun.testi = Oyun.testi_max()
@@ -544,6 +552,7 @@ func golge_iz(kaynak: Sprite2D, p: Vector2) -> void:
 
 ## Ruhlar oyuncuya doğru uçar, varınca sayılır.
 func ruh_uc(p: Vector2, miktar: int) -> void:
+	if Oyun.gecit: return
 	Oyun.ruh_ekle(miktar)
 	Ses.cal("ruh", -14)
 	for i in clampi(miktar / 8, 2, 16):
@@ -669,9 +678,10 @@ func ganimet(p: Vector2, e: Dictionary) -> void:
 	varlik.add_child.call_deferred(n)
 
 func ganimet_dusur(d: Dusman) -> void:
-	var sans := 0.055 * (1.0 + Oyun.stat("bulma"))
+	if Oyun.gecit: return
+	var sans := 0.055 * Oyun.KALABALIK * (1.0 + Oyun.stat("bulma"))
 	if d.elit or randf() < sans: ganimet(d.position, Esya.rastgele(Oyun.derinlik(), Oyun.stat("bulma"), d.elit))
-	elif randf() < 0.22:
+	elif randf() < 0.22 * Oyun.KALABALIK:
 		var k := randi_range(1, 3) + Oyun.kat / 2
 		Oyun.kul += k
 		sayi(d.merkez() + Vector2(0, -8), Dil.c("+%d ash") % k, Color("9a97a3"))
@@ -687,5 +697,6 @@ func boss_ganimeti(b: Boss) -> void:
 	if ef != "" and not _sahip(ef): ganimet(p + Vector2(-22, 14), Esya.silah(ef))
 	else: ganimet(p + Vector2(-22, 14), Esya.silah(Esya.siradan().pick_random(), 3 if ef != "" or Oyun.kat >= 7 else 2))
 	if b.tur == "lucifer" and Oyun.dongu >= 1 and not _sahip("michael"): ganimet(p + Vector2(0, 26), Esya.silah("michael"))
+	if Oyun.lanetler.size() >= Oyun.LANET_SINIR: ganimet(p + Vector2(0, -14), Esya.rastgele(Oyun.derinlik(), Oyun.stat("bulma") + 0.5, true))
 	if not oz.is_empty() and not _sahip(oz[0]): ganimet(p + Vector2(22, 14), Esya.tilsim(oz[0], oz[1]))
 	else: ganimet(p + Vector2(22, 14), Esya.tilsim(["a_korkma", "a_bebek", "a_yagmur", "a_sifa", "a_kanat"].pick_random(), 1 + Oyun.kademe()))

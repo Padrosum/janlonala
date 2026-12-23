@@ -58,6 +58,20 @@ const ILKE_TOPLAM := 4
 
 ## Düşman ve boss ruhlarının genel oranı.
 const RUH_ORANI := 0.6
+## Geniş zindanda düşman çok; kat başına toplam ruh ve ganimet aynı kalsın diye düşman başına pay azalır.
+const KALABALIK := 0.77
+
+## Yeni Oyun+ lanetleri: inişten önce seçilir, iniş boyunca sürer.
+const LANETLER := {
+	testi = {ad = "Bitter Water", aciklama = "Your flask heals half as much."},
+	evre = {ad = "Second Face", aciklama = "Bosses begin in their second phase."},
+	patla = {ad = "Restless Dead", aciklama = "The fallen burst a moment after they die."},
+	ocak = {ad = "Cold Hearths", aciklama = "Hearths below do not heal you or fill your flasks."},
+	hava = {ad = "Heavy Air", aciklama = "Stamina refills 35% slower."},
+	av = {ad = "The Hunt", aciklama = "Enemies move and strike 20% faster."},
+}
+const LANET_SINIR := 3
+const LANET_ODUL := {ruh = 0.2, bulma = 0.35}      # lanet başına
 
 ## Beden: ocakta ruhla kalıcı büyüyen can ve dayanıklılık. ad -> [stat artışı, azami seviye, ilk bedel]
 const BEDEN := {can = [8, 10, 60], dayan = [6, 10, 60]}
@@ -88,7 +102,13 @@ var sira: Array = range(KATLAR.size())   # kaçıncı sırada hangi bölge/boss
 var okunan: Array = []           # mitin okunan parçaları (Lore.PARCA)
 var yenilen: Array = []          # devrilen bosslar (kitapta açılır)
 var sure := 0.0
+var lanet_sec: Array = []        # sonraki iniş için seçilen lanetler
+var gecit_en := {}               # Boss Geçidi'nin en iyi derecesi: {boss, sure}
 # --- iniş ---
+var lanetler: Array = []         # bu inişte süren lanetler
+var gecit := false               # Boss Geçidi: sekiz boss art arda; kayda ve ruhlara dokunmaz
+var gecit_sure := 0.0
+var gecit_dur := false           # son boss düşünce süre durur
 var iniste := false
 var kat := 0
 var tohum := 0
@@ -165,6 +185,8 @@ func hesapla() -> void:
 		for i in Agac.DAL[d].dugum.size(): _topla(Agac.DAL[d].dugum[i].st, int(agac.get(Agac.kimlik(d, i), 0)))
 	for b: String in BEDEN: _topla({b: BEDEN[b][0]}, beden[b])
 	for i: String in ilkeler: _topla(ILKELER[i].st, 1)
+	_topla(LANET_ODUL, lanetler.size())
+	if "hava" in lanetler: _topla({yenile = -0.35}, 1)
 	for p in pasif.slice(0, pasif_sayisi()):
 		if p != null: _topla(Esya.statlar(p), 1)
 	if etkin != null: _topla(Esya.statlar(etkin), 1)
@@ -332,6 +354,8 @@ func agac_sifirla() -> void:
 # --- iniş ---
 func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 	iniste = true
+	gecit = false
+	lanetler = lanet_sec.duplicate() if dongu > 0 else []
 	kat = int(arg.kat) - 1 if arg.has("kat") else clampi(k, 0, en_derin)
 	ilkeler = []
 	dirildi = false
@@ -339,6 +363,7 @@ func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 		kat = devam.kat
 		ilkeler = devam.ilkeler.duplicate()
 		dirildi = devam.dirildi
+		lanetler = devam.get("lanetler", []).duplicate()
 	else: _sirala()
 	devam = {}
 	hesapla()
@@ -352,13 +377,17 @@ func _sirala() -> void:
 	if dongu > 0:
 		while sira == range(KATLAR.size()): sira.shuffle()
 
-func kat_bilgi(k := kat) -> Dictionary: return KATLAR[sira[k / 2]]
+func bolge(k := kat) -> int: return k / 2 if gecit else sira[k / 2]
+func kat_bilgi(k := kat) -> Dictionary: return KATLAR[bolge(k)]
 func kat_alt(k := kat) -> String: return Dil.c(kat_bilgi(k).alt2 if k % 2 else kat_bilgi(k).alt)
 func boss_kati(k := kat) -> bool: return k % 2 == 1
 func son_kat() -> bool: return kat >= KAT_SAYISI - 1
 ## Mit parçasının sırası: bölge ve katın bölgedeki yeri
-func parca_no(k := kat) -> int: return sira[k / 2] * 2 + k % 2
-func kata_ulas(k: int) -> void: en_derin = clampi(maxi(en_derin, k), 0, KAT_SAYISI - 1)
+func parca_no(k := kat) -> int: return bolge(k) * 2 + k % 2
+func kata_ulas(k: int) -> void:
+	if not gecit: en_derin = clampi(maxi(en_derin, k), 0, KAT_SAYISI - 1)
+## Düşmanların Yeni Oyun+ seviyesi. Geçitte sabit: dereceler karşılaştırılabilsin.
+func seviye() -> int: return 1 if gecit else dongu
 ## Düşman, ganimet ve zindan zorluğu: 0 (ilk kat) .. 3.3 (son kat)
 func derinlik() -> float: return kat * 0.22
 func kademe() -> int: return mini(kat / 6, 2)
@@ -380,12 +409,19 @@ func _ilke_kirp(l: Array) -> Array:
 		if ILKELER.has(i) and s.count(i) < ilke_siniri(i) and s.size() < ILKE_TOPLAM: s.append(i)
 	return s
 
+func _lanet_kirp(l: Array) -> Array:
+	var s := []
+	for i in l:
+		if LANETLER.has(i) and i not in s and s.size() < LANET_SINIR: s.append(i)
+	return s
+
 func ilke_onerileri(adet := 3) -> Array:
 	var h: Array = ILKELER.keys().filter(func(m): return ilkeler.count(m) < ilke_siniri(m))
 	h.shuffle()
 	return h.slice(0, adet)
 
 func oldu() -> void:
+	if gecit: return gecit_bitir()
 	olum += 1
 	if ruh > 0: kalinti = {kat = kat, ruh = ruh}
 	elif not kalinti.is_empty() and kalinti.kat <= kat: kalinti = {}      # ulaşamadan öldün: kayıp
@@ -394,11 +430,44 @@ func oldu() -> void:
 
 ## Çıkıştan sağ dönmek: ruhlar seninle gelir. Kat bittiyse sonraki kattan devam edilebilir.
 func esige_don(kat_bitti: bool) -> void:
-	if kat_bitti and not son_kat(): devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi}
+	if kat_bitti and not son_kat(): devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi, lanetler = lanetler.duplicate()}
 	inisi_bitir()
+
+# --- Boss Geçidi ---
+func gecit_acik() -> bool: return KATLAR.all(func(k): return k.boss in yenilen)
+
+func gecide_basla() -> void:
+	iniste = true
+	gecit = true
+	gecit_sure = 0
+	gecit_dur = false
+	kat = 1
+	ilkeler = []
+	lanetler = []
+	dirildi = false
+	hesapla()
+	testi = testi_max()
+	can = can_max()
+	yeni_tohum()
+
+## Kaç boss düştü: içinde bulunulan bossun düşüp düşmediğine göre.
+func gecit_boss(dustu: bool) -> int: return kat / 2 + (1 if dustu else 0)
+
+## Dereceyi yazar; yeni rekorsa true. Çok boss her zaman önde, eşitlikte kısa süre.
+func gecit_yaz(boss: int) -> bool:
+	if boss <= 0: return false
+	if not gecit_en.is_empty() and (boss < gecit_en.boss or (boss == gecit_en.boss and gecit_sure >= gecit_en.sure)): return false
+	gecit_en = {boss = boss, sure = gecit_sure}
+	return true
+
+func gecit_bitir() -> void: inisi_bitir()
+
+static func sure_yaz(s: float) -> String: return "%d:%02d" % [int(s) / 60, int(s) % 60]
 
 func inisi_bitir() -> void:
 	iniste = false
+	gecit = false
+	lanetler = []
 	ilkeler = []
 	hesapla()
 	can = can_max()
@@ -442,7 +511,11 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	yenilen = []
 	okunan = []
 	sure = 0
+	lanet_sec = []
+	gecit_en = {}
 	iniste = false
+	gecit = false
+	lanetler = []
 	ilkeler = []
 	yuklu = true
 	hesapla()
@@ -453,11 +526,11 @@ func kaydet() -> void:
 	if not yuklu: return
 	var r := ruh
 	var k := kalinti
-	if iniste and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
+	if iniste and not gecit and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
 		k = {kat = kat, ruh = ruh}
 		r = 0
 	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure}
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
@@ -492,10 +565,13 @@ func yukle(y: int) -> bool:
 		if silahlar[0] == null and silahlar[1] == null: silahlar[0] = Esya.silah("kilic")
 		yenilen = d.get("yenilen", [])
 		sure = float(d.get("sure", 0))
+		lanet_sec = _lanet_kirp(d.get("lanet_sec", []))
+		var ge: Dictionary = d.get("gecit_en", {})
+		if ge.has("boss") and ge.has("sure"): gecit_en = {boss = clampi(int(ge.boss), 1, KATLAR.size()), sure = float(ge.sure)}
 	var k: Dictionary = d.get("kalinti", {})
 	kalinti = {kat = int(k.kat), ruh = int(k.ruh)} if k.has("kat") and k.has("ruh") else {}
 	var dv: Dictionary = d.get("devam", {})
-	devam = {kat = clampi(int(dv.kat), 0, KAT_SAYISI - 1), ilkeler = _ilke_kirp(dv.get("ilkeler", [])), dirildi = bool(dv.get("dirildi", false))} if dv.has("kat") else {}
+	devam = {kat = clampi(int(dv.kat), 0, KAT_SAYISI - 1), ilkeler = _ilke_kirp(dv.get("ilkeler", [])), dirildi = bool(dv.get("dirildi", false)), lanetler = _lanet_kirp(dv.get("lanetler", []))} if dv.has("kat") else {}
 	dongu = int(d.get("dongu", 0))
 	var sr: Array = d.get("sira", []).map(func(x): return int(x))
 	var srt := sr.duplicate()
@@ -560,7 +636,9 @@ func ayar_kaydet() -> void:
 	if f: f.store_string(JSON.stringify(ayar))
 
 func _process(d: float) -> void:
-	if yuklu and not get_tree().paused: sure += d
+	if yuklu and not get_tree().paused:
+		sure += d
+		if gecit and iniste and not gecit_dur: gecit_sure += d
 
 func _exit_tree() -> void:
 	if not arg.is_empty():

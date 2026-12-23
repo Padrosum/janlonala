@@ -45,6 +45,7 @@ func ana_menu() -> void:
 	Oyun.kaydet()
 	Oyun.yuklu = false
 	Oyun.iniste = false
+	Oyun.gecit = false
 	if dunya:
 		gorunum.remove_child(dunya)
 		dunya.queue_free()
@@ -91,10 +92,10 @@ func _kur(esik: bool) -> void:
 	gorunum.add_child(dunya)
 	Ses.muzik("muzik_esik" if esik else Oyun.kat_bilgi().muzik)
 	if not esik:
-		arayuz.duyuru(Dil.c(Oyun.kat_bilgi().ad), Color("e8d5a8"), 2.6, Dil.c("Floor %d%s   ·   %s") % [Oyun.kat + 1, Dil.c("   ·   New Game+%d") % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
+		arayuz.duyuru(Dil.c(Oyun.kat_bilgi().ad), Color("e8d5a8"), 2.6, (Dil.c("Boss Gauntlet   ·   %d / 8") % Oyun.gecit_boss(true)) if Oyun.gecit else Dil.c("Floor %d%s   ·   %s") % [Oyun.kat + 1, Dil.c("   ·   New Game+%d") % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
 		Oyun.kata_ulas(Oyun.kat)
 	Oyun.kaydet()
-	if not esik and Oyun.parca_no() not in Oyun.okunan: arayuz.ekran_ac(Lore.new())
+	if not esik and not Oyun.gecit and Oyun.parca_no() not in Oyun.okunan: arayuz.ekran_ac(Lore.new())
 
 func _gec(is_: Callable, renk := Color.BLACK) -> void:
 	if _gecis: return
@@ -118,9 +119,29 @@ func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 		Oyun.inise_basla(kaldigin_yerden, k)
 		_kur(false))
 
+func gecide_basla() -> void:
+	Ses.cal("kapi")
+	_gec(func():
+		Oyun.gecide_basla()
+		_kur(false))
+
+## Geçit bitti: dereceyi yaz, eşiğe dön, sonucu göster.
+func _gecit_sonu(boss: int) -> void:
+	var sure := Oyun.gecit_sure
+	var rekor := Oyun.gecit_yaz(boss)
+	Oyun.gecit_bitir()
+	_kur(true)
+	arayuz.gecit_paneli(boss, sure, rekor)
+
 func sonraki_kat() -> void:
 	Ses.cal("kapi")
-	if Oyun.son_kat():
+	if Oyun.gecit and Oyun.son_kat(): _gec(func(): _gecit_sonu(8), Color("f0e4c3"))
+	elif Oyun.gecit:
+		_gec(func():
+			Oyun.kat += 2
+			Oyun.yeni_tohum()
+			_kur(false))
+	elif Oyun.son_kat():
 		_gec(func():
 			Oyun.dongu += 1
 			Oyun.en_derin = 0
@@ -134,15 +155,15 @@ func sonraki_kat() -> void:
 			_kur(false))
 
 func oldu() -> void:
-	var kayip := Oyun.ruh
+	var kayip := 0 if Oyun.gecit else Oyun.ruh
 	await get_tree().create_timer(0.9, true, false, true).timeout
 	arayuz.duyuru(Dil.c("YOU DIED"), Color("b02a2a"), 3.2, Dil.c("%d souls remain on floor %d") % [kayip, Oyun.kat + 1] if kayip else "")
 	await get_tree().create_timer(3.0, true, false, true).timeout
-	_gec(func():
-		Oyun.oldu()
-		_kur(true))
+	vazgec()
 
 func vazgec() -> void:
 	_gec(func():
-		Oyun.oldu()
-		_kur(true))
+		if Oyun.gecit: _gecit_sonu(Oyun.gecit_boss(dunya.kat_bitti))
+		else:
+			Oyun.oldu()
+			_kur(true))
