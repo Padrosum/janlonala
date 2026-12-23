@@ -30,6 +30,8 @@ func _kos() -> void:
 	for k in Boss.BILGI: for s in [Boss.BILGI[k].ad] + Boss.BILGI[k].sozler: _iste(s, k)
 	for k in Arena.BILGI: for a in ["ad", "ipucu"]: _iste(Arena.BILGI[k][a], "arena")
 	for k in Dusman.AD: for s in Dusman.AD[k]: _iste(s, k)
+	for k in Bolge.KURAL: for s in k: _iste(s, "bölge kuralı")
+	for k in Dusman.TUR: for s in Defter.bilgi(k): _iste(s, k)
 	for k in Kitap.VARLIK: for s in Kitap.VARLIK[k]: _iste(s, k)
 	for k in Esya.STAT: _iste(Esya.STAT[k][0], "stat")
 	for k in Nesne.BILGI: _iste(Nesne.BILGI[k][0], "nesne")

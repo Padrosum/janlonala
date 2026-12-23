@@ -129,7 +129,7 @@ func uyandir() -> void:
 	if durum == D.UYKU:
 		_gec(D.TAKIP)
 		_bekle = randf_range(0.1, 0.5)
-		if AD.has(tur) and not sahte and not kucuk and Oyun.tani(tur): dunya.arayuz.bildir(Dil.c(AD[tur][0]) + ": " + Dil.c(AD[tur][1]), Color("f3cf72"), 6.0)
+		if Oyun.tani(tur) and AD.has(tur): dunya.arayuz.bildir(Dil.c(AD[tur][0]) + ": " + Dil.c(AD[tur][1]), Color("f3cf72"), 6.0)
 
 func gomulu() -> bool: return v.stil == "kok" and durum in [D.UYKU, D.TAKIP, D.HAZIR]
 func yardimci() -> bool: return v.stil in ["sifa", "davul"]
@@ -165,11 +165,12 @@ func _physics_process(delta: float) -> void:
 	var h := dunya.hedef()                  # oyuncu ya da taş bebek
 	var fark := h - merkez()
 	var uzak := fark.length()
-	var gorur := uzak < 170 and dunya.gorus(merkez(), h)
+	var b := dunya.kural
+	var gorur := uzak < (b.gorus() if b else 170.0) and dunya.gorus(merkez(), h)
 	match durum:
 		D.UYKU:
 			yuru(Vector2.ZERO, delta)
-			if gorur and uzak < 125 and not o.oldu:
+			if gorur and uzak < (b.fark_etme() if b else 125.0) and not o.oldu:
 				uyandir()
 				for d in get_tree().get_nodes_in_group("dusman"):       # yakındakileri de uyandır
 					if d is Dusman and d.global_position.distance_to(global_position) < 70: d.uyandir()
@@ -374,6 +375,9 @@ func _isabet(itme: float) -> void:
 
 func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := false) -> void:
 	if oldu: return
+	if durum == D.UYKU and not sessiz and dunya.kural and dunya.kural.gizli():          # uzun ottan ilk darbe
+		n *= 2.0
+		kritik = true
 	uyandir()
 	var infaz := durum == D.SERSEM and not sessiz
 	if gomulu() and not sessiz:                                           # toprağın altındayken az işler
@@ -414,6 +418,7 @@ func _ol() -> void:
 		return
 	for k in kopyalar: if is_instance_valid(k) and not k.oldu: k._ol()
 	Ses.cal("dusman_ol", -8)
+	if not kucuk: Oyun.oldurulen[tur] = int(Oyun.oldurulen.get(tur, 0)) + 1
 	var r := int(v.ruh * Oyun.RUH_ORANI * Oyun.KALABALIK * (1 + 0.5 * Oyun.derinlik()) * (3 if elit else 1))
 	dunya.ruh_uc(merkez(), r)
 	Oyun.can = minf(Oyun.can_max(), Oyun.can + Oyun.stat("calma"))

@@ -33,6 +33,8 @@ func eri(sure: float, sonra: Callable) -> void:
 	t.tween_callback(sonra)
 
 func yuru(hiz: Vector2, delta: float) -> void:
+	var b: Bolge = dunya.kural if dunya else null
 	velocity = hiz + itilme
+	if b: velocity = hiz * b.zemin_hizi(self) + itilme + b.ruzgar() * (36.0 if self is Oyuncu else 22.0)
 	itilme = itilme.move_toward(Vector2.ZERO, 620.0 * delta)
 	move_and_slide()

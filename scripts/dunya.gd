@@ -14,6 +14,7 @@ var oyuncu: Oyuncu
 var boss: Boss
 var boss_alani := Rect2()
 var arena: Arena
+var kural: Bolge               # bölgenin kuralı (eşikte ve geçitte yok)
 var boss_basladi := false
 var kat_bitti := false
 var pusu_durum := 0            # 0 bekliyor, 1-2 dalga, 3 bitti
@@ -52,6 +53,7 @@ func _ready() -> void:
 	parlak.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	var isik := CanvasModulate.new()
 	isik.color = Color(0.62, 0.57, 0.68) if esik else Oyun.kat_bilgi().isik
+	if not esik and not Oyun.gecit and Oyun.bolge() == Bolge.KARANLIK: isik.color = isik.color.darkened(0.15)
 	add_child(isik)
 	_yerlestir()
 	oyuncu = preload("res://scenes/oyuncu.tscn").instantiate()
@@ -62,6 +64,9 @@ func _ready() -> void:
 	kamera.position = oyuncu.position
 	add_child(kamera)
 	kamera.make_current()
+	if not esik and not Oyun.gecit:
+		kural = Bolge.kur(self, Oyun.bolge())
+		add_child(kural)
 	_akis_hesapla()
 
 func _p(h: Vector2i) -> Vector2: return Vector2(h) * K + Vector2(8, 8)

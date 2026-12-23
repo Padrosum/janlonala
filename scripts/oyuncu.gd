@@ -108,7 +108,7 @@ func _physics_process(delta: float) -> void:
 	buyu_t = maxf(0, buyu_t - delta)
 	dayan_bekle -= delta
 	if dayan_bekle <= 0 and durum != D.SALDIRI:
-		dayan = minf(Oyun.dayan_max(), dayan + 42.0 * (1.0 + Oyun.stat("yenile")) * delta)
+		dayan = minf(Oyun.dayan_max(), dayan + 42.0 * (1.0 + Oyun.stat("yenile")) * (dunya.kural.dayan_hizi() if dunya.kural else 1.0) * delta)
 	if zehir > 0:
 		zehir -= delta
 		Oyun.can = maxf(1.0, Oyun.can - 3.0 * delta)

@@ -10,6 +10,8 @@ var takip: Node2D            # verilirse onunla birlikte hareket eder
 var alev := false            # söndükten sonra bir süre yanmayı sürdürür
 var ag := false              # örümcek ağı: bir süre kalır, içinde yürüyen yavaşlar
 var zehir := 0.0
+var dusmana := 0.0          # >0: altında kalan uyanık düşmana da işler
+var kemik := false          # tavandan düşen kemik
 var uzunluk := 0.0           # >0 ise ışın
 var sadece_uyari := false
 var t := 0.0
@@ -34,6 +36,9 @@ func _patla() -> void:
 	if sadece_uyari:
 		queue_free()
 		return
+	if dusmana > 0:
+		for d in get_tree().get_nodes_in_group("dusman"):
+			if d is Dusman and d.durum != Dusman.D.UYKU and d.merkez().distance_to(global_position) < r + d.yaricap: d.vurul(dusmana, (d.merkez() - global_position).normalized() * 70, 14)
 	var o := dunya.oyuncu
 	var p := to_local(o.merkez())
 	var ic := absf(p.y) < r + 3 and p.x > 0 and p.x < uzunluk if uzunluk > 0 else p.length() < r + 3
@@ -70,3 +75,10 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, r, Color(c, 0.14))
 		draw_circle(Vector2.ZERO, r * k, Color(c, 0.22))
 		draw_arc(Vector2.ZERO, r, 0, TAU, 32, Color(c, 0.75), 1.0)
+	if kemik and t < sure + 0.05:                                        # son yarım saniyede düşerken görünür
+		var y := -190.0 * maxf(0, sure - t) / 0.45
+		if y > -200:
+			draw_circle(Vector2(0, y - 6), 6, Color("120c14"))
+			draw_circle(Vector2(0, y - 6), 5, Color("e8d5a8"))
+			draw_rect(Rect2(-3, y - 3, 6, 4), Color("c9b795"))
+			for x: int in [-3, 1]: draw_rect(Rect2(x, y - 8, 2, 3), Color("120c14"))

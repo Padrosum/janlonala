@@ -62,6 +62,9 @@ func kur_ekran() -> void:
 	_kay.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_kay.add_child(_govde)
 	koy(Kit.cerceve(_kay), Vector2(510, 135))
+	var g := _geri
+	var ar := arayuz
+	koy(Kit.dugme(Dil.c("Creatures   %d / %d") % [Defter.gorulenler().size(), Dusman.TUR.size()], func(): ar.ekran_ac(Defter.new().kur(func(): ar.ekran_ac(Kitap.new().kur(g)))), 290, true, 28), Vector2(890 if Kit.mobil else 1116, 40))
 	koy(Kit.dugme(Dil.c("Back"), geri, 200, true, 28), Vector2(1206, 40) if Kit.mobil else Vector2(50, 746))
 	if not ilk: ac(Dil.c("Closed pages"), Dil.c("The Book opens as you descend. Every floor holds a piece of the myth."))
 	if ilk:

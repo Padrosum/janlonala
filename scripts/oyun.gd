@@ -100,7 +100,8 @@ var olum := 0
 var en_derin := 0                # bu döngüde ulaşılan en derin kat; kapıdan buraya kadar seçilir
 var sira: Array = range(KATLAR.size())   # kaçıncı sırada hangi bölge/boss
 var okunan: Array = []           # mitin okunan parçaları (Lore.PARCA)
-var tanidik: Array = []          # ilk kez görülen düşmanlar: ipucu bir kez çıkar (Dusman.AD)
+var tanidik: Array = []          # görülen düşmanlar ve bölge kuralları ("kural0"): ipucu bir kez çıkar, defterde açılır
+var oldurulen := {}              # tür -> kaç tane (yaratık defteri)
 var yenilen: Array = []          # devrilen bosslar (kitapta açılır)
 var sure := 0.0
 var lanet_sec: Array = []        # sonraki iniş için seçilen lanetler
@@ -517,6 +518,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	en_derin = 0
 	yenilen = []
 	tanidik = []
+	oldurulen = {}
 	okunan = []
 	sure = 0
 	lanet_sec = []
@@ -538,7 +540,7 @@ func kaydet() -> void:
 		k = {kat = kat, ruh = ruh}
 		r = 0
 	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en}
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, oldurulen = oldurulen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
@@ -591,6 +593,7 @@ func yukle(y: int) -> bool:
 	olum = int(d.get("olum", 0))
 	en_derin = clampi(int(d.get("en_derin", 0)), 0, KAT_SAYISI - 1)
 	tanidik = d.get("tanidik", [])
+	oldurulen = d.get("oldurulen", {})
 	okunan = d.get("okunan", []).map(func(x): return int(x))
 	if int(d.get("surum", 1)) < 4:                  # 8 katlı sürüm: her kat bir bölgenin ilk katı oldu
 		if int(d.get("surum", 1)) < 3: en_derin = 0

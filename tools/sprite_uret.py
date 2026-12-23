@@ -831,6 +831,25 @@ def isik():
     a = np.zeros((n, n, 4), np.uint8); a[..., :3] = (v*255).astype(np.uint8)[..., None]; a[..., 3] = 255
     Image.fromarray(a).save(os.path.join(CIKIS, 'isik.png'))
 
+def kahve():                                                              # menüdeki destek düğmesi
+    t = Tuval(20, 20)
+    for x in (7, 11): t.cizgi(x, 5, x+1, 3, KIL[1]); t.px(x, 2, KIL[1])
+    t.cizgi(15, 9, 18, 10, KIZIL[2], 2); t.cizgi(18, 10, 15, 14, KIZIL[2], 2)
+    t.dik(4, 8, 11, 8, KIZIL[2]); t.dik(4, 8, 2, 8, KIZIL[3]); t.dik(5, 16, 9, 1, KIZIL[1]); t.dik(5, 8, 9, 1, KIL[0]); t.dik(2, 18, 15, 1, KEMIK[1])
+    t.cizgile(); serit('kahve', [t])
+
+def ot():                                                                 # uzun ot (Yasak Bahçe)
+    r = np.random.default_rng(4); k = []
+    for i in range(4):
+        t = Tuval(20, 22)
+        for n in range(15):
+            x = 2+n*16/14+r.uniform(-.6, .6); u = r.integers(9, 18); e = r.uniform(-2.5, 2.5)
+            c = h(['2f5a34', '3f7a3c', '5c9a48', '86bc58'][n % 4])
+            t.cizgi(x, 20, x+e*.4, 20-u*.6, c); t.cizgi(x+e*.4, 20-u*.6, x+e, 20-u, c)
+            if n % 7 == 3: t.px(x+e, 20-u, h('d8a0b8'))
+        k.append(t)
+    serit('ot', k)
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for i, b in enumerate(BASLAR): karakter('oyuncu_%d' % i, oyuncu(b), ek=oyuncu_ek)
@@ -840,6 +859,6 @@ if __name__ == '__main__':
     karakter('kurt', kurt, 28)
     for y in (kok, tasci, emici, yansi, davulcu): karakter(y.__name__, y)
     karakter('agci', agci, 28); karakter('kanat', kanat, 28); karakter('yigin', yigin, 32, 28); engel()
-    bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik()
+    bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik(); kahve(); ot()
     im = Image.open(os.path.join(CIKIS, 'oyuncu_0.png')).crop((0, 0, 24, 24)); t = Image.new('RGBA', (32, 32), h('1a1013')); t.alpha_composite(im, (4, 4))
     # simge.png artık tools/marka_uret.py'den gelir
