@@ -7,7 +7,7 @@ signal eslesti
 signal geldi(m: Array)
 signal koptu(neden: String)        # yok, dolu, gitti, sunucu
 
-const SUNUCU := ""                 # yayındaki sunucu: "wss://..."; boşsa ekranda adres sorulur
+const SUNUCU := "wss://janlonala-duello.padrosozel.workers.dev"      # boşsa ekranda adres sorulur; --sunucu=ws://... bunu ezer
 const HARF := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const SUS := 8000                  # ms: bu kadar ses çıkmazsa bağlantı ölmüştür
 

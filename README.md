@@ -76,7 +76,7 @@ node sunucu/yerel.js                 # on your own machine, no dependencies (POR
 cd sunucu && npx wrangler deploy     # on Cloudflare Workers (Durable Objects)
 ```
 
-Put the address of the deployed relay in `SUNUCU` in `scripts/ag.gd`. While it is empty the duel screen asks for an address.
+The address of the deployed relay is `SUNUCU` in `scripts/ag.gd`; `-- --sunucu=ws://localhost:8787` overrides it. If it is empty the duel screen asks for an address.
 
 ## Languages
 English and Turkish, switched in Settings. On the first start the game follows the system language. English is the source text in the code; the Turkish text is in `scripts/dil_tr.gd`, and the Book shows the Turkish original of the myth.

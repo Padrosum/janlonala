@@ -1,6 +1,7 @@
 extends "res://tests/akis.gd"
 ## Düello: iki ayrı oyun süreci, gerçek aracı sunucu (node). Gerçek zaman ister, --fixed-fps verme.
 ## godot --headless -- --duello            kurallar: bağlanma, konum, hasar, kaçış, bozuk ileti, raunt, beraberlik, yeniden, ayrılma
+## Canlı sunucuyla: --duello --sunucu=wss://...
 ## godot --headless -- --duello=mac [--silah1=yay --silah2=gurz --gecikme=60 --can=25]     iki bot bir maç yapar
 
 var surec := []
@@ -33,28 +34,15 @@ func _kos() -> void:
 	if Oyun.arg.has("oda"):
 		await _es()
 		return
-	var port := 20000 + OS.get_process_id() % 20000
-	Oyun.arg.sunucu = "ws://127.0.0.1:%d" % port
-	OS.set_environment("PORT", str(port))
-	OS.set_environment("GECIKME", Oyun.arg.get("gecikme", "0"))
-	_bas("node", [ProjectSettings.globalize_path("res://sunucu/yerel.js")])
-	var acik := false
-	for i in 50:                                       # sunucu dinlemeye başlayana dek
-		var t := StreamPeerTCP.new()
-		t.connect_to_host("127.0.0.1", port)
-		await sn(0.1)
-		t.poll()
-		acik = t.get_status() == StreamPeerTCP.STATUS_CONNECTED
-		t.disconnect_from_host()
-		if acik: break
-	bak("sunucu açık", acik)
+	var disari: bool = Oyun.arg.has("sunucu")           # --sunucu=wss://...: çalışan bir sunucuyu sına
+	if not disari: await _sunucu_ac()
 	var kod := Ag.yeni_kod()
 	bak("kod biçimi", kod.length() == 5 and Ag.kod_duzelt(kod.to_lower() + " ") == kod)
 	if Oyun.arg.duello != "mac":
 		var y := _baglan(false, "ZZZZZ", "kilic")
-		bak("olmayan oda söyleniyor", await bekle(func(): return y.find_children("*", "Label", true, false).any(func(l): return l.text == Dil.c("No room with that code.")), 4))
+		bak("olmayan oda söyleniyor", await bekle(func(): return y.find_children("*", "Label", true, false).any(func(l): return l.text == Dil.c("No room with that code.")), 9))
 	var e := _baglan(true, kod, Oyun.arg.get("silah1", "kilic"))
-	bak("oda açıldı, kod ekranda", await bekle(func(): return e.find_children("*", "Label", true, false).any(func(l): return l.text == kod), 4))
+	bak("oda açıldı, kod ekranda", await bekle(func(): return e.find_children("*", "Label", true, false).any(func(l): return l.text == kod), 9))
 	var ek := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--audio-driver", "Dummy", "--", "--duello=" + Oyun.arg.duello, "--oda=" + kod, "--sunucu=" + Oyun.arg.sunucu, "--silah2=" + Oyun.arg.get("silah2", "mizrak")]
 	if Oyun.arg.has("can"): ek.append("--can=" + Oyun.arg.can)
 	_bas(OS.get_executable_path(), ek)
@@ -71,6 +59,23 @@ func _kos() -> void:
 	if Oyun.arg.duello == "mac": await _mac()
 	else: await _kurallar()
 	_bitti("")
+
+func _sunucu_ac() -> void:
+	var port := 20000 + OS.get_process_id() % 20000
+	Oyun.arg.sunucu = "ws://127.0.0.1:%d" % port
+	OS.set_environment("PORT", str(port))
+	OS.set_environment("GECIKME", Oyun.arg.get("gecikme", "0"))
+	_bas("node", [ProjectSettings.globalize_path("res://sunucu/yerel.js")])
+	var acik := false
+	for i in 50:                                       # sunucu dinlemeye başlayana dek
+		var t := StreamPeerTCP.new()
+		t.connect_to_host("127.0.0.1", port)
+		await sn(0.1)
+		t.poll()
+		acik = t.get_status() == StreamPeerTCP.STATUS_CONNECTED
+		t.disconnect_from_host()
+		if acik: break
+	bak("sunucu açık", acik)
 
 func _bitti(neden: String) -> void:
 	if neden != "": bak(neden, false)
@@ -163,7 +168,7 @@ func _kurallar() -> void:
 	ana.duellodan_cik()
 	await sn(1.5)
 	bak("ana menüye dönüldü, düello izi kalmadı", ana.arayuz.panel is AnaMenu and not Oyun.duello and not Oyun.gecit and ana.duello == null and ana.dunya == null)
-	OS.kill(surec[0])
+	Oyun.arg.sunucu = "ws://127.0.0.1:9"
 	await sn(0.3)
 	var e := _baglan(true, "AAAAA", "kilic")
 	bak("kapalı sunucu söyleniyor", await bekle(func(): return e.find_children("*", "Label", true, false).any(func(l): return l.text == Dil.c("The server could not be reached.")), 10))
@@ -255,5 +260,5 @@ func _mac() -> void:
 			ana.get_viewport().get_texture().get_image().save_png("%s/%02d.png" % [foto, n])
 			n += 1
 		await get_tree().process_frame
-	bak("maç sonuçlandı", _d() != null and _d().durum == Duello.BITTI)
+	bak("maç sonuçlandı", _d() != null and _d().durum == Duello.BITTI and _d().skor.max() == Duello.HEDEF)
 	if _d(): print("MAC %s-%s skor %s raunt süreleri %s" % [Oyun.arg.get("silah1", "kilic"), Oyun.arg.get("silah2", "mizrak"), _d().skor, sureler])
