@@ -50,7 +50,7 @@ jobs:
           sudo mv "Godot_v$GODOT-stable_linux.x86_64" /usr/local/bin/godot
       - run: godot --headless --import
       - if: matrix.ad == 'duello'
-        run: node --test sunucu/
+        run: node --test sunucu/oda.test.js
       - name: Test
         run: |
           set -o pipefail

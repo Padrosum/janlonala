@@ -1,4 +1,4 @@
-// node --test sunucu/
+// node --test sunucu/oda.test.js
 import { test, mock } from "node:test";
 import assert from "node:assert";
 import { Oda, kodUygun, HIZ, EN_BOY, BEKLE, MAC } from "./oda.js";

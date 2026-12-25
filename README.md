@@ -103,7 +103,7 @@ godot --headless --fixed-fps 60 -- --bosslar     # 16 floors, 8 bosses, every at
 godot --headless --fixed-fps 60 -- --dusmanlar   # can each enemy land an attack; tricks of the new ones; the ambush room
 godot --headless --fixed-fps 60 -- --devinim     # animation: springs settle, bodies freeze with the hit, no creature is left behind
 godot --headless -- --duello                      # two games fight through the real relay (needs node, real time)
-node --test sunucu/                               # room rules of the relay
+node --test sunucu/oda.test.js                               # room rules of the relay
 godot --headless --fixed-fps 60 -- --doseme      # breakable props, the sealed chamber, big enemies find their way around furniture
 godot --headless --fixed-fps 60 -- --bolgeler    # the rule of each region, the creature book
 godot --headless -- --donus                      # menu Back buttons, leaving the dungeon, continuing where you left off
