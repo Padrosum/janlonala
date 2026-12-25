@@ -105,9 +105,12 @@ var oldurulen := {}              # tür -> kaç tane (yaratık defteri)
 var yenilen: Array = []          # devrilen bosslar (kitapta açılır)
 var sure := 0.0
 var lanet_sec: Array = []        # sonraki iniş için seçilen lanetler
+var kurtarilan: Array = []       # eşiğe yerleşen tutsaklar (Karsilasma.TUTSAK)
+var izler: Array = []            # okunan izler (Karsilasma.IZ sırası)
 var gecit_en := {}               # Boss Geçidi'nin en iyi derecesi: {boss, sure}
 # --- iniş ---
 var lanetler: Array = []         # bu inişte süren lanetler
+var kat_laneti := ""             # lanetli sandıktan geldi, kat bitince kalkar
 var gecit := false               # Boss Geçidi: sekiz boss art arda; kayda ve ruhlara dokunmaz
 var gecit_sure := 0.0
 var gecit_dur := false           # son boss düşünce süre durur
@@ -194,6 +197,7 @@ func hesapla() -> void:
 		for i in Agac.DAL[d].dugum.size(): _topla(Agac.DAL[d].dugum[i].st, int(agac.get(Agac.kimlik(d, i), 0)))
 	for b: String in BEDEN: _topla({b: BEDEN[b][0]}, beden[b])
 	for i: String in ilkeler: _topla(ILKELER[i].st, 1)
+	for k: String in kurtarilan: _topla(Karsilasma.TUTSAK[k].st, 1)
 	_topla(LANET_ODUL, lanetler.size())
 	if "hava" in lanetler: _topla({yenile = -0.35}, 1)
 	for p in pasif.slice(0, pasif_sayisi()):
@@ -365,6 +369,7 @@ func agac_sifirla() -> void:
 func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 	iniste = true
 	gecit = false
+	kat_laneti = ""
 	lanetler = lanet_sec.duplicate() if dongu > 0 else []
 	kat = int(arg.kat) - 1 if arg.has("kat") else clampi(k, 0, en_derin)
 	ilkeler = []
@@ -404,6 +409,16 @@ func kademe() -> int: return mini(kat / 6, 2)
 
 func yeni_tohum() -> void: tohum = int(arg.tohum) if arg.has("tohum") else randi()
 
+func kat_lanetle(l: String) -> void:
+	kat_laneti = l
+	lanetler.append(l)
+	hesapla()
+
+func kat_laneti_kalk() -> void:
+	lanetler.erase(kat_laneti)
+	kat_laneti = ""
+	hesapla()
+
 func ilke_sec(ad: String, birak := "") -> void:
 	ilkeler.erase(birak)
 	ilkeler.append(ad)
@@ -440,6 +455,7 @@ func oldu() -> void:
 
 ## Çıkıştan sağ dönmek: ruhlar seninle gelir. Kat bittiyse sonraki kattan devam edilebilir.
 func esige_don(kat_bitti: bool) -> void:
+	kat_laneti_kalk()
 	if kat_bitti and not son_kat(): devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi, lanetler = lanetler.duplicate()}
 	inisi_bitir()
 
@@ -505,6 +521,7 @@ func gecit_bitir() -> void: inisi_bitir()
 static func sure_yaz(s: float) -> String: return "%d:%02d" % [int(s) / 60, int(s) % 60]
 
 func inisi_bitir() -> void:
+	kat_laneti = ""
 	iniste = false
 	gecit = false
 	lanetler = []
@@ -554,6 +571,9 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	okunan = []
 	sure = 0
 	lanet_sec = []
+	kat_laneti = ""
+	kurtarilan = []
+	izler = []
 	gecit_en = {}
 	iniste = false
 	gecit = false
@@ -572,7 +592,7 @@ func kaydet() -> void:
 		k = {kat = kat, ruh = ruh}
 		r = 0
 	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, oldurulen = oldurulen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en}
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, oldurulen = oldurulen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en, kurtarilan = kurtarilan, izler = izler}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
@@ -608,6 +628,10 @@ func yukle(y: int) -> bool:
 		yenilen = d.get("yenilen", [])
 		sure = float(d.get("sure", 0))
 		lanet_sec = _lanet_kirp(d.get("lanet_sec", []))
+		var kr: Array = d.get("kurtarilan", [])
+		kurtarilan = Karsilasma.TUTSAK.keys().filter(func(x): return x in kr)
+		var iz: Array = d.get("izler", []).map(func(x): return int(x))
+		izler = range(Karsilasma.IZ.size()).filter(func(x): return x in iz)
 		var ge: Dictionary = d.get("gecit_en", {})
 		if ge.has("boss") and ge.has("sure"): gecit_en = {boss = clampi(int(ge.boss), 1, KATLAR.size()), sure = float(ge.sure)}
 	var k: Dictionary = d.get("kalinti", {})

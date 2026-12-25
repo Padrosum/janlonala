@@ -29,6 +29,8 @@ func _kos() -> void:
 		for x in d.dugum: _iste(x.ad, "ağaç")
 	for k in Boss.BILGI: for s in [Boss.BILGI[k].ad] + Boss.BILGI[k].sozler: _iste(s, k)
 	for k in Arena.BILGI: for a in ["ad", "ipucu"]: _iste(Arena.BILGI[k][a], "arena")
+	for k in Karsilasma.TUTSAK: for a in ["ad", "kurtul", "soz", "katki"]: _iste(Karsilasma.TUTSAK[k][a], k)
+	for s in Karsilasma.IZ + Karsilasma.YON: _iste(s, "iz")
 	for k in Dusman.AD: for s in Dusman.AD[k]: _iste(s, k)
 	for k in Bolge.KURAL: for s in k: _iste(s, "bölge kuralı")
 	for k in Dusman.TUR: for s in Defter.bilgi(k): _iste(s, k)

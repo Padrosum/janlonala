@@ -88,6 +88,7 @@ Identifiers and code comments are in Turkish.
 - `scripts/agac.gd`: Forbidden Tree progression · `scripts/gorunus.gd`: character colors and headgear
 - Screens (based on `ekran.gd`): `ana_menu`, `yaratici`, `onsoz`, `envanter`, `depo_ekrani` (chest), `ors`, `agac_ekrani`, `kitap`, `defter` (creature book), `acilis` (opening logo), `lore`, `beden_ekrani` (health and stamina), `kat_sec`, `ayarlar`, `dugme_duzeni` (touch layout); shared parts in `kit.gd`, talisman previews in `onizleme.gd`
 - `scripts/zindan.gd`: procedural generator · `scripts/dunya.gd`: builds the floor, pathfinding, effects · `scripts/bolge.gd`: the rule of each region
+- `scripts/karsilasma.gd`: captives, traces and the chained chest
 - `scripts/oyuncu.gd`, `dusman.gd` (`TUR` table; spread over regions by `HAVUZ` in `zindan.gd`), `boss.gd` (attacks are `_s_*`), shared base `canli.gd`
 - `scripts/devinim.gd`: body language of every creature (squash, lean, recoil, hops, falls) on springs; it only moves the sprite, never the hitbox or the timing
 - `scripts/dokunma.gd`: touch buttons, aiming and swipes; the stick is `addons/virtual_joystick`
@@ -105,6 +106,7 @@ godot --headless --fixed-fps 60 -- --devinim     # animation: springs settle, bo
 godot --headless -- --duello                      # two games fight through the real relay (needs node, real time)
 node --test sunucu/oda.test.js                               # room rules of the relay
 godot --headless --fixed-fps 60 -- --doseme      # breakable props, the sealed chamber, big enemies find their way around furniture
+godot --headless --fixed-fps 60 -- --karsilasma  # chained chests, captives, traces
 godot --headless --fixed-fps 60 -- --bolgeler    # the rule of each region, the creature book
 godot --headless -- --donus                      # menu Back buttons, leaving the dungeon, continuing where you left off
 godot --headless --fixed-fps 60 -- --dokunmatik --dokunma   # touch controls

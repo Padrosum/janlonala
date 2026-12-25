@@ -8,6 +8,7 @@ func _init() -> void:
 	var pusu := 0
 	var gizli := 0
 	var dolu := 0
+	var lanetli := 0
 	var sayi := []
 	sayi.resize(16)
 	sayi.fill(0)
@@ -53,6 +54,10 @@ func _init() -> void:
 			_gez(z, z.gizli.alan.position, gk, gg)
 			if gg.has(bas): ne = "gizli oda sızdırıyor"
 			for h in z.gizli.hucre: z.zemin[h.y * z.g + h.x] = 0
+		var yerler := [z.iz, z.tutsak, z.lanetli].filter(func(h): return h.x >= 0)
+		if z.iz.x < 0 or (kat % 2 == 0) != (z.tutsak.x >= 0) or (kat == 0 and z.lanetli.x >= 0): ne = "iz/tutsak/sandık düzeni"
+		for h in yerler: if not z.gecilir(h) or z.oda_bul(h) == z.pusu_oda or yerler.count(h) > 1: ne = "iz/tutsak/sandık yeri"
+		if z.lanetli.x >= 0: lanetli += 1
 		if z.dusmanlar.size() < 10: ne = "az düşman"
 		if z.bosslu != (kat % 2 == 1) or z.dusmanlar.filter(func(x): return x.get("bekci", false)).size() != (0 if z.bosslu else 1): ne = "boss/bekçi düzeni"
 		if z.bosslu:                     # arena: kapı üstten değil; doğuş, ganimet, merdiven ve oyuncu yerleri açık
@@ -69,6 +74,7 @@ func _init() -> void:
 	if gizli < 510:
 		hata += 1
 		print("HATA gizli oda az")
+	print("lanetli sandık %d/600" % lanetli)
 	print("gizli oda %d/600, kat başına dolu eşya karesi %.0f" % [gizli, dolu / 600.0])
 	print("600 zindan, %d farklı, %d hata; kat başına ort. düşman %s, pusuda ort. %.1f" % [imza.size(), hata, sayi.map(func(s): return s / 37), pusu / 600.0])
 	quit(1 if hata or imza.size() < 600 else 0)

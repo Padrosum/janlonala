@@ -29,6 +29,7 @@ var alt: Node2D            # zeminde duran etkiler
 var ust: Node2D            # her şeyin üstü
 var parlak: CanvasItemMaterial
 var gorulen := {}          # mini harita
+var iz_okundu := false
 var _karo: TileMapLayer
 var _sis_govde: StaticBody2D
 var _sis: Polygon2D
@@ -188,6 +189,7 @@ func _yerlestir() -> void:
 		nesne("ayna", _p(Vector2i(16, 7)))
 		nesne("depo", _p(Vector2i(19, 7)))
 		nesne("beden", _p(Vector2i(15, 10)))
+		for k: String in Oyun.kurtarilan: nesne("sakin", _p(Karsilasma.TUTSAK[k].esik), k)
 		return
 	if not Oyun.gecit: nesne("cikis", _p(z.odalar[0].orta + Vector2i(-3, -2)))
 	for h in z.testiler: nesne("testi", _p(h))
@@ -195,6 +197,9 @@ func _yerlestir() -> void:
 		if o.tur == "ocak": nesne("ocak", _p(o.orta))
 		elif o.tur == "me": nesne("sunak", _p(o.orta))
 	for h in z.sandiklar: nesne("sandik", _p(h))
+	if z.iz.x >= 0: nesne("iz", _p(z.iz))
+	if z.lanetli.x >= 0: nesne("lanetli", _p(z.lanetli))
+	if z.tutsak.x >= 0 and Karsilasma.bekleyen() != "": nesne("tutsak", _p(z.tutsak), Karsilasma.bekleyen())
 	dusmanlari_diz()
 	if not Oyun.gecit and not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == Oyun.kat:
 		var aday := z.odalar.filter(func(o): return o.tur == "savas")
@@ -443,13 +448,14 @@ func _sprite(ad: String, n: int, p: Vector2, ebeveyn: Node) -> Sprite2D:
 	ebeveyn.add_child(s)
 	return s
 
-func nesne(tur: String, p: Vector2) -> Nesne:
+func nesne(tur: String, p: Vector2, kim := "") -> Nesne:
 	var n := Nesne.new()
 	n.tur = tur
+	n.kim = kim
 	n.dunya = self
 	n.position = p
 	varlik.add_child(n)
-	if tur in ["ocak", "sunak", "sandik"]: z.kati[hucre(p)] = true
+	if tur in ["ocak", "sunak", "sandik", "lanetli", "tutsak", "iz"]: z.kati[hucre(p)] = true
 	return n
 
 func isik_ekle(n: Node, p: Vector2, renk: Color, guc: float, boy: float) -> PointLight2D:
@@ -583,6 +589,22 @@ func dinlen(n: Nesne) -> void:
 	dusmanlari_diz()                                # souls kuralı: dinlenirsen onlar da döner
 
 # --- etkileşim ---
+## Bu yerin odasında ayakta düşman var mı.
+func odada_dusman(p: Vector2) -> bool:
+	var i := z.oda_bul(hucre(p))
+	if i < 0: return false
+	var a := Rect2(Vector2(z.odalar[i].alan.position) * K, Vector2(z.odalar[i].alan.size) * K)
+	return get_tree().get_nodes_in_group("dusman").any(func(d): return not d.oldu and a.has_point(d.position))
+
+## Lanetli sandığın laneti hemen işler.
+func lanetle(l: String) -> void:
+	Oyun.kat_lanetle(l)
+	if l == "av": for d in get_tree().get_nodes_in_group("dusman"): if d is Dusman: d.avla()
+	if l == "ocak": for n in get_tree().get_nodes_in_group("etkilesim"): if n.tur == "ocak": n.s.modulate = Nesne.SOGUK
+	sars(7)
+	Ses.cal("kukre", -8)
+	arayuz.duyuru(Dil.c(Oyun.LANETLER[l].ad), Color("d1503f"), 2.2, Dil.c("Until you leave this floor"))
+
 func yakin_nesne() -> Nesne:
 	var en: Nesne = null
 	var u := 30.0

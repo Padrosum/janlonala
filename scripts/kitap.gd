@@ -50,6 +50,12 @@ func kur_ekran() -> void:
 	for v: String in VARLIK:
 		var acik: bool = v in yenilen
 		liste.add_child(Kit.dugme(Dil.c(VARLIK[v][0]) if acik else "???", func(): ac(Dil.c(VARLIK[v][0]), Dil.c(VARLIK[v][1])), 380, acik, 23))
+	var izler: Array = Oyun.izler
+	if not Oyun.yuklu:
+		izler = []
+		for y in [1, 2, 3]: izler += Oyun.ozet(y).get("izler", []).map(func(x): return int(x))
+	var iz_metin: Array = range(Karsilasma.IZ.size()).filter(func(x): return x in izler).map(func(x): return Dil.c(Oyun.KATLAR[x / 2].ad) + "\n" + Dil.c(Karsilasma.IZ[x]))
+	liste.add_child(Kit.dugme(Dil.c("Traces   %d / %d") % [iz_metin.size(), Karsilasma.IZ.size()], func(): ac(Dil.c("Traces of those before you"), "\n\n".join(iz_metin)), 380, not iz_metin.is_empty(), 23))
 	var sk := ScrollContainer.new()
 	sk.custom_minimum_size = Vector2(410, 610 if Kit.mobil else 560)
 	sk.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

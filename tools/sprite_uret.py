@@ -1054,6 +1054,53 @@ def esyalar():
     for x, y in ((6, 30), (12, 31), (21, 30), (26, 31)): t.dik(x, y-1, 3, 2, TAS[1]); t.px(x, y-1, TAS[3])
     serit('catlak', [t])
 
+def karsilasma():
+    """Zindandaki rastlantılar: dört tutsak, kafes, zincirli sandık, okunan iz (scripts/karsilasma.gd)."""
+    def kisi(ad, giysi, sac, ek, sakal=False, orme=False):
+        k = []
+        for i in range(4):
+            t = Tuval(28, 34); b = 1 if i in (1, 2) else 0
+            t.dik(10, 29, 3, 3, KIL[0]); t.dik(15, 29, 3, 3, KIL[0])
+            t.cokgen([(10, 14+b), (18, 14+b), (20, 29), (8, 29)], giysi); t.dik(9, 21+b, 10, 1, KIL[0])
+            t.cizgi(9, 16+b, 7, 22+b, giysi[1], 2); t.cizgi(18, 16+b, 20, 22+b, giysi[0], 2); t.dik(6, 22+b, 2, 2, TEN[2]); t.dik(20, 22+b, 2, 2, TEN[2])
+            t.elips(14, 8+b, 5, 5.4, sac); t.elips(14.4, 9.5+b, 3.6, 4, TEN); t.dik(10, 5+b, 9, 2, sac[2]); t.px(13, 9+b, CIZGI); t.px(16, 9+b, CIZGI)
+            if sakal: t.dik(12, 12+b, 6, 3, sac[2]); t.dik(13, 15+b, 4, 1, sac[1])
+            if orme: t.cizgi(9, 8+b, 9, 17+b, sac[1], 2); t.px(9, 18+b, KIZIL[3])
+            ek(t, b); t.cizgile(); k.append(t)
+        serit('tutsak_'+ad, k)
+    AK = ramp('4a4650', '77727e', 'a5a0aa', 'd0ccd2')
+    def tomar(t, b): t.dik(3, 17+b, 5, 9, KEMIK[2]); t.dik(2, 16+b, 7, 2, KEMIK[3]); t.dik(2, 26+b, 7, 2, KEMIK[1]); t.cizgi(4, 20+b, 6, 22+b, KIZIL[1]); t.px(5, 24+b, LAPIS[1])
+    def sepet(t, b): t.dik(20, 22+b, 7, 5, BRONZ[1]); t.dik(20, 22+b, 7, 1, BRONZ[2]); [t.px(x, y+b, c) for x, y, c in ((21, 20, ZEHIR[3]), (22, 21, ZEHIR[2]), (23, 19, ZEHIR[3]), (24, 21, KIZIL[3]), (25, 20, ZEHIR[2]))]; t.dik(9, 4+b, 11, 2, KEMIK[2])
+    def cekic(t, b): t.dik(11, 18+b, 7, 10, KIL[1]); t.dik(11, 18+b, 7, 1, KIL[2]); t.dik(22, 14+b, 2, 14, KIL[2]); t.dik(20, 11+b, 6, 4, TAS[2]); t.dik(20, 11+b, 6, 1, TAS[3])
+    def saz(t, b): t.elips(11, 23+b, 4, 3.4, KIL); t.cizgi(14, 21+b, 23, 14+b, KIL[2], 2); t.px(11, 23+b, CIZGI); t.cizgi(11, 23+b, 22, 14+b, KEMIK[3]); t.dik(18, 3+b, 2, 3, KIZIL[3])
+    kisi('haritaci', LAPIS, AK, tomar, sakal=True); kisi('otaci', ZEHIR, SACR, sepet)
+    kisi('demirci', TAS, KIL, cekic, orme=True); kisi('ozan', KIZIL, SAC, saz)
+    t = Tuval(34, 44)                                                     # kafes: ön parmaklık, arası boş
+    for x in (3, 28): t.dik(x, 8, 2, 31, TAS[1]); t.dik(x, 8, 1, 31, TAS[3])
+    ince = Tuval(34, 44); [ince.dik(x, 9, 1, 29, TAS[3]) for x in (9, 23)]      # yüz görünsün: ince ve çizgisiz
+    t.dik(2, 6, 29, 3, TAS[2]); t.dik(2, 6, 29, 1, TAS[3]); t.dik(2, 38, 29, 3, TAS[1]); t.dik(2, 38, 29, 1, TAS[2]); t.dik(15, 1, 3, 5, TAS[2])
+    t.dik(26, 22, 6, 6, BRONZ[1]); t.dik(26, 22, 6, 1, BRONZ[3]); t.dik(28, 24, 1, 3, CIZGI); t.cizgile()
+    m = (ince.a[:, :, 3] > 0) & (t.a[:, :, 3] == 0); t.a[m] = ince.a[m]; serit('kafes', [t])
+    k = []
+    for i in range(2):                                                    # zincirli sandık: kara tahta, kızıl kakma, göz gibi kilit
+        t = Tuval(28, 26); t.dik(3, 13, 22, 11, GECE[1]); t.dik(3, 17, 22, 1, GECE[0]); t.dik(3, 21, 22, 1, GECE[0])
+        if i: t.dik(3, 3, 22, 6, GECE[2]); t.dik(5, 5, 18, 3, KIZIL[0]); t.dik(4, 9, 20, 4, CIZGI); t.dik(8, 11, 4, 2, KIZIL[2]); t.dik(16, 11, 4, 2, KIZIL[1])
+        else: t.dik(3, 7, 22, 7, GECE[2]); t.dik(4, 6, 20, 1, GECE[3])
+        for x in (3, 23): t.dik(x, 3 if i else 7, 2, 6 if i else 17, KIZIL[1]); t.dik(x, 13, 2, 11, KIZIL[1])
+        if i: t.cizgi(4, 23, 10, 24, TAS[2]); t.cizgi(18, 24, 24, 23, TAS[2])
+        else:
+            for j in range(11):
+                for y in (8+j*1.3, 21-j*1.3): t.px(4+j*2, y, TAS[3 if j % 2 else 1]); t.px(5+j*2, y, TAS[2])
+            t.elips(14, 14.5, 3.6, 3.2, KIZIL); t.dik(14, 13, 1, 4, CIZGI); t.px(13, 13, h('ffd0c0'))
+        t.cizgile(); k.append(t)
+    serit('lanetli', k); k = []
+    for i in range(2):                                                    # iz: kazınmış taş, dibinde söndürülmüş mum
+        t = Tuval(24, 30); t.cokgen([(5, 26), (4, 10), (7, 5), (13, 3), (18, 6), (20, 12), (19, 26)], TAS)
+        for y, a, b in ((9, 8, 15), (12, 7, 17), (15, 7, 13), (18, 8, 17), (21, 7, 14)):
+            for x in range(a, b): (x*7+y) % 5 and t.px(x, y, HAYAL[3] if not i else TAS[0])
+        t.dik(3, 25, 18, 3, TAS[1]); t.dik(3, 25, 18, 1, TAS[2]); t.dik(19, 21, 3, 5, KEMIK[3]); t.dik(19, 24, 3, 2, KEMIK[2]); t.px(20, 20, CIZGI); t.cizgile(); k.append(t)
+    serit('iz', k)
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for i, b in enumerate(BASLAR): karakter('oyuncu_%d' % i, oyuncu(b), ek=oyuncu_ek)
@@ -1063,6 +1110,6 @@ if __name__ == '__main__':
     karakter('kurt', kurt, 28)
     for y in (kok, tasci, emici, yansi, davulcu): karakter(y.__name__, y)
     karakter('agci', agci, 28); karakter('kanat', kanat, 28); karakter('yigin', yigin, 32, 28); engel()
-    bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik(); kahve(); ot(); esyalar()
+    bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik(); kahve(); ot(); esyalar(); karsilasma()
     im = Image.open(os.path.join(CIKIS, 'oyuncu_0.png')).crop((0, 0, 24, 24)); t = Image.new('RGBA', (32, 32), h('1a1013')); t.alpha_composite(im, (4, 4))
     # simge.png artık tools/marka_uret.py'den gelir

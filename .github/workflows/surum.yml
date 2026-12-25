@@ -28,6 +28,7 @@ jobs:
           - { ad: dusmanlar, arg: "--audio-driver Dummy --fixed-fps 60 -- --dusmanlar" }
           - { ad: devinim, arg: "--audio-driver Dummy --fixed-fps 60 -- --devinim" }
           - { ad: doseme, arg: "--audio-driver Dummy --fixed-fps 60 -- --doseme" }
+          - { ad: karsilasma, arg: "--audio-driver Dummy --fixed-fps 60 -- --karsilasma" }
           - { ad: duello, arg: "--audio-driver Dummy -- --duello" }
           - { ad: bolgeler, arg: "--audio-driver Dummy --fixed-fps 60 -- --bolgeler" }
           - { ad: bosslar, arg: "--audio-driver Dummy --fixed-fps 60 -- --bosslar" }

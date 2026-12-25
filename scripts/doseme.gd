@@ -212,5 +212,5 @@ static func gizli(z: Zindan) -> void:
 			var c: Array[Vector2i] = []
 			for yy in range(ic.position.y, ic.end.y): for xx in range(ic.position.x, ic.end.x): c.append(Vector2i(xx, yy))
 			for yy in range(ic.end.y, h.y): for xx: int in [h.x, h.x + 1]: c.append(Vector2i(xx, yy))
-			z.gizli = {kapi = h + Vector2i.UP, alan = ic, hucre = c, acik = false}
+			z.gizli = {kapi = h + Vector2i.UP, alan = ic, hucre = c, acik = false, oda = i}
 			return

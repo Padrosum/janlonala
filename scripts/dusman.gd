@@ -90,16 +90,19 @@ func kur(d: Dunya, ne: String, el_it: bool) -> void:
 	tur = ne
 	elit = el_it
 
+## Av laneti; lanetli sandık açılınca uyuyanlara da işler.
+func avla() -> void:
+	v = v.duplicate()
+	v.hazir /= 1.2
+	v.hiz *= 1.2
+
 func _ready() -> void:
 	add_to_group("dusman")
 	v = TUR[tur]
 	if Kit.mobil:                       # dokunmatikte tepki payı
 		v = v.duplicate()
 		v.hazir *= 1.2
-	if "av" in Oyun.lanetler:
-		v = v.duplicate()
-		v.hazir /= 1.2
-		v.hiz *= 1.2
+	if "av" in Oyun.lanetler: avla()
 	if kucuk:
 		v = v.duplicate()
 		v.merge({can = v.can * 0.35, hasar = v.hasar * 0.6, hiz = v.hiz * 2.0, ruh = v.ruh * 0.25, r = 6, denge = 14, olunce = "", hazir = v.hazir * 0.75}, true)

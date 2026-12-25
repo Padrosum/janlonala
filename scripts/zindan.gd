@@ -18,6 +18,7 @@ const HAVUZ := [
 	["kurbanci", "kurbanci", "kor", "galla", "rahip", "davulcu"],
 	["dusmus", "dusmus", "golge", "golge", "rahip", "galla", "kanat", "kanat"],
 ]
+const LANETLI_SANS := 0.45         # kat başına lanetli sandık (ilk katta yok)
 const TEK := ["emici", "davulcu", "yansi", "agci", "yigin"]      # bir odada en çok bir tane
 const ELIT := ["asker", "korkuluk", "kurt", "melez", "galla", "cirak", "galla", "dusmus"]
 
@@ -41,6 +42,9 @@ var sis_hucre := Vector2i.ZERO     # boss kapısı
 var sis_dikey := false             # kapı dikey bir çizgi mi (yandan giriş)
 var boss_oda := -1                 # son oda: boss ya da "inis"
 var bosslu := true
+var tutsak := Vector2i(-1, -1)     # Karsilasma: kafesin, lanetli sandığın ve izin yeri; -1 ise yok
+var lanetli := Vector2i(-1, -1)
+var iz := Vector2i(-1, -1)
 var pusu_oda := -1                 # içine girilince kapıları kapanan oda
 var pusu_dalga: Array = []         # [[tür, ...], [tür, ...]]
 var bolge := 0
@@ -63,6 +67,7 @@ static func uret(tohum: int, kat: int, bolge := -1) -> Zindan:
 	for h: Vector2i in z.yol:                    # koridorlar da çıplak kalmasın
 		if z._r.randf() < 0.05 and z.oda_bul(h) < 0: Doseme.ser(z, Doseme.BOLGE[z.bolge][1][z._r.randi_range(0, 1)], h)
 	Doseme.gizli(z)
+	z._karsilasma(kat)
 	return z
 
 ## Boss Geçidi: küçük bir giriş ve üstünde boss arenası.
@@ -329,3 +334,20 @@ func _dusman(o: Dictionary, tur: String, elit: bool) -> void:
 	var h := _bos(o, "dusman", 2)
 	if h.x >= 0:
 		dusmanlar.append({tur = tur, hucre = h, elit = elit})
+
+## İçerik bittikten sonra çağrılır: zindanın kalanı aynı tohumda değişmesin.
+func _karsilasma(kat: int) -> void:
+	var aday := range(1, odalar.size()).filter(func(i): return odalar[i].tur == "savas" and i != pusu_oda)
+	aday.sort_custom(func(a, b): return odalar[a].uzak > odalar[b].uzak)
+	if not bosslu: tutsak = _yer(aday)
+	if kat > 0 and _r.randf() < LANETLI_SANS: lanetli = _yer(aday)
+	aday.reverse()                                            # iz girişe yakın: ipucu işe yarasın
+	var baska := aday.filter(func(i): return i != gizli.get("oda", -1))
+	iz = _yer(baska if not baska.is_empty() else range(odalar.size()).filter(func(i): return odalar[i].tur == "me"))
+
+## Adayların ilk uygun odasında boş bir yer; oda listeden düşer.
+func _yer(aday: Array) -> Vector2i:
+	while not aday.is_empty():
+		var h := _bos(odalar[aday.pop_front()], "nesne", 3)
+		if h.x >= 0: return h
+	return Vector2i(-1, -1)

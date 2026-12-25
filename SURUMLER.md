@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0
+- Captives: four people followed the voice down the well before you. Clear the room, break the lock, and they move to the Threshold, each with a small lasting gift.
+- Chained chests: something good inside, and a curse on the lid. You see the curse before you choose. It lifts when you leave the floor.
+- Traces: every floor holds a line left by someone who came before you, and a hint of where its sealed chamber lies. The Book keeps the ones you have read.
+- Five new duel arenas: the Court of Dawn, the Still Water, the Broken Bridge, the Silent Library and the Ring of Sand. They are symmetrical, so nobody starts in the worse corner. Arrows and spells fly over water and the abyss; you cannot walk there.
+- Fixed: in duels the eight boss arenas were missing their painted floors and large scenery, which left invisible obstacles.
+
+For a duel both players need version 1.5.0. It installs over 1.4.0 and keeps your saves.
+
+Known limits: the duel has not been tested yet by two people in different homes. The effect of the new gifts and curses on balance has not been measured. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 1.4.0
 - Duel: fight a friend over the internet in one of the boss arenas. One creates a room and gets a five-character code, the other joins with it (main menu, Duel). Both have 100 health, one flask and a plain weapon of their choice, so nobody's save gives an edge. The first to win two rounds wins, and you can ask for a rematch. Saves are not touched.
 - A red ring marks your opponent. Whether you dodged is decided on your own screen.

@@ -33,6 +33,7 @@ func _ready() -> void:
 	if Oyun.arg.has("bosslar"): add_child(load("res://tests/bosslar.gd").new())
 	if Oyun.arg.has("bolgeler"): add_child(load("res://tests/bolgeler.gd").new())
 	if Oyun.arg.has("doseme"): add_child(load("res://tests/doseme.gd").new())
+	if Oyun.arg.has("karsilasma"): add_child(load("res://tests/karsilasma.gd").new())
 	if Oyun.arg.has("duello"): add_child(load("res://tests/duello.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
 
@@ -173,6 +174,7 @@ func sonraki_kat() -> void:
 			arayuz.zafer_paneli(), Color("f0e4c3"))
 	else:
 		_gec(func():
+			Oyun.kat_laneti_kalk()
 			Oyun.kat += 1
 			Oyun.yeni_tohum()
 			_kur(false))

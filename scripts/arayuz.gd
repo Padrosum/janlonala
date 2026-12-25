@@ -174,7 +174,7 @@ func _ciz() -> void:
 	for i in ilk.size():
 		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + i * (28 if Kit.mobil else 24)), ilk[i], Kit.boyu(24), Color("6a8fe0"))
 	for i in Oyun.lanetler.size():
-		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + (ilk.size() + i) * (28 if Kit.mobil else 24)), Dil.c(Oyun.LANETLER[Oyun.lanetler[i]].ad), Kit.boyu(24), Kit.KIZIL)
+		_yazi(Vector2(sol + 34, (222 if Kit.mobil else 172) + (ilk.size() + i) * (28 if Kit.mobil else 24)), Dil.c(Oyun.LANETLER[Oyun.lanetler[i]].ad) + (Dil.c("  (this floor)") if Oyun.lanetler[i] == Oyun.kat_laneti else ""), Kit.boyu(24), Kit.KIZIL)
 	for i in _bildiri.size():
 		var bi := _bildiri[i]
 		_yazi(Vector2(orta, (530 if Kit.mobil else 590) - (_bildiri.size() - 1 - i) * 34), bi.yazi, 32, Color(bi.renk, minf(1, (3.5 - bi.t) * 2)), true)
@@ -249,6 +249,7 @@ func _harita() -> void:
 		var renk: Color = {boss = Color("a32c33"), inis = Color("7a4a2a"), ocak = Color("d9801e"), me = Color("3452b4")}.get(a.tur, Color("8f7d6c"))
 		cizim.draw_rect(Rect2(bas + Vector2(a.alan.position) * o, Vector2(a.alan.size) * o), renk if gor else Color("3a3238"))
 	if z.gizli.get("acik", false): cizim.draw_rect(Rect2(bas + Vector2(z.gizli.alan.position) * o, Vector2(z.gizli.alan.size) * o), Color("f3cf72"))
+	elif not z.gizli.is_empty() and dunya.iz_okundu and "haritaci" in Oyun.kurtarilan: cizim.draw_rect(Rect2(bas + Vector2(z.gizli.alan.position) * o, Vector2(z.gizli.alan.size) * o), Color("f3cf72"), false, 2)
 	# çıkış (yukarı, açık) ve iniş (aşağı, turuncu); kat bitince büyür ve yanıp söner
 	if Oyun.gecit:
 		_yazi(Vector2(sag - 130, bas.y + z.y * o + 36), "%d / 8   %s" % [Oyun.gecit_boss(true), Oyun.sure_yaz(Oyun.gecit_sure)], 30, Kit.ALTIN, true)
@@ -355,6 +356,20 @@ func ilke_paneli(sonra: Callable) -> void:
 				sonra.call()))
 	if dolu: s.append({ad = Dil.c("Keep what you carry"), alt = Dil.c("The tablet falls silent"), sec = sonra})
 	panel_ac(Dil.c("FIRST PRINCIPLE"), Dil.c("You carry %d. To take a new one you must let one go.") % Oyun.ILKE_TOPLAM if dolu else Dil.c("The one who thinks becomes what is thought. It stays with you for this descent."), s, true, false)
+
+## Lanet önceden görünür, ganimet görünmez.
+func lanetli_paneli(n: Nesne) -> void:
+	var l: Dictionary = Oyun.LANETLER[Karsilasma.lanet(dunya)]
+	panel_ac(Dil.c("THE CHAINED CHEST"), Dil.c("Something good is inside, and something else is holding the lid.\n\n%s: %s\nIt lasts until you leave this floor. While it lasts you gain 20%% more souls.") % [Dil.c(l.ad), Dil.c(l.aciklama)], [
+		{ad = Dil.c("Leave it closed"), sec = func(): pass}, {ad = Dil.c("Open it"), alt = Dil.c("A strong find, and ash"), sec = n.lanetli_ac}])
+
+func iz_paneli() -> void:
+	var no := Oyun.parca_no()
+	if no not in Oyun.izler: Oyun.izler.append(no)
+	dunya.iz_okundu = true
+	Ses.cal("me", -10)
+	var yon := Karsilasma.yon(dunya.z)
+	panel_ac(Dil.c("A TRACE"), Dil.c(Karsilasma.IZ[no]) + ("\n\n" + Dil.c("Lower down, in another hand: they walled up a room, to the %s of here.") % Dil.c(yon) if yon != "" else ""), [{ad = Dil.c("Leave"), sec = func(): pass}])
 
 func _ilke_birak(yeni: String, sonra: Callable) -> void:
 	var s: Array = []
