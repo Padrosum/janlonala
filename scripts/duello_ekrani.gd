@@ -88,7 +88,7 @@ func _baglan(kur: bool, kod: String) -> void:
 	add_child(ag)
 	ag.acildi.connect(func(): _bekle(kod))
 	ag.eslesti.connect(_eslesti)
-	ag.koptu.connect(func(neden: String): _giris({yok = Dil.c("No room with that code."), dolu = Dil.c("That room is full."), gitti = Dil.c("Your opponent left or the connection was lost.")}.get(neden, Dil.c("The server could not be reached."))))
+	ag.koptu.connect(func(neden: String): _giris({yok = Dil.c("No room with that code."), dolu = Dil.c("That room is full."), sure = Dil.c("No one came, so the room was closed."), gitti = Dil.c("Your opponent left or the connection was lost.")}.get(neden, Dil.c("The server could not be reached."))))
 	Kit.bosalt(_sag)
 	for k in _tus: _tus[k].disabled = true
 	_not(Dil.c("Connecting..."), Kit.KEMIK)

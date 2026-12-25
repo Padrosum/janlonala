@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+- Duel: fight a friend over the internet in one of the boss arenas. One creates a room and gets a five-character code, the other joins with it (main menu, Duel). Both have 100 health, one flask and a plain weapon of their choice, so nobody's save gives an edge. The first to win two rounds wins, and you can ask for a rematch. Saves are not touched.
+- A red ring marks your opponent. Whether you dodged is decided on your own screen.
+- Dungeons are furnished. Every region has its own props, and there are seven kinds of themed rooms with low walls.
+- Things to break and use: oil jars, cracked pillars, chandeliers and barricades.
+- Every floor hides a sealed chamber with a chest behind a cracked wall.
+
+Both players need version 1.4.0. The duel uses a small relay server, which passes messages between the two games and does not store them. The Android build now asks for internet access, used only for the duel. It installs over 1.3.0 and keeps your saves.
+
+Known limits: the duel has been tested with two copies of the game on one computer, not yet by two people in different homes. It has basic checks against cheating, not full protection. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 1.3.0
 - Every creature now moves with its whole body. You, all 27 kinds of enemies and the eight bosses wind up, lunge, recoil and fall, where before mostly the colour changed.
 - Attacks are easier to read. A wolf crouches before it leaps, a giant leans back under its hammer, the Root bursts out of the ground.

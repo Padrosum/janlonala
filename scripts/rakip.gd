@@ -11,6 +11,9 @@ var donuk := 0.0
 var _hedef := Vector2.ZERO
 var _hiz := Vector2.ZERO
 var _yas := 0.0
+var _son_saldiri := -10000         # ms
+var en_hasar := 0.0                # silahının tek vuruşta verebileceği en çok hasar
+var en_uzak := 0.0
 
 func _ready() -> void:
 	add_to_group("dusman")
@@ -21,6 +24,16 @@ func _ready() -> void:
 	silah_s.frame = silah().kare
 	can = 100.0
 	can_en = 100.0
+	var s := silah()
+	var carpan: float = s.agir[1]
+	for k in s.kombo: carpan = maxf(carpan, k[1])
+	en_hasar = s.hasar * carpan * 1.08 * 2.0 * 1.15 * Duello.HASAR              # sapma, kritik, silahın kendi payı
+	var firlar: bool = s.agir[0] == "dalga" or s.kombo[0][0] in UZAKTAN or s.agir[0] in UZAKTAN
+	en_uzak = maxf(s.menzil * 1.15, 185.0) + 130.0 if firlar else s.menzil * 1.75 + 90.0          # pay: gecikme ve yürüyüş
+
+## Hileye karşı kaba denetim: az önce saldırmış ve silahının yetişeceği yerde olmalı.
+func vurabilir(p: Vector2) -> bool:
+	return Time.get_ticks_msec() - _son_saldiri < 3000 and _hedef.distance_to(p) < en_uzak
 
 func _unhandled_input(_o: InputEvent) -> void: pass
 func silah() -> Dictionary: return Esya.SILAH[silah_ad]
@@ -49,6 +62,7 @@ func durum_al(p: Vector2, h: Vector2, aci: float, d: int, c: float) -> void:
 	elif d == D.SERSEM: dev.vur(-0.2)
 
 func saldiri_al(bicim: String, hizi: float, agir_: bool, aci: float, isaret: float) -> void:
+	_son_saldiri = Time.get_ticks_msec()
 	if oldu: return
 	adim = [bicim, 1.0, hizi]
 	agir = agir_

@@ -18,6 +18,7 @@ var rakip: Rakip
 var rakip_isim := ""
 var durum := TANISMA
 var skor := [0, 0]                 # ben, rakip
+var red := 0                       # akla uymadığı için sayılmayan vuruşlar
 var _bilgi := {}
 var _hazir := [false, false]
 var _oldu := [false, false]
@@ -95,7 +96,10 @@ func _dovus(m: Array) -> void:
 		"s": if m.size() > 1 and m[1] is String and m[1] in BICIM: rakip.saldiri_al(m[1], _s(m, 2, 0.5, 3), bool(_s(m, 3)), _s(m, 4), signf(_s(m, 5) + 0.01))
 		"v":
 			if durum != DOVUS or o.oldu: return
-			var n := _s(m, 1, 0, 80)
+			if not rakip.vurabilir(o.position):
+				red += 1
+				return
+			var n := _s(m, 1, 0, rakip.en_hasar)
 			var itme := Vector2(_s(m, 2), _s(m, 3)).limit_length(500)
 			var kacti := o.durum == Oyuncu.D.YUVARLAN
 			var tuttu := o.hasar_al(n, o.merkez() - (itme.normalized() if itme != Vector2.ZERO else rakip.position.direction_to(o.position)) * 20.0, itme.length())

@@ -5,7 +5,7 @@ extends Node
 signal acildi                      # oda kuruldu, rakip bekleniyor
 signal eslesti
 signal geldi(m: Array)
-signal koptu(neden: String)        # yok, dolu, gitti, sunucu
+signal koptu(neden: String)        # yok, dolu, gitti, sure, sunucu
 
 const SUNUCU := "wss://janlonala-duello.padrosozel.workers.dev"      # boşsa ekranda adres sorulur; --sunucu=ws://... bunu ezer
 const HARF := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -79,7 +79,7 @@ func _process(_d: float) -> void:
 	if _s == null: return
 	if _s.get_ready_state() == WebSocketPeer.STATE_CLOSED:
 		var neden := _s.get_close_reason()
-		_bitir(neden if neden in ["yok", "dolu", "gitti"] else "gitti" if bagli else "sunucu")
+		_bitir(neden if neden in ["yok", "dolu", "gitti", "sure"] else "gitti" if bagli else "sunucu")
 	elif simdi - _son > SUS and (bagli or _s.get_ready_state() == WebSocketPeer.STATE_CONNECTING): _bitir("gitti" if bagli else "sunucu")
 	elif bagli and simdi - _nabiz > 1500:
 		_nabiz = simdi

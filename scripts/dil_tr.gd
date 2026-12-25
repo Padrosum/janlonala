@@ -639,6 +639,7 @@ const M := {
 	"A code has five letters or digits.": "Kod beş harf ya da rakamdır.",
 	"No room with that code.": "Bu kodla açık oda yok.",
 	"That room is full.": "Bu oda dolu.",
+	"No one came, so the room was closed.": "Kimse gelmediği için oda kapandı.",
 	"The server could not be reached.": "Sunucuya ulaşılamadı.",
 	"Connecting...": "Bağlanıyor...",
 	"Give this code to your friend": "Bu kodu arkadaşına ver",

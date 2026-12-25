@@ -1,8 +1,10 @@
 // Düello odası: iki oyuncuyu eşleştirir, birinin yazdığını öbürüne aynen geçirir. Oyunun kurallarını bilmez.
-// Sunucunun kendi sözleri "!" ile başlar: !bekle !basla. Kapatma nedeni kapanış çerçevesindedir: yok, dolu, gitti
+// Sunucunun kendi sözleri "!" ile başlar: !bekle !basla. Kapatma nedeni kapanış çerçevesindedir: yok, dolu, gitti, sure
 // (ayrı ileti olsaydı hemen ardından gelen kapanış yüzünden okunmadan kaybolabilirdi).
 export const EN_BOY = 1024;            // bir iletinin en çok karakteri
 export const HIZ = 600;                // 10 saniyede en çok ileti (oyun ~300 yollar; takılan bağlantı açılınca birikenler topluca gelir)
+export const BEKLE = 5 * 60e3;          // rakip gelmezse oda kapanır
+export const MAC = 60 * 60e3;           // unutulan maç da sunucuyu açık tutmasın
 export const kodUygun = (k) => /^[A-HJ-NP-Z2-9]{5}$/.test(k);
 
 export class Oda {
@@ -14,6 +16,8 @@ export class Oda {
     const neden = rol === "kur" ? (this.uye[0] && "dolu") : !this.uye[0] ? "yok" : this.uye[1] && "dolu";
     if (neden) { soket.close(neden); return false; }
     this.uye[yer] = soket;
+    clearTimeout(this.sure);
+    this.sure = setTimeout(() => this.dagit("sure"), yer ? MAC : BEKLE);
     if (yer === 0) soket.send("!bekle");
     else for (const u of this.uye) u.send("!basla");
     return true;
@@ -32,9 +36,15 @@ export class Oda {
   cik(soket) {
     const yer = this.uye.indexOf(soket);
     if (yer < 0) return;
-    const obur = this.uye[1 - yer];
+    this.uye[yer] = null;
+    this.dagit("gitti");
+  }
+
+  dagit(neden) {
+    const kalan = this.uye;
     this.uye = [null, null];
     this.sayac.clear();
-    if (obur) obur.close("gitti");
+    clearTimeout(this.sure);
+    for (const u of kalan) u?.close(neden);
   }
 }

@@ -84,6 +84,13 @@ func _bitti(neden: String) -> void:
 	get_tree().quit(1 if hata else 0)
 
 func _iste(x: Dictionary) -> void: _d().ag.yolla(["emir", x])
+## Eşin denetiminden geçecek vuruş: yakına gel, savur, vur.
+func _vur(n: float) -> void:
+	ana.dunya.oyuncu.position = _d().rakip.position + Vector2(-24, 0)
+	await sn(0.15)
+	_d().ag.yolla(["s", "savur", 1.0, false, 0.0, 1])
+	_d().vurdum(n, Vector2(50, 0), false)
+
 func _rapor() -> Dictionary:
 	rapor = {}
 	_iste({rapor = true})
@@ -119,6 +126,7 @@ func _kurallar() -> void:
 	_iste({eylem = "yuvarlan"})
 	bak("rakip yuvarlanıyor görünüyor", await bekle(func(): return r.durum == Oyuncu.D.YUVARLAN, 2))
 	var c: float = p.can
+	_d().ag.yolla(["s", "savur", 1.0, false, 0.0, 1])
 	_d().vurdum(40, Vector2(50, 0), false)
 	await sn(0.4)
 	p = await _rapor()
@@ -132,7 +140,25 @@ func _kurallar() -> void:
 	var can := Oyun.can
 	_iste({bozuk = true})
 	await sn(0.8)
-	bak("bozuk iletiler oyunu düşürmedi, hasar sınırlı", _dovuste() and Oyun.can >= can - 81 and is_finite(r.position.x) and w.boss_alani.grow(30).has_point(r.position))
+	bak("bozuk iletiler oyunu düşürmedi, hasar sınırlı", _dovuste() and Oyun.can >= can - r.en_hasar - 1 and is_finite(r.position.x) and w.boss_alani.grow(30).has_point(r.position))
+	# hile: saldırmadan ya da uzaktan vurmak, abartılı hasar
+	await sn(3.1)
+	Oyun.can = 100
+	o.yenilmez = 0
+	var red := _d().red
+	_iste({hile = "saldırmadan"})
+	await sn(0.4)
+	bak("saldırmadan gelen vuruş sayılmaz", Oyun.can == 100 and _d().red == red + 1)
+	o.position = w.boss_alani.position + Vector2(30, 60) if r.position.x > w.boss_alani.get_center().x else Vector2(w.boss_alani.end.x - 30, w.boss_alani.position.y + 60)
+	await sn(0.2)
+	_iste({hile = "uzaktan"})
+	await sn(0.4)
+	bak("menzil dışından vuruş sayılmaz (%.0f > %.0f)" % [o.position.distance_to(r.position), r.en_uzak], Oyun.can == 100 and _d().red == red + 2)
+	o.position = r.position + Vector2(-40, 0)
+	await sn(0.2)
+	_iste({hile = "abartılı"})
+	await sn(0.4)
+	bak("abartılı hasar silahın sınırına iner", Oyun.can < 100 and Oyun.can >= 100 - r.en_hasar - 0.1)
 	# panel açıkken dokunulmaz değilim
 	ana.arayuz.duraklat_paneli()
 	Oyun.can = 100
@@ -179,8 +205,8 @@ func _kurallar() -> void:
 func _oldur() -> void:
 	for i in 14:
 		if not _dovuste(): break
-		_d().vurdum(200, Vector2(60, 0), false)
-		await sn(0.5)
+		await _vur(200)
+		await sn(0.4)
 	await bekle(func(): return _d().skor[0] + _d().skor[1] > 0 and _d().durum in [Duello.SONUC, Duello.BITTI], 4)
 	await sn(1.7)
 
@@ -207,9 +233,17 @@ func _emir(x: Dictionary) -> void:
 	if x.has("rapor"): d.ag.yolla(["rapor", {x = o.position.x, y = o.position.y, can = Oyun.can, skor = d.skor}])
 	elif x.has("bozuk"):
 		for m in [["d"], ["d", "x", null, [], {}], ["d", 1e30, -1e30, 1e30, 0, 0, 99, -5], ["s"], ["s", 5], ["s", "yokboyle"], ["s", "savur", 0, 1, 1e30, 0], ["v"], ["v", 1e9, 1e9, 1e9, 1], ["v", "çok"], ["y"], ["b", 3, 4], ["p", 1, 1], ["t"], ["m", 9], ["hiç"], ["h"]]: d.ag.yolla(m)
-	elif x.has("vur"): d.vurdum(x.vur, Vector2(-50, 0), false)
+	elif x.has("vur"):
+		d.ag.yolla(["s", "sapla", 1.0, false, 3.1, 1])
+		d.vurdum(x.vur, Vector2(-50, 0), false)
+	elif x.has("hile"):
+		if x.hile != "saldırmadan": d.ag.yolla(["s", "sapla", 1.0, false, 3.1, 1])
+		d.vurdum(9999, Vector2(-50, 0), false)
 	elif x.has("oldur"):
 		for i in 8:
+			o.position = d.rakip.position + Vector2(24, 0)
+			await sn(0.15)
+			d.ag.yolla(["s", "sapla", 1.0, false, 3.1, 1])
 			d.vurdum(200, Vector2(-60, 0), false)
 			await sn(0.5)
 	elif x.has("kendini"):
@@ -261,4 +295,5 @@ func _mac() -> void:
 			n += 1
 		await get_tree().process_frame
 	bak("maç sonuçlandı", _d() != null and _d().durum == Duello.BITTI and _d().skor.max() == Duello.HEDEF)
+	if _d(): bak("dürüst vuruşların hiçbiri reddedilmedi", _d().red == 0)
 	if _d(): print("MAC %s-%s skor %s raunt süreleri %s" % [Oyun.arg.get("silah1", "kilic"), Oyun.arg.get("silah2", "mizrak"), _d().skor, sureler])
