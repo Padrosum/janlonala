@@ -42,6 +42,7 @@ var _isik_doku: Texture2D = preload("res://assets/sprites/isik.png")
 
 func _ready() -> void:
 	if esik: _esik_kur()
+	elif Oyun.duello_harita >= 0: z = Zindan.uret_duello(Oyun.tohum, Oyun.kat_bilgi().harita)
 	elif Oyun.gecit: z = Zindan.uret_gecit(Oyun.tohum, Oyun.kat, Oyun.bolge())
 	else: z = Zindan.uret(Oyun.tohum, Oyun.kat, Oyun.bolge())
 	alt = Node2D.new()
@@ -165,7 +166,7 @@ func _yerlestir() -> void:
 			continue
 		if ad == "sutun": _sprite("sutun", 1, Vector2(0, -18), n)
 		elif ad == "bolme": _sprite("bolme", 9, Vector2(0, -12), n).frame = _karo_satir()
-		elif ad != "":
+		elif ad not in ["", "su"]:
 			var s := _sprite("arena/" + ad, 1, Vector2.ZERO, n)
 			s.offset.y = -s.texture.get_height() / 2.0 + 2
 			if ad == "kaya": kayalar[h] = n
@@ -201,8 +202,11 @@ func _yerlestir() -> void:
 	var bo: Dictionary = z.odalar[z.boss_oda]
 	boss_alani = Rect2(Vector2(bo.alan.position) * K, Vector2(bo.alan.size) * K)
 	if Oyun.duello:                                 # boss yok, kapı baştan kapalı
-		_sis_kur()
-		_sis_kapat()
+		arena = Arena.kur(self, null, bo, Oyun.kat_bilgi().get("boss", Oyun.kat_bilgi().get("tur", "")))
+		add_child(arena)
+		if Oyun.duello_harita < 0:
+			_sis_kur()
+			_sis_kapat()
 		return
 	if not z.bosslu: return
 	boss = preload("res://scenes/boss.tscn").instantiate()
@@ -211,7 +215,7 @@ func _yerlestir() -> void:
 	boss.position = _p(bo.orta) + (Vector2(0, -20) if z.sis_dikey else Vector2.ZERO)
 	varlik.add_child(boss)
 	isik_ekle(boss, Vector2(0, -20), Color("d06050"), 0.7, 1.3)
-	arena = Arena.kur(self, boss, bo)
+	arena = Arena.kur(self, boss, bo, boss.tur)
 	arena.kayalar = kayalar
 	add_child(arena)
 	_sis_kur()

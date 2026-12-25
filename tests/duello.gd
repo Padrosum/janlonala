@@ -2,6 +2,7 @@ extends "res://tests/akis.gd"
 ## Düello: iki ayrı oyun süreci, gerçek aracı sunucu (node). Gerçek zaman ister, --fixed-fps verme.
 ## godot --headless -- --duello            kurallar: bağlanma, konum, hasar, kaçış, bozuk ileti, raunt, beraberlik, yeniden, ayrılma
 ## Canlı sunucuyla: --duello --sunucu=wss://...
+## --harita=0..12 arenayı seçer (8 ve sonrası DuelloHarita). Görüntü (ekran ister): --duello=foto --foto2=/klasor
 ## godot --headless -- --duello=mac [--silah1=yay --silah2=gurz --gecikme=60 --can=25]     iki bot bir maç yapar
 
 var surec := []
@@ -34,6 +35,11 @@ func _kos() -> void:
 	if Oyun.arg.has("oda"):
 		await _es()
 		return
+	if Oyun.arg.duello == "foto":
+		await _fotolar()
+		return
+	_haritalar()
+	await _su()
 	var disari: bool = Oyun.arg.has("sunucu")           # --sunucu=wss://...: çalışan bir sunucuyu sına
 	if not disari: await _sunucu_ac()
 	var kod := Ag.yeni_kod()
@@ -59,6 +65,59 @@ func _kos() -> void:
 	if Oyun.arg.duello == "mac": await _mac()
 	else: await _kurallar()
 	_bitti("")
+
+## Bakışım, başlangıç yerleri ve her zeminin yürünerek ulaşılır oluşu.
+func _haritalar() -> void:
+	for b in DuelloHarita.HARITA:
+		var m: Array = b.harita
+		var z := Zindan.uret_duello(1, m)
+		var o: Dictionary = z.odalar[0]
+		var ters := m.duplicate()
+		ters.reverse()
+		var acik := 0
+		for h in z.g * z.y: if z.yurunur(Vector2i(h % z.g, h / z.g)) and not z._dolu.get(Vector2i(h % z.g, h / z.g), "") in ["su", "sutun"]: acik += 1
+		var gor := {}
+		var sira: Array = [o.orta + Vector2i(-7, 0)]
+		while not sira.is_empty():
+			var h: Vector2i = sira.pop_back()
+			if gor.has(h) or not z.yurunur(h) or z._dolu.get(h, "") in ["su", "sutun"]: continue
+			gor[h] = true
+			for y in Zindan.YONLER: sira.append(h + y)
+		bak("%s: bakışımlı, başlangıçlar boş, her yer ulaşılır" % b.tur, m == ters and m.all(func(s): return s == s.reverse() and s.length() == m[0].length()) and gor.has(o.orta + Vector2i(7, 0)) and gor.size() == acik)
+
+## Su yürüyeni durdurur, oku geçirir.
+func _su() -> void:
+	Oyun.duelloya_gir("yay", Oyun.KATLAR.size() + 1, 1)
+	ana.arayuz.kapat()
+	ana._kur(false)
+	var w: Dunya = ana.dunya
+	var orta := w.boss_alani.get_center()
+	w.oyuncu.position = orta + Vector2(-80, 0)
+	w.oyuncu.bot = func(_o): return {yon = Vector2.RIGHT, nisan = Vector2(50, 0), eylem = ""}
+	var m := w.mermi(orta + Vector2(-80, 0), Vector2(200, 0), 1, "ok", true)
+	var en := [-INF]
+	m.tree_exiting.connect(func(): en[0] = m.position.x)
+	await sn(1.6)
+	bak("su yürüyeni durdurur", w.oyuncu.position.x < orta.x - 50 and w.oyuncu.position.x > orta.x - 75)
+	bak("ok suyun üstünden geçer", (m.position.x if is_instance_valid(m) else en[0]) > orta.x + 70)
+	Oyun.duellodan_cik()
+	ana.ana_menu()
+
+func _fotolar() -> void:
+	for i in Duello.harita_sayisi():
+		ana.arayuz.kapat()
+		Oyun.duelloya_gir("kilic", i, 1)
+		ana._kur(false)
+		var w: Dunya = ana.dunya
+		w.oyuncu.position = w.boss_alani.get_center() + Vector2(-112, 0)
+		w.oyuncu.bot = func(_o): return {yon = Vector2.ZERO, nisan = Vector2(50, 0), eylem = ""}
+		w.set_physics_process(false)
+		w.set_process(false)
+		await sn(0.6)
+		w.kamera.position = w.boss_alani.get_center()
+		await sn(0.2)
+		get_viewport().get_texture().get_image().save_png("%s/%02d-%s.png" % [foto, i, w.arena.tur])
+	get_tree().quit()
 
 func _sunucu_ac() -> void:
 	var port := 20000 + OS.get_process_id() % 20000
@@ -114,10 +173,11 @@ func _kurallar() -> void:
 	var p := await _rapor()
 	bak("rakibin yürüyüşü görünüyor", r.position.x < x - 30 and r.position.distance_to(Vector2(p.x, p.y)) < 3)
 	# gerçek kılıç darbesi
-	o.position = r.position + Vector2(-24, 0)
-	o.bot = func(_o): return {yon = Vector2.ZERO, nisan = Vector2(50, 0), eylem = "hafif"}
+	var yan := 1 if [-12, -24].any(func(x): return w.duvar_mi(r.position + Vector2(x, 0))) else -1      # solunda heykel olabilir
+	o.position = r.position + Vector2(24 * yan, 0)
+	o.bot = func(_o): return {yon = Vector2.ZERO, nisan = Vector2(-50 * yan, 0), eylem = "hafif"}
 	await sn(0.35)
-	o.bot = func(_o): return {yon = Vector2.ZERO, nisan = Vector2(50, 0), eylem = ""}
+	o.bot = func(_o): return {yon = Vector2.ZERO, nisan = Vector2(-50 * yan, 0), eylem = ""}
 	await sn(0.4)
 	p = await _rapor()
 	bak("darbe işledi, iki taraf aynı canı görüyor (%.0f)" % p.can, p.can < 100 and absf(r.can - p.can) < 0.2)

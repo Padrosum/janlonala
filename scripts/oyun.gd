@@ -113,6 +113,7 @@ var gecit_sure := 0.0
 var gecit_dur := false           # son boss düşünce süre durur
 var iniste := false
 var duello := false              # iki kişilik maç: herkes eşit, kayda dokunulmaz (Duello)
+var duello_harita := -1          # DuelloHarita sırası; -1 ise bir boss arenası
 var _duello_silah := {}
 var kat := 0
 var tohum := 0
@@ -387,7 +388,7 @@ func _sirala() -> void:
 		while sira == range(KATLAR.size()): sira.shuffle()
 
 func bolge(k := kat) -> int: return k / 2 if gecit else sira[k / 2]
-func kat_bilgi(k := kat) -> Dictionary: return KATLAR[bolge(k)]
+func kat_bilgi(k := kat) -> Dictionary: return DuelloHarita.HARITA[duello_harita] if duello_harita >= 0 else KATLAR[bolge(k)]
 func kat_alt(k := kat) -> String: return Dil.c(kat_bilgi(k).alt2 if k % 2 else kat_bilgi(k).alt)
 func boss_kati(k := kat) -> bool: return k % 2 == 1
 func son_kat() -> bool: return kat >= KAT_SAYISI - 1
@@ -465,12 +466,14 @@ func gecide_basla() -> void:
 	can = can_max()
 	yeni_tohum()
 
-func duelloya_gir(silah_: String, bolge_: int, tohum_: int) -> void:
+## harita_: önce sekiz boss arenası, sonra DuelloHarita.
+func duelloya_gir(silah_: String, harita_: int, tohum_: int) -> void:
 	yuklu = false
 	duello = true
 	gecit = true                     # yalnız boss arenası kurulsun
 	iniste = true
-	kat = bolge_ * 2 + 1
+	duello_harita = harita_ - KATLAR.size() if harita_ >= KATLAR.size() else -1
+	kat = harita_ * 2 + 1 if duello_harita < 0 else 1
 	tohum = tohum_
 	ilkeler = []
 	lanetler = []
@@ -482,6 +485,7 @@ func duelloya_gir(silah_: String, bolge_: int, tohum_: int) -> void:
 
 func duellodan_cik() -> void:
 	duello = false
+	duello_harita = -1
 	gecit = false
 	iniste = false
 	hesapla()

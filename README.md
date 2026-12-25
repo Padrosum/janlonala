@@ -67,7 +67,7 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 
 ## Duel
 
-Two players fight each other in one of the boss arenas (main menu → Duel). One creates a room and gets a five-character code, the other joins with it. Both fight with equal strength: 100 health, one flask and a plain weapon of their choice. The first to win two rounds wins; if both fall at the same moment the round is a draw. Saves are not touched.
+Two players fight each other in one of the eight boss arenas or five symmetrical duel arenas (main menu → Duel). One creates a room and gets a five-character code, the other joins with it. Both fight with equal strength: 100 health, one flask and a plain weapon of their choice. The first to win two rounds wins; if both fall at the same moment the round is a draw. Saves are not touched.
 
 The two games talk through a small relay in `sunucu/` that only pairs the players and passes messages along:
 

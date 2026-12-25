@@ -3,8 +3,8 @@ extends RefCounted
 ## Boss odalarının haritaları, Oyun.KATLAR sırasıyla. Zindan üretici de okur; bu yüzden autoload kullanmaz.
 
 const BOY := Vector2i(20, 15)
-## Harita: # duvar, . zemin, X büyük dekorun gövdesi, küçük harfler DEKOR.
-const DEKOR := {o = "kaya", a = "kara_agac", s = "kirik_sutun", y = "yigin", r = "dikilitas", c = "sutun", X = ""}
+## Harita: # duvar, . zemin, X büyük dekorun gövdesi, küçük harfler DEKOR, ~ üstünden mermi geçen engel (DuelloHarita).
+const DEKOR := {o = "kaya", a = "kara_agac", s = "kirik_sutun", y = "yigin", r = "dikilitas", c = "sutun", X = "", b = "cit", k = "raf", h = "heykel", m = "samdan", "~" = "su"}
 const HARITA := [
 	["######........######", "####............####", "###......XX......###", "##.......XX.......##", "#..................#", "....................", "....................", "....................",
 	 "....................", "....................", "#..................#", "##................##", "###..............###", "####............####", "######........######"],

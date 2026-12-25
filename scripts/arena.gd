@@ -13,6 +13,12 @@ const BILGI := {
 	azazel = {ad = "THE CIRCLE OF THE LESSON", ipucu = "Stand on the burning seal and break it", tane = [Color("c5b0ff"), 22, 5.0, -16.0], isik = [[Vector2(168, 120), Color("9a7af0"), 0.7, 1.8]]},
 	baal = {ad = "THE MOUTH OF THE HEARTH", ipucu = "The grates breathe in turn", buyuk = ["ocak_agzi", Vector2(168, 34)], tane = [Color("ffa040"), 28, 10.0, -26.0], isik = [[Vector2(168, 30), Color("ff8030"), 1.2, 1.4], [Vector2(168, 130), Color("e08040"), 0.4, 1.8]]},
 	lucifer = {ad = "THE THRONE IN SHADOW", ipucu = "The shadow closes in as he falls", buyuk = ["taht", Vector2(168, 36)], tane = [Color("cfe0ff"), 26, 4.0, 9.0], isik = [[Vector2(168, 24), Color("a0b8ff"), 0.9, 1.1], [Vector2(168, 120), Color("7088e0"), 0.6, 1.7]]},
+	# yalnız düello (DuelloHarita)
+	avlu = {ad = "THE COURT OF DAWN", ipucu = "", tane = [Color("f0dcb0"), 16, 6.0, -5.0], isik = [[Vector2(184, 120), Color("ffe0b0"), 0.45, 2.0]]},
+	havuz = {ad = "THE STILL WATER", ipucu = "", tane = [Color("c0f0c0"), 18, 6.0, -4.0], isik = [[Vector2(184, 120), Color("80d8d0"), 0.6, 1.3]]},
+	kopru = {ad = "THE BROKEN BRIDGE", ipucu = "", tane = [Color("a8b8ff"), 22, 8.0, -10.0], isik = [[Vector2(72, 120), Color("90a0ff"), 0.45, 1.3], [Vector2(296, 120), Color("90a0ff"), 0.45, 1.3]]},
+	kitaplik = {ad = "THE SILENT LIBRARY", ipucu = "", tane = [Color("e8c890"), 14, 4.0, 3.0], isik = [[Vector2(184, 48), Color("ffb060"), 0.8, 1.0], [Vector2(184, 160), Color("ffb060"), 0.8, 1.0]]},
+	kum = {ad = "THE RING OF SAND", ipucu = "", tane = [Color("e0c080"), 22, 22.0, 0.0], isik = [[Vector2(184, 120), Color("ffd090"), 0.4, 2.0]]},
 }
 const DIKEN: Array[Vector2i] = [Vector2i(2, 6), Vector2i(1, 7), Vector2i(8, 1), Vector2i(9, 1), Vector2i(12, 1), Vector2i(13, 1), Vector2i(17, 8), Vector2i(18, 8), Vector2i(17, 9), Vector2i(3, 11), Vector2i(4, 11), Vector2i(4, 12), Vector2i(14, 12), Vector2i(15, 12), Vector2i(7, 13)]
 const MUHUR: Array[Vector2i] = [Vector2i(10, 3), Vector2i(5, 7), Vector2i(15, 7), Vector2i(10, 11)]
@@ -23,6 +29,7 @@ var dunya: Dunya
 var boss: Boss
 var tur := ""
 var bas := Vector2i.ZERO              # odanın sol üst hücresi
+var boy := ArenaHarita.BOY
 var bitti := false
 var t := 0.0
 var kayalar := {}                     # hücre -> düğüm
@@ -35,11 +42,14 @@ var _moloz := 3.0
 var _yak_t := 0.0
 var _izgara := {}                     # hücre -> 0 sol, 1 sağ
 
-static func kur(d: Dunya, b: Boss, oda: Dictionary) -> Arena:
+## Düelloda boss yoktur: zemin ve dekor kurulur, kural işlemez.
+static func kur(d: Dunya, b: Boss, oda: Dictionary, tur_: String) -> Arena:
 	var a := Arena.new()
 	a.dunya = d
 	a.boss = b
-	a.tur = b.tur
+	a.tur = tur_
+	a.bitti = b == null
+	a.boy = oda.alan.size
 	a.bas = oda.alan.position
 	a.position = Vector2(a.bas) * Dunya.K
 	a.z_index = -4
@@ -65,10 +75,10 @@ func _ready() -> void:
 	for i in b.isik: dunya.isik_ekle(self, i[0], i[1], i[2], i[3])
 	var p := CPUParticles2D.new()
 	p.material = dunya.parlak
-	p.position = Vector2(160, 120)
+	p.position = Vector2(boy) * 8
 	p.z_index = 9
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	p.emission_rect_extents = Vector2(150, 110)
+	p.emission_rect_extents = Vector2(boy) * 8 - Vector2(10, 10)
 	p.amount = b.tane[1]
 	p.lifetime = 5.0
 	p.preprocess = 5.0
@@ -79,7 +89,7 @@ func _ready() -> void:
 	p.initial_velocity_max = b.tane[2]
 	p.gravity = Vector2(0, b.tane[3] * 0.3)
 	add_child(p)
-	if tur == "fisilti":
+	if tur == "fisilti" and not bitti:
 		for h: Vector2i in [Vector2i(3, 9), Vector2i(16, 9)]:
 			var m := Node2D.new()
 			m.position = position + _o(h)
@@ -104,8 +114,8 @@ func _zemin() -> void:
 	m.z_index = -5
 	m.position = position
 	dunya.add_child(m)
-	for y in ArenaHarita.BOY.y:
-		for x in ArenaHarita.BOY.x:
+	for y in boy.y:
+		for x in boy.x:
 			var h := Vector2i(x, y)
 			k.create_tile(h)
 			if dunya.z.yurunur(bas + h): m.set_cell(h, 0, h)
@@ -223,8 +233,8 @@ func _golgede(h: Vector2i) -> bool:
 	return Rect2i(Vector2i.ZERO, ArenaHarita.BOY).has_point(h) and (mini(h.x, 19 - h.x) < int(golge) or mini(h.y, 14 - h.y) < int(golge * 0.75))
 
 func _draw() -> void:
-	for y in ArenaHarita.BOY.y:                       # duvar dibi gölgesi
-		for x in ArenaHarita.BOY.x:
+	for y in boy.y:                                   # duvar dibi gölgesi
+		for x in boy.x:
 			var h := bas + Vector2i(x, y)
 			if dunya.z.yurunur(h) and not dunya.z.yurunur(h + Vector2i.UP):
 				draw_rect(Rect2(x * 16, y * 16, 16, 3), Color(0, 0, 0, 0.45))

@@ -4,7 +4,7 @@ extends Node
 ## vurulan kendi ekranında yuvarlanıyorsa kurtulur. Raundu ve sayıyı odayı kuran yönetir. İki kazanan raunt maçı alır.
 ## Karşıdan gelen her değer sınırlanır: ağdaki öbür uç güvenilir sayılmaz.
 
-const SURUM := 1                   # ileti biçimi değişince artar
+const SURUM := 2                   # ileti biçimi değişince artar
 const HEDEF := 2
 const HASAR := 0.62                # zindan silahları bir oyuncuya fazla ağır
 const ARA := 33                    # ms
@@ -70,7 +70,7 @@ func _geldi(m: Array) -> void:
 			rakip_isim = m[2].left(16) if m[2] is String else ""
 			if rakip_isim.strip_edges() == "": rakip_isim = Dil.c("Nameless")
 			if ag.kurucu: _yeni_mac()
-		"b": if not ag.kurucu and not _bilgi.is_empty(): _arena(int(_s(m, 1, 0, Oyun.KATLAR.size() - 1)), int(_s(m, 2, 0, 1 << 30)))
+		"b": if not ag.kurucu and not _bilgi.is_empty(): _arena(int(_s(m, 1, 0, harita_sayisi() - 1)), int(_s(m, 2, 0, 1 << 30)))
 		"h":
 			_hazir[1] = true
 			_basla_mi()
@@ -115,18 +115,20 @@ func _dovus(m: Array) -> void:
 const BICIM := ["savur", "sapla", "atil", "cek", "don", "ez", "dalga", "ok", "ucok", "buyu", "kure", "balta"]
 
 # --- maç ---
+static func harita_sayisi() -> int: return Oyun.KATLAR.size() + DuelloHarita.HARITA.size()
+
 func _bekle(sure: float, is_: Callable) -> void:
 	var no := _no
 	await get_tree().create_timer(sure, true, false, true).timeout
 	if is_inside_tree() and no == _no: is_.call()
 
 func _yeni_mac() -> void:
-	var b := randi() % Oyun.KATLAR.size()
+	var b := int(Oyun.arg.harita) if Oyun.arg.has("harita") else randi() % harita_sayisi()
 	var t := randi() % (1 << 30)
 	ag.yolla(["b", b, t])
 	_arena(b, t)
 
-func _arena(bolge: int, tohum: int) -> void:
+func _arena(harita: int, tohum: int) -> void:
 	_no += 1
 	durum = HAZIRLIK
 	skor = [0, 0]
@@ -135,7 +137,7 @@ func _arena(bolge: int, tohum: int) -> void:
 	while ana._gecis: await get_tree().process_frame
 	ana._gec(func():
 		ana.arayuz.kapat()
-		Oyun.duelloya_gir(silah_ad, bolge, tohum)
+		Oyun.duelloya_gir(silah_ad, harita, tohum)
 		ana._kur(false)
 		rakip = _rakip_yap()
 		_diz()
@@ -181,7 +183,7 @@ func _raunt() -> void:
 	_oldu = [false, false]
 	_diz()
 	ana.dunya.oyuncu.kilit = true
-	ana.arayuz.duyuru(Dil.c("ROUND %d") % (skor[0] + skor[1] + 1), Color("e8d5a8"), 1.9, "%s  %d : %d  %s" % [Oyun.isim, skor[0], skor[1], rakip_isim])
+	ana.arayuz.duyuru(Dil.c("ROUND %d") % (skor[0] + skor[1] + 1), Color("e8d5a8"), 1.9, Dil.c(Arena.BILGI[ana.dunya.arena.tur].ad) if skor == [0, 0] else "%s  %d : %d  %s" % [Oyun.isim, skor[0], skor[1], rakip_isim])
 	_bekle(2.0, func():
 		durum = DOVUS
 		ana.dunya.oyuncu.kilit = false

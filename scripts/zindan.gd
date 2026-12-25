@@ -44,6 +44,7 @@ var bosslu := true
 var pusu_oda := -1                 # içine girilince kapıları kapanan oda
 var pusu_dalga: Array = []         # [[tür, ...], [tür, ...]]
 var bolge := 0
+var harita: Array = []             # boss odasının ya da düello arenasının satırları
 var kati := {}                     # sunak/ocak gibi gövdeli nesneler: yol bulma etrafından dolaşır
 var _dolu := {}
 var _r := RandomNumberGenerator.new()
@@ -54,6 +55,7 @@ static func uret(tohum: int, kat: int, bolge := -1) -> Zindan:
 	z._r.seed = tohum
 	z.bosslu = kat % 2 == 1
 	z.bolge = bolge if bolge >= 0 else kat / 2
+	z.harita = ArenaHarita.HARITA[z.bolge]
 	z._agac(9 + kat / 5)
 	if not z.bosslu: z.odalar[z.boss_oda].tur = "inis"
 	z._oy()
@@ -68,11 +70,22 @@ static func uret_gecit(tohum: int, kat: int, bolge_: int) -> Zindan:
 	var z := Zindan.new()
 	z._r.seed = tohum
 	z.bolge = bolge_
+	z.harita = ArenaHarita.HARITA[bolge_]
 	z._oda_ekle(Vector2i.ZERO, "giris")
 	z.boss_oda = z._oda_ekle(Vector2i.UP, "boss")
 	z._bagla(0, 1)
 	z._oy()
 	z._icerik(kat)
+	return z
+
+## Düello arenası: tek oda, kapısı yok.
+static func uret_duello(tohum: int, harita_: Array) -> Zindan:
+	var z := Zindan.new()
+	z._r.seed = tohum
+	z.harita = harita_
+	z.boss_oda = z._oda_ekle(Vector2i.ZERO, "boss")
+	z._oy()
+	z._icerik(0)
 	return z
 
 func yurunur(h: Vector2i) -> bool:
@@ -182,7 +195,7 @@ func _oy() -> void:
 	for o in odalar:
 		o.izgara -= az
 		var b := Vector2i(_r.randi_range(18, 26), _r.randi_range(13, 19)) if _r.randf() < 0.65 else Vector2i(_r.randi_range(15, 19), _r.randi_range(12, 14))
-		if o.tur == "boss": b = ArenaHarita.BOY
+		if o.tur == "boss": b = Vector2i(harita[0].length(), harita.size())
 		elif o.tur == "inis": b = Vector2i(19, 15)
 		elif o.tur == "giris": b = Vector2i(14, 11)
 		elif o.tur == "ocak": b = Vector2i(17, 13)
@@ -200,7 +213,7 @@ func _oy() -> void:
 					1: kapali = kx + ky < 5
 					2: kapali = pow((xx + 0.5) / b.x * 2 - 1, 2) + pow((yy + 0.5) / b.y * 2 - 1, 2) > 1.1
 					3: kapali = kx < 5 and ky < 4
-				if o.tur == "boss": kapali = ArenaHarita.HARITA[bolge][yy][xx] == "#"
+				if o.tur == "boss": kapali = harita[yy][xx] == "#"
 				if not kapali:
 					_ac(o.alan.position + Vector2i(xx, yy))
 	for i in odalar.size():
@@ -262,12 +275,12 @@ func _icerik(kat_: int) -> void:
 		if o.tur == "boss":
 			for yy in b.y:
 				for xx in b.x:
-					var c: String = ArenaHarita.HARITA[bolge][yy][xx]
+					var c: String = harita[yy][xx]
 					if ArenaHarita.DEKOR.has(c):
 						var h: Vector2i = o.alan.position + Vector2i(xx, yy)
 						sutunlar.append(h)
 						dekor[h] = ArenaHarita.DEKOR[c]
-						_dolu[h] = "sutun"
+						_dolu[h] = "su" if c == "~" else "sutun"
 		if o.tur in ["ocak", "me", "giris", "inis"]:
 			for dx in range(-1, 2):
 				for dy in range(-1, 2):
