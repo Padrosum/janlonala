@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+- Every creature now moves with its whole body. You, all 27 kinds of enemies and the eight bosses wind up, lunge, recoil and fall, where before mostly the colour changed.
+- Attacks are easier to read. A wolf crouches before it leaps, a giant leans back under its hammer, the Root bursts out of the ground.
+- Enemies no longer step in time with each other, and their feet follow the distance they walk.
+- Hits push bodies back. A broken guard sways under circling stars. The fallen topple or collapse before they fade.
+- Heavy bosses raise dust with every step, Azazel and Lucifer hover, and the Monster of the Woods really jumps.
+- Slashes open along with the blade, and the camera leans slightly with each blow. The lean follows the Screen shake setting.
+
+Damage, reach, timing and balance are unchanged. The Android build installs over 1.2.0 and keeps your saves.
+
+Known limits: the new animations have not been played on a phone yet. The Windows build has not been tested on a real machine yet, and it may show a warning because it is unsigned.
+
 ## 1.2.0
 - The game has its own story now, The Eighth Piece. You are an ordinary villager. The moon rises red, the well begins to speak, and a child follows the voice down. You go after the child, and in the morning Michael is waiting by the well with a gift: you will die many times, and each time you will come back.
 - Seven bosses each gave Lucifer a piece of an earthly body: a voice, a hand, hunger, blood, flesh and bone, a name, a heart. Fell one and the piece is torn away. If he walks out in that body, the third war in the heavens begins.
