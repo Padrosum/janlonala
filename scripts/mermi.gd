@@ -16,6 +16,8 @@ var vurus := Callable()   # oyuncu silahından: hasar, kritik ve özler silahtak
 var bitis := Callable()   # kaybolurken bir kez (küre patlar)
 var donus := false        # balta geri geliyor
 var genis := 0.0          # >0 ise dalga: geniş ve delip geçer
+var gorsel := false       # düelloda rakibinki: kimseye işlemez, vurduğu yerde söner
+var sahip: Canli          # balta kime döner; boşsa oyuncuya
 
 func _physics_process(delta: float) -> void:
 	if gudum > 0: hiz = hiz.rotated(clampf(hiz.angle_to(dunya.hedef() - position), -gudum * delta, gudum * delta))
@@ -28,18 +30,23 @@ func _physics_process(delta: float) -> void:
 			donus = true
 			_vurulan.clear()                         # dönerken yeniden keser
 		if donus:                                    # dönüşte duvar durdurmaz, hep ele gelir
-			hiz = (dunya.oyuncu.merkez() - position).normalized() * 330.0
-			if position.distance_to(dunya.oyuncu.merkez()) < 9 or dunya.oyuncu.oldu:
+			var kime: Canli = sahip if sahip else dunya.oyuncu
+			hiz = (kime.merkez() - position).normalized() * 330.0
+			if position.distance_to(kime.merkez()) < 9 or kime.oldu:
 				queue_free()
 				return
 	elif omur <= 0 or dunya.duvar_mi(position + Vector2(0, 4)):
 		if bitis.is_valid(): bitis.call(position)
-		if dost:                                     # barikat ve çatlak sütun okla da kırılır
+		if dost and not gorsel:                      # barikat ve çatlak sütun okla da kırılır
 			for n in get_tree().get_nodes_in_group("kirilan"): if (n.global_position + Vector2(0, -5)).distance_to(position) < 16: n.kiril()
 		dunya.parca(position, Color(RENK[ne][0]), 4, 0)
 		queue_free()
 		return
-	if dost:
+	if gorsel:
+		if genis == 0 and dunya.oyuncu.yenilmez <= 0 and dunya.oyuncu.merkez().distance_to(position) < 10:
+			if bitis.is_valid(): bitis.call(position)
+			queue_free()
+	elif dost:
 		for d in get_tree().get_nodes_in_group("dusman"):
 			if d not in _vurulan and d.merkez().distance_to(position) < d.yaricap + 4 + genis:
 				_vurulan.append(d)

@@ -129,7 +129,11 @@ static func ayrinti(sag: Container, e: Dictionary) -> BoxContainer:
 	return ic
 
 static func odakla(b: Control) -> void:
-	if b: b.grab_focus.call_deferred()
+	if b: _odak.call_deferred(b.get_instance_id())
+
+static func _odak(no: int) -> void:                    # bu arada ekran değişmiş olabilir
+	var b := instance_from_id(no) as Control
+	if b and b.is_inside_tree(): b.grab_focus()
 
 static func bosalt(k: Node) -> void:
 	for c in k.get_children():

@@ -91,6 +91,7 @@ func ana_liste() -> void:
 	if y: l.append([Dil.c("Continue"), func(): devam(y)])
 	l.append([Dil.c("New Game"), func(): yuvalar(true)])
 	if y: l.append([Dil.c("Saves"), func(): yuvalar(false)])
+	l.append([Dil.c("Duel"), func(): arayuz.ekran_ac(DuelloEkrani.new())])
 	l += [[Dil.c("Book"), func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], [Dil.c("Settings"), func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))], [Dil.c("Quit"), func(): get_tree().quit()]]
 	_liste(l)
 

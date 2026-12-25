@@ -76,7 +76,7 @@ const LANET_ODUL := {ruh = 0.2, bulma = 0.35}      # lanet başına
 ## Beden: ocakta ruhla kalıcı büyüyen can ve dayanıklılık. ad -> [stat artışı, azami seviye, ilk bedel]
 const BEDEN := {can = [8, 10, 60], dayan = [6, 10, 60]}
 
-const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, dugme = 1.0, saydam = 1.0, solak = false, yer = {}, dil = ""}
+const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, dugme = 1.0, saydam = 1.0, solak = false, yer = {}, dil = "", sunucu = ""}
 
 # --- kalıcı (yuva başına) ---
 var yuva := 1
@@ -112,6 +112,8 @@ var gecit := false               # Boss Geçidi: sekiz boss art arda; kayda ve r
 var gecit_sure := 0.0
 var gecit_dur := false           # son boss düşünce süre durur
 var iniste := false
+var duello := false              # iki kişilik maç: herkes eşit, kayda dokunulmaz (Duello)
+var _duello_silah := {}
 var kat := 0
 var tohum := 0
 var ilkeler: Array = []
@@ -182,6 +184,10 @@ func _tuslar() -> void:
 # --- statlar: köken + ağaç + ilkeler + tılsımlar + eldeki silah tek tabloda toplanır ---
 func hesapla() -> void:
 	_st = {}
+	if duello:
+		_topla(Esya.statlar(_duello_silah), 1)
+		esya_degisti.emit()
+		return
 	_topla(KOKEN[koken].st, 1)
 	for d in Agac.DAL.size():
 		for i in Agac.DAL[d].dugum.size(): _topla(Agac.DAL[d].dugum[i].st, int(agac.get(Agac.kimlik(d, i), 0)))
@@ -207,12 +213,13 @@ func stat(ad: String) -> float: return _st.get(ad, 0.0)
 func var_mi(ad: String) -> bool: return stat(ad) > 0
 func can_max() -> float: return maxf(30, 100.0 + stat("can"))
 func dayan_max() -> float: return 90.0 + stat("dayan")
-func testi_max() -> int: return 3 + int(stat("testi"))
+func testi_max() -> int: return 1 if duello else 3 + int(stat("testi"))
 func pasif_sayisi() -> int: return 3 if int(agac.get("3.4", 0)) > 0 else 2
 func zirh() -> float: return minf(0.6, stat("zirh"))
 func bekleme() -> float: return maxf(0.4, 1.0 - stat("bekleme"))
 
 func silah() -> Dictionary:
+	if duello: return _duello_silah
 	if silahlar[el] != null: return silahlar[el]
 	if silahlar[1 - el] != null: return silahlar[1 - el]
 	return Esya.silah("kilic")
@@ -458,6 +465,27 @@ func gecide_basla() -> void:
 	can = can_max()
 	yeni_tohum()
 
+func duelloya_gir(silah_: String, bolge_: int, tohum_: int) -> void:
+	yuklu = false
+	duello = true
+	gecit = true                     # yalnız boss arenası kurulsun
+	iniste = true
+	kat = bolge_ * 2 + 1
+	tohum = tohum_
+	ilkeler = []
+	lanetler = []
+	dirildi = false
+	_duello_silah = Esya.silah(silah_)
+	hesapla()
+	can = can_max()
+	testi = testi_max()
+
+func duellodan_cik() -> void:
+	duello = false
+	gecit = false
+	iniste = false
+	hesapla()
+
 ## Kaç boss düştü: içinde bulunulan bossun düşüp düşmediğine göre.
 func gecit_boss(dustu: bool) -> int: return kat / 2 + (1 if dustu else 0)
 
@@ -533,7 +561,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	testi = testi_max()
 
 func kaydet() -> void:
-	if not yuklu: return
+	if not yuklu or duello: return
 	var r := ruh
 	var k := kalinti
 	if iniste and not gecit and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır

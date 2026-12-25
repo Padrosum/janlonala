@@ -65,6 +65,19 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 - **Curses** (New Game+): take up to three into a descent, for more souls and loot.
 - **Boss Gauntlet**: after all eight bosses have fallen once, fight them back to back against the clock.
 
+## Duel
+
+Two players fight each other in one of the boss arenas (main menu → Duel). One creates a room and gets a five-character code, the other joins with it. Both fight with equal strength: 100 health, one flask and a plain weapon of their choice. The first to win two rounds wins; if both fall at the same moment the round is a draw. Saves are not touched.
+
+The two games talk through a small relay in `sunucu/` that only pairs the players and passes messages along:
+
+```sh
+node sunucu/yerel.js                 # on your own machine, no dependencies (PORT=8787)
+cd sunucu && npx wrangler deploy     # on Cloudflare Workers (Durable Objects)
+```
+
+Put the address of the deployed relay in `SUNUCU` in `scripts/ag.gd`. While it is empty the duel screen asks for an address.
+
 ## Languages
 English and Turkish, switched in Settings. On the first start the game follows the system language. English is the source text in the code; the Turkish text is in `scripts/dil_tr.gd`, and the Book shows the Turkish original of the myth.
 
@@ -89,6 +102,8 @@ godot --headless -- --akis                       # save migration, bag, anvil, t
 godot --headless --fixed-fps 60 -- --bosslar     # 16 floors, 8 bosses, every attack, victory, New Game+
 godot --headless --fixed-fps 60 -- --dusmanlar   # can each enemy land an attack; tricks of the new ones; the ambush room
 godot --headless --fixed-fps 60 -- --devinim     # animation: springs settle, bodies freeze with the hit, no creature is left behind
+godot --headless -- --duello                      # two games fight through the real relay (needs node, real time)
+node --test sunucu/                               # room rules of the relay
 godot --headless --fixed-fps 60 -- --doseme      # breakable props, the sealed chamber, big enemies find their way around furniture
 godot --headless --fixed-fps 60 -- --bolgeler    # the rule of each region, the creature book
 godot --headless -- --donus                      # menu Back buttons, leaving the dungeon, continuing where you left off

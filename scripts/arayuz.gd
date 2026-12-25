@@ -124,7 +124,7 @@ func geri_tusu(dur: bool, _cnt: bool) -> void:
 		if panel is AnaMenu: panel.geri()
 		elif panel.kapanir and (dur or panel is Envanter): panel.geri()
 	elif is_instance_valid(dunya) and not dunya.oyuncu.oldu and not ana._gecis:
-		if dur: duraklat_paneli()
+		if dur or Oyun.duello: duraklat_paneli()
 		else: ekran_ac(Envanter.new())
 
 # --- çizim ---
@@ -167,7 +167,8 @@ func _ciz() -> void:
 	_cubuk(Rect2(sol + 36, 70, Oyun.dayan_max() * u, 12), dunya.oyuncu.dayan / Oyun.dayan_max(), 0, dr)
 	for i in Oyun.testi_max():
 		cizim.draw_texture_rect_region(_testi_doku, Rect2(sol + 28 + i * 46, 98, 48, 48), Rect2(0 if i < Oyun.testi else 16, 0, 16, 16))
-	if not Kit.mobil: _kusanilan()                     # telefonda düğmelerin üstünde
+	if Oyun.duello: _duello_ciz()
+	elif not Kit.mobil: _kusanilan()                     # telefonda düğmelerin üstünde
 	var orta := W / 2
 	var ilk := _ilke_satirlari()
 	for i in ilk.size():
@@ -178,10 +179,12 @@ func _ciz() -> void:
 		var bi := _bildiri[i]
 		_yazi(Vector2(orta, (530 if Kit.mobil else 590) - (_bildiri.size() - 1 - i) * 34), bi.yazi, 32, Color(bi.renk, minf(1, (3.5 - bi.t) * 2)), true)
 	if not _soz.is_empty(): _yazi(Vector2(orta, 160), _soz.yazi, 38, Color(Color("ffb0a0"), minf(1, minf(_soz.t * 3, (4.0 - _soz.t) * 2))), true)
-	if Kit.mobil: _yazi(Vector2(sol + 62, 186), str(roundi(_ruh_g)), 40, KEMIK)
-	else: _yazi(Vector2(1300, 780), str(roundi(_ruh_g)), 45, KEMIK, true)
-	cizim.draw_circle(Vector2(sol + 44, 173) if Kit.mobil else Vector2(1225, 766), 9, Color("9ff0d8"))
-	if Oyun.iniste: _harita()
+	if not Oyun.duello:
+		if Kit.mobil: _yazi(Vector2(sol + 62, 186), str(roundi(_ruh_g)), 40, KEMIK)
+		else: _yazi(Vector2(1300, 780), str(roundi(_ruh_g)), 45, KEMIK, true)
+		cizim.draw_circle(Vector2(sol + 44, 173) if Kit.mobil else Vector2(1225, 766), 9, Color("9ff0d8"))
+	if Oyun.duello: pass
+	elif Oyun.iniste: _harita()
 	else: _yazi(Vector2(sag - 180 + (45 if Kit.mobil else 0), 50), Dil.c("THRESHOLD"), 36, BRONZ, true)
 	if is_instance_valid(boss):
 		var bs := sol + 66 + maxf(Oyun.can_max(), Oyun.dayan_max()) * u            # telefonda: can çubuğu ile çanta düğmesi arası
@@ -197,6 +200,17 @@ func _ciz() -> void:
 		cizim.draw_rect(Rect2(0, 320, W, 150), Color(0, 0, 0, 0.55 * a))
 		_yazi(Vector2(orta, 425), _duyuru.yazi, 100, Color(_duyuru.renk, a), true)
 		if _duyuru.alt != "": _yazi(Vector2(orta, 460), _duyuru.alt, Kit.boyu(30), Color(KEMIK, a), true)
+
+## Rakibin adı ve canı sağ üstte, sayı ortada.
+func _duello_ciz() -> void:
+	var d: Duello = dunya.duello
+	if d == null or not is_instance_valid(d.rakip): return
+	_yazi(Vector2(W / 2, 60), "%d : %d" % d.skor, 56, KEMIK, true)
+	var r := d.rakip
+	var u := r.can_en * _olcu()
+	_boss_iz = maxf(r.can / r.can_en, _boss_iz - get_process_delta_time() * 0.35)
+	_cubuk(Rect2(sag - 36 - u, 34, u, 18), r.can / r.can_en, _boss_iz, Color("b02a30"))
+	_yazi(Vector2(sag - 36 - Y.get_string_size(d.rakip_isim, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, 88), d.rakip_isim, 30, KEMIK)
 
 ## Etkin tılsım ve iki silah (masaüstü).
 func _kusanilan() -> void:
@@ -260,7 +274,7 @@ func _ok(p: Vector2, r: float, yukari: bool) -> void:
 ## Tam ekran bir Ekran aç (çanta, örs, ağaç, menü...). Oyun durur.
 func ekran_ac(e: Ekran) -> void:
 	kapat()
-	get_tree().paused = true
+	get_tree().paused = not Oyun.duello
 	panel = e
 	e.arayuz = self
 	add_child(e)
@@ -306,6 +320,10 @@ func yardim(geri: Callable) -> void:
 	panel_ac(Dil.c("HOW TO PLAY"), Dil.c("WASD / left stick: move        Mouse / right stick: aim\nLeft click, J / X: light attack (combo)        Right click, K / RB: your weapon's heavy attack\nSpace / B: roll (you take no damage mid-roll)        Q / LB: drink from the flask\nF / Y: active talisman        X / mouse wheel / R3: switch weapon        Tab / Back: bag\nE / A: interact        Esc / Start: pause        F11: fullscreen\n\nEvery action spends the green bar. Watch for the red warning, roll, then strike.\nWhen you die your souls stay on that floor. Go back down there to reclaim them;\ndie before you reach them and they are lost. Your items always stay with you.\nTo return alive with your souls take the bright stairs, at the entrance and at the end of a floor.\nOn odd floors a warden holds the stairs, on even floors a boss. The gate leads to any floor you have reached.\n\nHearths, below and at the Threshold: spend souls on health and stamina.\nAt the Threshold: the Tree strengthens you for souls, Semyaza forges weapons and fuses talismans."), [{ad = Dil.c("Got it"), sec = geri}], false, false)
 
 func duraklat_paneli() -> void:
+	if Oyun.duello:                                 # maç sürer
+		panel_ac(Dil.c("DUEL"), Dil.c("The fight does not stop while this is open."), [{ad = Dil.c("Resume"), sec = func(): pass}, {ad = Dil.c("Settings"), sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))},
+			{ad = Dil.c("How to play"), sec = func(): yardim(duraklat_paneli)}, {ad = Dil.c("Leave the duel"), sec = ana.duellodan_cik}])
+		return
 	var s: Array = [{ad = Dil.c("Resume"), sec = func(): pass}, {ad = Dil.c("Bag"), sec = func(): ekran_ac(Envanter.new())}, {ad = Dil.c("Book"), sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
 		{ad = Dil.c("Settings"), sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))}, {ad = Dil.c("How to play"), sec = func(): yardim(duraklat_paneli)}]
 	if Oyun.gecit: s.append({ad = Dil.c("Give up"), alt = Dil.c("The gauntlet ends here. You lose nothing"), sec = func(): ana.vazgec()})

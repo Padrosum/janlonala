@@ -1,0 +1,11 @@
+name = "janlonala-duello"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "ODA"
+class_name = "DuelloOdasi"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DuelloOdasi"]

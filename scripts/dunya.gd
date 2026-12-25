@@ -14,6 +14,7 @@ var oyuncu: Oyuncu
 var boss: Boss
 var boss_alani := Rect2()
 var arena: Arena
+var duello: Duello
 var kural: Bolge               # bölgenin kuralı (eşikte ve geçitte yok)
 var boss_basladi := false
 var kat_bitti := false
@@ -199,6 +200,10 @@ func _yerlestir() -> void:
 		nesne("kalinti", _p(aday.pick_random().orta))
 	var bo: Dictionary = z.odalar[z.boss_oda]
 	boss_alani = Rect2(Vector2(bo.alan.position) * K, Vector2(bo.alan.size) * K)
+	if Oyun.duello:                                 # boss yok, kapı baştan kapalı
+		_sis_kur()
+		_sis_kapat()
+		return
 	if not z.bosslu: return
 	boss = preload("res://scenes/boss.tscn").instantiate()
 	boss.tur = Oyun.kat_bilgi().boss
@@ -209,7 +214,9 @@ func _yerlestir() -> void:
 	arena = Arena.kur(self, boss, bo)
 	arena.kayalar = kayalar
 	add_child(arena)
-	# sis kapısı
+	_sis_kur()
+
+func _sis_kur() -> void:
 	_sis = Polygon2D.new()
 	var u := Vector2(5, 24) if z.sis_dikey else Vector2(24, 7)
 	_sis.polygon = PackedVector2Array([-u, Vector2(u.x, -u.y), u, Vector2(-u.x, u.y)])
@@ -491,6 +498,14 @@ func ekrana(p: Vector2) -> Vector2:              # dünya -> arayüz pikseli
 # --- boss ---
 func _boss_basla() -> void:
 	boss_basladi = true
+	_sis_kapat()
+	Ses.cal("kapi")
+	Ses.muzik("muzik_son" if Oyun.son_kat() or boss.tur == "lucifer" else "muzik_boss")
+	arayuz.boss_goster(boss)
+	arena.basla()
+	boss.uyan()
+
+func _sis_kapat() -> void:
 	_sis_govde = StaticBody2D.new()
 	var c := CollisionShape2D.new()
 	c.shape = RectangleShape2D.new()
@@ -498,11 +513,6 @@ func _boss_basla() -> void:
 	_sis_govde.add_child(c)
 	_sis_govde.position = _sis.position
 	add_child(_sis_govde)
-	Ses.cal("kapi")
-	Ses.muzik("muzik_son" if Oyun.son_kat() or boss.tur == "lucifer" else "muzik_boss")
-	arayuz.boss_goster(boss)
-	arena.basla()
-	boss.uyan()
 
 func boss_oldu(b: Boss) -> void:
 	kat_bitti = true
@@ -543,6 +553,10 @@ func boss_oldu(b: Boss) -> void:
 	Ses.cal("kapi", -8)
 
 func oyuncu_oldu() -> void:
+	if duello:
+		Ses.cal("oldun", -6, 0)
+		duello.yenildim()
+		return
 	Ses.muzik("")
 	Ses.cal("oldun", 0, 0)
 	dur(0.4)
@@ -824,6 +838,7 @@ func it(y: Vector2) -> void: _it = (_it + y * Oyun.ayar.sarsinti).limit_length(6
 
 ## Vuruş anında kısa donma: darbeyi hissettirir.
 func dur(sure: float) -> void:
+	if duello: return                              # iki ekranın saati ayrılmasın
 	Engine.time_scale = 0.05
 	await get_tree().create_timer(sure, true, false, true).timeout
 	Engine.time_scale = 1.0

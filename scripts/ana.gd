@@ -6,6 +6,7 @@ extends Node
 @onready var arayuz: CanvasLayer = $Arayuz
 var dunya: Dunya
 var _gecis := false
+var duello: Duello
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,6 +33,7 @@ func _ready() -> void:
 	if Oyun.arg.has("bosslar"): add_child(load("res://tests/bosslar.gd").new())
 	if Oyun.arg.has("bolgeler"): add_child(load("res://tests/bolgeler.gd").new())
 	if Oyun.arg.has("doseme"): add_child(load("res://tests/doseme.gd").new())
+	if Oyun.arg.has("duello"): add_child(load("res://tests/duello.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
 
 func _boyut() -> void: kap.size = Vector2(get_viewport().get_visible_rect().size.x, 810)
@@ -46,6 +48,7 @@ func _notification(ne: int) -> void:
 
 func ana_menu() -> void:
 	Engine.time_scale = 1.0
+	_duello_kapat()
 	Oyun.kaydet()
 	Oyun.yuklu = false
 	Oyun.iniste = false
@@ -90,11 +93,13 @@ func _kur(esik: bool) -> void:
 	dunya.esik = esik
 	dunya.ana = self
 	dunya.arayuz = arayuz
+	if Oyun.duello: dunya.duello = duello
 	dunya.process_mode = Node.PROCESS_MODE_PAUSABLE
 	arayuz.dunya = dunya
 	arayuz.boss_goster(null)
 	gorunum.add_child(dunya)
-	Ses.muzik("muzik_esik" if esik else Oyun.kat_bilgi().muzik)
+	Ses.muzik("muzik_esik" if esik else "muzik_boss" if Oyun.duello else Oyun.kat_bilgi().muzik)
+	if Oyun.duello: return
 	if not esik:
 		arayuz.duyuru(Dil.c(Oyun.kat_bilgi().ad), Color("e8d5a8"), 2.6, (Dil.c("Boss Gauntlet   ·   %d / 8") % Oyun.gecit_boss(true)) if Oyun.gecit else Dil.c("Floor %d%s   ·   %s") % [Oyun.kat + 1, Dil.c("   ·   New Game+%d") % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
 		Oyun.kata_ulas(Oyun.kat)
@@ -122,6 +127,20 @@ func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 	_gec(func():
 		Oyun.inise_basla(kaldigin_yerden, k)
 		_kur(false))
+
+func duello_baslat(ag: Ag, silah: String) -> void:
+	duello = Duello.new().kur(self, ag, silah)
+	duello.add_child(ag)
+	add_child(duello)
+
+func _duello_kapat() -> void:
+	if duello: duello.queue_free()
+	duello = null
+	if Oyun.duello: Oyun.duellodan_cik()
+
+func duellodan_cik() -> void:
+	if duello: duello.ag.kapat()
+	menuye_don()
 
 func gecide_basla() -> void:
 	Ses.cal("kapi")

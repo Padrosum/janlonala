@@ -28,6 +28,7 @@ jobs:
           - { ad: dusmanlar, arg: "--audio-driver Dummy --fixed-fps 60 -- --dusmanlar" }
           - { ad: devinim, arg: "--audio-driver Dummy --fixed-fps 60 -- --devinim" }
           - { ad: doseme, arg: "--audio-driver Dummy --fixed-fps 60 -- --doseme" }
+          - { ad: duello, arg: "--audio-driver Dummy -- --duello" }
           - { ad: bolgeler, arg: "--audio-driver Dummy --fixed-fps 60 -- --bolgeler" }
           - { ad: bosslar, arg: "--audio-driver Dummy --fixed-fps 60 -- --bosslar" }
           - { ad: dokunma, arg: "--audio-driver Dummy --fixed-fps 60 -- --dokunmatik --dokunma" }
@@ -48,6 +49,8 @@ jobs:
           unzip -q godot.zip
           sudo mv "Godot_v$GODOT-stable_linux.x86_64" /usr/local/bin/godot
       - run: godot --headless --import
+      - if: matrix.ad == 'duello'
+        run: node --test sunucu/
       - name: Test
         run: |
           set -o pipefail
