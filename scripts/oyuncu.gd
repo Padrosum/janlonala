@@ -53,6 +53,9 @@ func _ready() -> void:
 func silah() -> Dictionary: return Esya.SILAH[Oyun.silah().ad]
 func gorunus_guncelle() -> void: govde.texture = Gorunus.doku(Oyun.gorunus)
 func silah_guncelle() -> void:
+	if silah_s.frame != silah().kare and is_inside_tree():          # yeni silah elde belirir
+		silah_s.scale = Vector2(0.2, 1.6)
+		silah_s.create_tween().tween_property(silah_s, "scale", Vector2.ONE, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	silah_s.frame = silah().kare
 	dayan = minf(dayan, Oyun.dayan_max())
 func menzil() -> float: return silah().menzil * (1.0 + Oyun.stat("menzil"))
@@ -126,6 +129,7 @@ func _physics_process(delta: float) -> void:
 			if t >= 0.75: _gec(D.NORMAL)
 			elif t >= 0.45 and not vurdu:
 				vurdu = true
+				dev.vur(0.2)
 				var iyi := Oyun.can_max() * 0.45 * (1.0 + Oyun.stat("testi_g")) * (0.5 if "testi" in Oyun.lanetler else 1.0)
 				Oyun.can = minf(Oyun.can_max(), Oyun.can + iyi)
 				zehir = 0
@@ -134,7 +138,7 @@ func _physics_process(delta: float) -> void:
 		D.SERSEM:
 			yuru(Vector2.ZERO, delta)
 			if t > 0.28: _gec(D.NORMAL)
-	_gorunum(g.yon)
+	_gorunum(g.yon, delta)
 
 func _gec(d: D) -> void:
 	durum = d
@@ -181,6 +185,7 @@ func _eylem_baslat(g: Dictionary) -> bool:
 		yuvarlanan.clear()
 		Ses.cal("yuvarlan")
 		dunya.parca(global_position, Color("8f7d6c"), 5, 0)
+		dev.zipla(YUVARLAN_SURE * 0.9, 4)
 		_gec(D.YUVARLAN)
 		return true
 	for e in ["hafif", "agir"]:
@@ -218,6 +223,7 @@ func _hazir() -> float: return silah().hazir * (2.4 if agir else 1.0) * adim[2]
 
 func _vur(s: Dictionary) -> void:
 	kombo_t = 0.75
+	_vurus_pozu()
 	if adim[0] in UZAKTAN:
 		_firlat(s)
 		if agir and Oyun.var_mi("civi"): _civi()
@@ -254,6 +260,7 @@ func _vur(s: Dictionary) -> void:
 	if isabet:
 		dunya.dur(0.09 if agir else 0.05)
 		dunya.sars(4.0 if agir else 2.0)
+		dunya.it(bakis * (5.0 if agir else 2.5))
 	if adim[0] == "dalga":
 		var w := dunya.mermi(merkez(), bakis * 250.0, Esya.silah_hasari(Oyun.silah()) * adim[1] * 0.7 * Oyun.hasar_carpani(), "dalga", true)
 		w.genis = 20.0
@@ -319,6 +326,7 @@ func _tilsim_kullan(g: Dictionary) -> void:
 	buyu_top = Esya.TILSIM[e.ad].bekle * Oyun.bekleme()
 	buyu_t = buyu_top
 	Ses.cal("buyu", -3)
+	dev.vur(0.25)
 	match e.ad:
 		"a_ay": dunya.patlat(merkez(), 62, 26 * guc, true, Color("d1503f"))
 		"a_yagmur":
@@ -338,6 +346,7 @@ func _tilsim_kullan(g: Dictionary) -> void:
 			dunya.golge_iz(govde, position)
 			dunya.parca(bas, Color("9a97a3"), 20, 0)
 			position = son
+			dev.vur(0.35)
 			yenilmez = maxf(yenilmez, 0.35)
 			dunya.parca(merkez(), Color("e4e2e6"), 20, 0)
 		"a_bebek": dunya.yem_birak(position + bakis * 14, 4.0 + 1.5 * guc)
@@ -364,6 +373,8 @@ func _yuvarlan(delta: float) -> void:
 				_hasar_ver(d, 18, 14, 40)
 	if t >= YUVARLAN_SURE:
 		if Oyun.var_mi("pusu"): pusu_t = 0.8
+		dev.vur(-0.2)
+		dunya.parca(global_position, Color("8f7d6c"), 4, 0)
 		_gec(D.NORMAL)
 
 ## true dönerse vuruş işledi.
@@ -381,6 +392,9 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 	Oyun.can -= miktar
 	itilme = (merkez() - kaynak).normalized() * itme
 	parla(Color("ff4030"), 0.2)
+	var it := (merkez() - kaynak).normalized()
+	dev.vur(-0.2, it.x * 0.4, it * 5)
+	dunya.it(it * 5)
 	Ses.cal("yara")
 	Kit.titre(60)
 	dunya.sars(5.0)
@@ -403,30 +417,76 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 			oldu = true
 			govde.frame = 15
 			el.visible = false
+			_yigil(it.x)
 			dunya.oyuncu_oldu()
 			return true
 	_gec(D.SERSEM)
 	return true
 
-func _gorunum(yon: Vector2) -> void:
+## Vuruş karesi: beden silahın ardından gider.
+func _vurus_pozu() -> void:
+	var s := bakis.x
+	var g := 1.5 if agir else 1.0
+	match adim[0]:
+		"sapla", "atil": dev.vur(-0.1 * g, s * 0.35, bakis * 5 * g)
+		"cek", "ok", "ucok": dev.vur(-0.06 * g, -s * 0.2, -bakis * 3 * g)          # geri teper
+		"ez": dev.vur(-0.4, s * 0.25, bakis * 4)
+		"don": dev.vur(-0.14)
+		_: dev.vur(0.06, s * 0.3 * g, bakis * 4 * g)
+
+func _beden(yon: Vector2, delta: float) -> void:
+	dev.hedef()
+	match durum:
+		D.NORMAL: dev.hedef(0.0, clampf(velocity.x / 700.0, -0.14, 0.14))
+		D.SALDIRI:
+			var hazir := _hazir()
+			if t < hazir:                                                  # gerilir; ağır saldırıda daha çok
+				var e := ease(t / hazir, 0.4) * (1.6 if agir else 1.0)
+				dev.hedef(0.1 * e if adim[0] == "ez" else -0.07 * e, -bakis.x * 0.18 * e, -bakis * 2.5 * e)
+			else: dev.hedef(0.0, bakis.x * 0.12, bakis * 1.5)
+		D.YUVARLAN: dev.hedef(-0.08)
+		D.IC: dev.hedef(0.05, (0.2 if govde.flip_h else -0.2) * clampf(minf(t, 0.75 - t) / 0.15, 0, 1))          # başını geriye atar
+		D.SERSEM: dev.hedef(-0.06)
+	if durum in [D.NORMAL, D.IC, D.SALDIRI] and yon.length() > 0.1:
+		var once := int(dev.adim) % 6
+		var geri := velocity.x * bakis.x < 0 and absf(velocity.x) > 20          # geri geri yürürken ayaklar da geri gider
+		dev.yuru(velocity.length() * delta * (-1.0 if geri else 1.0), 6.6)
+		var simdi := int(dev.adim) % 6
+		if simdi != once and simdi in [1, 4] and durum == D.NORMAL: dunya.parca(global_position, Color("8f7d6c80"), 2, 0)
+	dev.ilerle(delta)
+
+## Ölüm: darbe yönüne savrulur, yere çarpıp bir kez seker.
+func _yigil(yon: float) -> void:
+	govde.skew = 0
+	govde.position = Vector2(0, -8)
+	govde.scale = Vector2(0.8, 1.3)
+	var t1 := govde.create_tween().set_parallel()
+	t1.tween_property(govde, "position:x", signf(yon) * 9.0, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	t1.tween_property(govde, "position:y", 0.0, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BOUNCE)
+	t1.tween_property(govde, "scale", Vector2(1.3, 0.6), 0.14)
+	t1.tween_property(govde, "scale", Vector2.ONE, 0.2).set_delay(0.14)
+
+func _gorunum(yon: Vector2, delta: float) -> void:
+	_beden(yon, delta)
 	var sola := bakis.x < 0
 	if durum == D.YUVARLAN: sola = yuvarlan_yon.x < 0
 	govde.flip_h = sola
 	match durum:
-		D.YUVARLAN: govde.frame = 10 + int(t / YUVARLAN_SURE * 6) % 4
+		D.YUVARLAN: govde.frame = 10 + int(minf(t / YUVARLAN_SURE, 0.99) * 5) % 4
 		D.SERSEM: govde.frame = 14
-		_: govde.frame = 4 + int(Time.get_ticks_msec() / 75.0) % 6 if yon.length() > 0.1 else int(Time.get_ticks_msec() / 220.0) % 4
+		_: govde.frame = 4 + int(dev.adim) % 6 if yon.length() > 0.1 else int(dev.saat / 0.22) % 4
 	govde.modulate = Color(0.75, 1, 0.6) if zehir > 0 else Color.WHITE
 	el.visible = durum != D.YUVARLAN and durum != D.IC and not is_instance_valid(ucan)
 	var s := silah()
 	var a := bakis.angle()
 	var uz := 5.0
+	var uzat := 1.0                  # savrulurken demir uzar
 	var itis: bool = adim[0] in ["sapla", "atil", "cek", "ok", "ucok", "buyu", "kure"] if durum == D.SALDIRI else s.aci < 60
 	if durum == D.SALDIRI:
 		var hazir := _hazir()
 		var yari := deg_to_rad(s.aci * 0.5 + 20) if adim[0] != "don" else PI
 		if t < hazir:
-			var k := t / hazir
+			var k := ease(t / hazir, 0.5)
 			if itis: uz = 5.0 - 7.0 * k
 			else: a -= yon_isareti * yari * k
 		else:
@@ -434,12 +494,15 @@ func _gorunum(yon: Vector2) -> void:
 			var don := clampf((t - hazir - s.aktif) / 0.2, 0, 1)
 			if itis: uz = lerpf(lerpf(-2, 17, k), 5, don)
 			else: a += yon_isareti * lerpf(lerpf(-yari, yari, k), 0.6, don)
+			uzat = 1.0 + 0.35 * sin(k * PI)
+			if adim[0] == "don" and don < 0.5: govde.flip_h = cos(a) < 0          # gövde de silahla döner
 		if agir and t < hazir and int(t * 30) % 2: silah_s.modulate = Color(2, 1.7, 1)
 		else: silah_s.modulate = Color.WHITE
 	else:
 		silah_s.modulate = Color.WHITE
 		a += (0.5 if not sola else -0.5)
 	el.rotation = a
-	el.position = Vector2(0, -8) + Vector2.from_angle(a) * uz
+	el.position = Vector2(0, -8) + Vector2.from_angle(a) * uz + govde.position
+	el.scale.x = uzat
 	el.scale.y = -1.0 if absf(wrapf(a, -PI, PI)) > PI / 2 else 1.0
 	el.show_behind_parent = bakis.y < -0.35

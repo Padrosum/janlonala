@@ -34,6 +34,7 @@ var _sis: Polygon2D
 var _akis := PackedInt32Array()
 var _akis_t := 0.0
 var _sars := 0.0
+var _it := Vector2.ZERO         # vuruş yönüne kamera itmesi
 var _diken_t := 0.0
 var _diken_acik := false
 var _isik_doku: Texture2D = preload("res://assets/sprites/isik.png")
@@ -371,7 +372,8 @@ func _physics_process(delta: float) -> void:
 	if oyuncu.fareyle and not oyuncu.bot.is_valid(): hedef += (fare_konumu() - oyuncu.position).limit_length(160) * 0.16
 	kamera.position = kamera.position.lerp(hedef, 1.0 - exp(-9.0 * delta))
 	_sars = move_toward(_sars, 0, 22 * delta)
-	kamera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _sars
+	_it = _it.lerp(Vector2.ZERO, 1.0 - exp(-13.0 * delta))
+	kamera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _sars + _it
 
 func _dikenler(delta: float) -> void:
 	if z.dikenler.is_empty(): return
@@ -558,28 +560,36 @@ static func yay(m: Vector2, aci: float, r: float, derece: float) -> PackedVector
 	for i in 13: p.append(m + Vector2.from_angle(aci + deg_to_rad(derece) * (i / 12.0 - 0.5)) * r)
 	return p
 
+## Yayın [bas, son] arası; uçlara doğru incelir, savrulan uca doğru kalınlaşır, yön okunur.
+static func _hilal(r: float, yari: float, kalin: float, bas: float, son: float) -> PackedVector2Array:
+	var p := PackedVector2Array()
+	var n := 16
+	for i in n + 1: p.append(Vector2.from_angle(lerpf(-yari, yari, lerpf(bas, son, float(i) / n))) * r)
+	for i in range(n - 1, 0, -1):
+		var k := float(i) / n
+		p.append(Vector2.from_angle(lerpf(-yari, yari, lerpf(bas, son, k))) * r * (1.0 - kalin * sin(pow(k, 1.9) * PI)))
+	return p
+
 func kesik(sahip: Node2D, aci: float, r: float, derece: float, isaret: float, renk: Color, kay := Vector2(0, -7), kalin := 0.48) -> void:
 	var p := Polygon2D.new()
-	var n := 16
-	var nokta := PackedVector2Array()
-	var yari := deg_to_rad(derece) * 0.5
-	if derece < 60:                                      # saplama izi
-		nokta = PackedVector2Array([Vector2(8, -2), Vector2(r - 6, -4), Vector2(r + 3, 0), Vector2(r - 6, 4), Vector2(8, 2)])
-	else:
-		for i in n + 1: nokta.append(Vector2.from_angle(lerpf(-yari, yari, float(i) / n)) * r)
-		for i in n + 1:
-			var k := 1.0 - float(i) / n
-			nokta.append(Vector2.from_angle(lerpf(-yari, yari, k)) * r * (1.0 - kalin * sin(pow(k, 1.9) * PI)))          # savrulan uca doğru kalınlaşır, yön okunur
-	p.polygon = nokta
+	var yari := deg_to_rad(minf(derece, 356.0)) * 0.5
 	p.material = parlak
 	p.color = renk
 	p.rotation = aci
 	p.scale.y = isaret
 	p.position = kay
 	sahip.add_child(p)
-	var t := p.create_tween()
-	t.tween_property(p, "color:a", 0.0, 0.16).set_ease(Tween.EASE_IN)
-	t.tween_callback(p.queue_free)
+	var t := p.create_tween().set_parallel()
+	if derece < 60:                                      # saplama izi: ileri fırlar
+		p.polygon = PackedVector2Array([Vector2(8, -2), Vector2(r - 6, -4), Vector2(r + 3, 0), Vector2(r - 6, 4), Vector2(8, 2)])
+		p.scale.x = 0.55
+		t.tween_property(p, "scale:x", 1.0, 0.05)
+	else:                                                # yay silahla birlikte açılır, kuyruğu ardından kapanır
+		var ciz := func(k: float): p.polygon = _hilal(r, yari, kalin, clampf((k - 0.4) / 0.6, 0, 1) * 0.8, minf(1.0, 0.5 + k * 1.6))
+		ciz.call(0.0)
+		t.tween_method(ciz, 0.0, 1.0, 0.18)
+	t.tween_property(p, "color:a", 0.0, 0.18).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.chain().tween_callback(p.queue_free)
 
 ## Semyaza'nın zinciri: uzanıp geri çekilen halkalar.
 func zincir(sahip: Node2D, yon: Vector2, uz: float) -> void:
@@ -639,7 +649,10 @@ func golge_iz(kaynak: Sprite2D, p: Vector2) -> void:
 	s.hframes = kaynak.hframes
 	s.frame = kaynak.frame
 	s.offset = kaynak.offset
-	s.position = p
+	s.position = p + kaynak.position
+	s.flip_h = kaynak.flip_h
+	s.scale = kaynak.scale
+	s.skew = kaynak.skew
 	s.modulate = Color(0.6, 0.3, 0.8, 0.5)
 	alt.add_child(s)
 	var t := s.create_tween()
@@ -709,6 +722,7 @@ func cizgi_uyari(a: Vector2, b: Vector2, gen: float, sure: float) -> void:
 
 func sayi(p: Vector2, yazi: String, renk: Color) -> void: arayuz.sayi(p, yazi, renk)
 func sars(g: float) -> void: _sars = maxf(_sars, g * Oyun.ayar.sarsinti)
+func it(y: Vector2) -> void: _it = (_it + y * Oyun.ayar.sarsinti).limit_length(6)
 
 ## Vuruş anında kısa donma: darbeyi hissettirir.
 func dur(sure: float) -> void:

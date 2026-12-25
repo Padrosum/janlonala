@@ -54,6 +54,7 @@ const AD := {
 	davulcu = ["The Drummer", "His drum drives the others faster."],
 	kanat = ["Broken Wing", "It vanishes and appears behind you."],
 }
+const YAYILAN := ["etimmu", "akrep", "yilan", "sarmasik", "karga", "kurt", "mantar", "ceset", "kor", "kok", "agci", "yigin", "golge"]          # ölünce devrilmez, yere yayılır
 const BUYU_MESAFE := 110.0       # şifacı ve davulcunun erişimi
 
 @onready var govde: Sprite2D = $Govde
@@ -129,6 +130,8 @@ func uyandir() -> void:
 	if durum == D.UYKU:
 		_gec(D.TAKIP)
 		_bekle = randf_range(0.1, 0.5)
+		dev.vur(0.16)
+		dev.zipla(0.2, 4)
 		if Oyun.tani(tur) and AD.has(tur): dunya.arayuz.bildir(Dil.c(AD[tur][0]) + ": " + Dil.c(AD[tur][1]), Color("f3cf72"), 6.0)
 
 func gomulu() -> bool: return v.stil == "kok" and durum in [D.UYKU, D.TAKIP, D.HAZIR]
@@ -160,7 +163,7 @@ func _physics_process(delta: float) -> void:
 		donuk -= delta
 		t = 0
 		yuru(Vector2.ZERO, delta)
-		_gorunum()
+		_gorunum(0.0)
 		return
 	var h := dunya.hedef()                  # oyuncu ya da taş bebek
 	var fark := h - merkez()
@@ -191,7 +194,7 @@ func _physics_process(delta: float) -> void:
 			if t >= 1.5:
 				denge = 0
 				_gec(D.TAKIP)
-	_gorunum()
+	_gorunum(delta)
 	queue_redraw()
 
 func _takip(fark: Vector2, uzak: float, gorur: bool, delta: float) -> void:
@@ -260,6 +263,7 @@ func _arkaya() -> void:
 		return
 	dunya.parca(merkez(), Color("6f55c8"), 14, -20)
 	position = p
+	dev.vur(0.4)
 	dunya.parca(merkez(), Color("6f55c8"), 14, -20)
 
 ## Ayna: iki sahte çıkar, sonra hangisinin gerçek olduğu karışsın diye yer değiştirir.
@@ -288,10 +292,12 @@ func _isinlan(p: Vector2, az: float, cok: float) -> void:
 		if not dunya.duvar_mi(y) and dunya.gorus(p + Vector2(0, -6), y + Vector2(0, -6)):
 			dunya.parca(merkez(), Color("6f55c8"), 14, -20)
 			position = y
+			dev.vur(0.4)
 			dunya.parca(merkez(), Color("6f55c8"), 14, -20)
 			return
 
 func _vurus() -> void:
+	_vurus_pozu()
 	match v.stil:
 		"savur":
 			itilme = bakis * 110
@@ -399,6 +405,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 	if not sessiz:
 		itilme = itme * (0.45 if yaricap > 8 or elit else 1.0)
 		parla()
+		dev.vur(-0.2 if kritik else -0.13, clampf(itme.x * 0.0022, -0.3, 0.3), (itme * 0.03).limit_length(5))
 		Ses.cal("kritik" if kritik else "isabet", -5)
 		dunya.parca(merkez(), Color("c9b795") if tur in ["asker", "okcu", "rahip"] else Color("a32c33"), 8, 0)
 		denge += denge_h
@@ -414,6 +421,7 @@ func _ol() -> void:
 	if sahte:                                                             # dağılır: ruh da ganimet de yok
 		Ses.cal("testi", -12)
 		dunya.parca(merkez(), Color("9cc4dc"), 18, 0)
+		dev.vur(0.4)
 		eri(0.2, queue_free)
 		return
 	for k in kopyalar: if is_instance_valid(k) and not k.oldu: k._ol()
@@ -433,13 +441,63 @@ func _ol() -> void:
 	if not kucuk: dunya.ganimet_dusur(self)
 	el.visible = false
 	queue_redraw()
-	eri(0.45, queue_free)
+	dev.yikil(signf(itilme.x) if absf(itilme.x) > 1 else -signf(bakis.x + 0.01), tur not in YAYILAN)
+	create_tween().tween_property($Golge, "modulate:a", 0.0, 0.4)
+	create_tween().tween_callback(eri.bind(0.34, queue_free)).set_delay(0.2)          # önce düşer, sonra dağılır
 
-func _gorunum() -> void:
+## Vuruş karesi: beden hazırlıktan saldırıya bir anda geçer, yay toparlar.
+func _vurus_pozu() -> void:
+	var s := signf(bakis.x + 0.01)
+	match v.stil:
+		"savur": dev.vur(0.1, s * 0.35, bakis * 5)
+		"ez": dev.vur(-0.42, s * 0.25, bakis * 5)
+		"atil":
+			dev.vur(0.12, s * 0.45, bakis * 4)
+			dev.zipla(0.24, 5)
+		"ok", "ag", "tuy": dev.vur(-0.06, -s * 0.12, -bakis * 4)          # geri teper
+		"kok": dev.vur(0.4)
+		"davul": dev.vur(-0.3)
+		_: dev.vur(-0.2, s * 0.3, bakis * 3)
+
+## Duruma göre yayların hedefi. Hazırlık bedenden de okunur, renk tek ipucu değildir.
+func _beden(delta: float) -> void:
+	var s := signf(bakis.x + 0.01)
+	dev.hedef()
+	dev.boy = 1.0
+	dev.bat = 0.0
+	match durum:
+		D.TAKIP: dev.hedef(0.0, clampf(velocity.x / 420.0, -0.2, 0.2))
+		D.HAZIR:
+			var k: float = clampf(t / v.hazir, 0, 1)
+			var e := 1.0 - (1.0 - k) * (1.0 - k)
+			match v.stil:
+				"savur": dev.hedef(-0.08 * e, -s * 0.28 * e, -bakis * 3.0 * e)
+				"ez": dev.hedef(0.16 * e, -s * 0.18 * e, -bakis * 2.0 * e)
+				"atil": dev.hedef(-0.24 * e, -s * 0.16 * e, -bakis * 4.0 * e)
+				"ok", "ag", "tuy": dev.hedef(0.0, -s * 0.18 * e, -bakis * 1.5 * e)
+				"davul": dev.hedef(0.14 * absf(sin(t * 16.0)))
+				"patlak":
+					dev.boy = 1.0 + 0.35 * k * k + 0.05 * sin(t * (14.0 + 26.0 * k))
+				_: dev.hedef(0.14 * e, 0.0, Vector2(0, -3.0 * e))
+			if k > 0.65 and v.stil != "patlak": dev.kay_h.x += 1.6 * signf(sin(t * 70.0))
+		D.SALDIRI:
+			dev.hedef(0.0, s * 0.3, bakis * 3)
+			if v.stil == "kok":                                            # topraktan dik fırlar
+				dev.hedef(0.12)
+				dev.bat = 0.85 * maxf(0, 1.0 - t / 0.08)
+		D.TOPARLAN:
+			var k: float = 1.0 - clampf(t / v.topar, 0, 1)
+			dev.hedef(-0.05 * k, s * 0.14 * k)          # soluklanır: vurmanın tam vakti
+			if v.stil == "kok": dev.bat = clampf(1.0 - (v.topar - t) / 0.22, 0, 0.9)
+		D.SERSEM: dev.hedef(-0.1, sin(dev.saat * 4.0) * 0.16)
+	if delta > 0:
+		if durum == D.TAKIP and velocity.length() > 12: dev.yuru(velocity.length() * delta, maxf(4.5, v.hiz / 15.0))
+		dev.ilerle(delta)
+
+func _gorunum(delta: float) -> void:
+	_beden(delta)
 	govde.flip_h = bakis.x < 0
-	var ms := Time.get_ticks_msec()
-	govde.frame = 4 + int(ms / 90.0) % 6 if velocity.length() > 12 and durum == D.TAKIP else int(ms / 230.0) % 4
-	govde.position = Vector2(randf_range(-1, 1), 0) if durum == D.HAZIR and t > v.hazir * 0.5 else Vector2.ZERO
+	govde.frame = 4 + int(dev.adim) % 6 if velocity.length() > 12 and durum == D.TAKIP else int(dev.saat / (0.34 if durum in [D.UYKU, D.SERSEM] else 0.23)) % 4
 	govde.modulate = Color(0.6, 0.6, 0.85) if durum == D.SERSEM or donuk > 0 else (Color(1.5, 1.15, 1.0) if durum == D.HAZIR else Color.WHITE)
 	if cosku > 0 and durum in [D.TAKIP, D.TOPARLAN]: govde.modulate = Color(1.35, 1.1, 0.75)
 	if v.stil == "kok":
@@ -448,18 +506,19 @@ func _gorunum() -> void:
 	elif v.stil == "tuy" and durum == D.HAZIR: govde.modulate.a = minf(1.0, t / 0.3)          # gölgeden belirir
 	var a := bakis.angle()
 	if v.stil in ["savur", "ez"]:
-		if durum == D.HAZIR: a -= 1.9 * minf(1, t / (v.hazir * 0.5))
+		if durum == D.HAZIR: a -= 1.9 * ease(minf(1, t / (v.hazir * 0.6)), 0.4)
 		elif durum == D.SALDIRI: a += lerpf(-1.9, 1.0, minf(1, t / 0.1))
 		elif durum == D.TOPARLAN: a += lerpf(1.0, 0.4, minf(1, t / 0.5))
 		else: a += 0.4 * signf(bakis.x + 0.01)
 	el.rotation = a
-	el.position = Vector2(0, -8 if yaricap < 8 else -12) + Vector2.from_angle(a) * (5 if yaricap < 8 else 11)
+	el.position = Vector2(0, -8 if yaricap < 8 else -12) + Vector2.from_angle(a) * (5 if yaricap < 8 else 11) + govde.position
 	el.scale.y = -1.0 if absf(wrapf(a, -PI, PI)) > PI / 2 else 1.0
 
 func _draw() -> void:
 	if oldu: return
 	if gomulu(): _catlak()
 	if v.has("kalkan") and durum in [D.TAKIP, D.HAZIR]: draw_arc(Vector2(0, -yaricap), 13, bakis.angle() - 0.9, bakis.angle() + 0.9, 9, Color(0.85, 0.85, 0.95, 0.4), 2.0)
+	if durum == D.SERSEM: _yildizlar(-30.0 if yaricap < 8 else -40.0, 8.0)
 	if durum == D.HAZIR:                                                   # yerde saldırı uyarısı
 		var k: float = t / v.hazir
 		var m := Vector2(0, -yaricap)

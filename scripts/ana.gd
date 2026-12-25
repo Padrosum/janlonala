@@ -28,6 +28,7 @@ func _ready() -> void:
 	if Oyun.arg.has("donus"): add_child(load("res://tests/donus.gd").new())
 	if Oyun.arg.has("akis"): add_child(load("res://tests/akis.gd").new())
 	if Oyun.arg.has("dusmanlar"): add_child(load("res://tests/dusmanlar.gd").new())
+	if Oyun.arg.has("devinim"): add_child(load("res://tests/devinim.gd").new())
 	if Oyun.arg.has("bosslar"): add_child(load("res://tests/bosslar.gd").new())
 	if Oyun.arg.has("bolgeler"): add_child(load("res://tests/bolgeler.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())

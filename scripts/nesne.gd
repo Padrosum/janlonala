@@ -37,6 +37,7 @@ func _ready() -> void:
 	if tur == "ocak" and "ocak" in Oyun.lanetler: s.modulate = Color(0.45, 0.5, 0.7)
 	s.offset.y = -s.texture.get_height() / 2.0 + (16 if tur in ["merdiven", "cikis"] else 4)
 	add_child(s)
+	if tur == "ganimet": _hopla(0.2)                  # yere düşen eşya zıplayarak belirir
 	if tur in ["merdiven", "cikis"]: z_index = -1
 	add_to_group("kirilan" if tur == "testi" else "etkilesim")
 	if tur in ["ocak", "beden", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis", "depo"]:
@@ -55,6 +56,12 @@ func _process(_d: float) -> void:
 	if tur == "depo": s.frame = 1 if dunya.arayuz.panel is DepoEkrani else 0
 	if BILGI[tur][1] == 4: s.frame = int(Time.get_ticks_msec() / 130.0) % 4
 
+## Basılıp geri açılma: eşya düşünce, sandık açılınca, testi kırılınca.
+func _hopla(bas: float) -> void:
+	var asil := s.scale
+	s.scale = Vector2(asil.x * (2.0 - bas), asil.y * bas)
+	s.create_tween().tween_property(s, "scale", asil, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
+
 func ipucu() -> String:
 	if tur == "merdiven" and Oyun.son_kat(): return Dil.c("Leave the shadow behind")
 	if tur == "ocak" and "ocak" in Oyun.lanetler: return Dil.c("A cold hearth: strengthen your body")
@@ -66,6 +73,7 @@ func kiril() -> void:
 	kullanildi = true
 	remove_from_group("kirilan")
 	s.frame = 1
+	_hopla(0.5)
 	z_index = -1
 	Ses.cal("testi")
 	dunya.parca(global_position + Vector2(0, -5), Color("a3633f"), 10, 0)
@@ -100,6 +108,7 @@ func kullan() -> void:
 		"sandik":
 			kullanildi = true
 			s.frame = 1
+			_hopla(0.6)
 			Ses.cal("kapi", -8)
 			dunya.parca(global_position + Vector2(0, -10), Color("f3cf72"), 22, -30)
 			Oyun.kul += 5 + 3 * (Oyun.kat / 2)

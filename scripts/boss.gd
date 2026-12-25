@@ -31,6 +31,9 @@ const PARCA := {fisilti = "Lucifer's body lost its voice", kayin = "Lucifer's bo
 ## Derindeki bosslar daha sert vurur: oyuncunun canı ve zırhı da yol boyunca büyür.
 const SERTLIK := 0.11
 
+const AGIR := ["kayin", "canavar", "nephilim", "baal"]     # adımı yeri titretir
+const SUZULEN := ["azazel", "lucifer"]
+
 @onready var govde: Sprite2D = $Govde
 
 var tur := "nephilim"
@@ -55,6 +58,9 @@ var atilma := Vector2.ZERO
 var atilma_h := 0.0
 var _iz := 0.0
 var guc := 1.0
+var _poz_on := 0
+var _poz_t := 0.0
+var _bas := 0                    # son basılan ayak
 var olcek := 1.0                 # kendi katından derindeyse (Yeni Oyun+) güçlenir, sığdaysa zayıflar
 
 func _ready() -> void:
@@ -82,7 +88,7 @@ func uyan() -> void:
 	pt = 0
 
 func _physics_process(delta: float) -> void:
-	_gorunum()
+	_gorunum(delta)
 	if not uyanik or oldu: return
 	korun -= delta
 	if yanma > 0:
@@ -241,6 +247,7 @@ func _s_sicra() -> void:
 			poz = 2
 			atilma = (yer[0] - merkez()) / 0.3
 			atilma_h = 0.3
+			dev.zipla(0.3, 24)
 			Ses.cal("agir", -2))
 		if evre == 2: _adim(z + 0.9, func(): _halka(8, 85, 11, b.mermi, k * 0.4))
 	_bitir((1 + evre) * 1.1 + 0.1, 1.2)
@@ -372,12 +379,14 @@ func _s_isinlan() -> void:
 		_adim(z, func():
 			dunya.parca(merkez(), Color("5e4d8a"), 24, -20)
 			Ses.cal("buyu", -6)
+			dunya.golge_iz(govde, global_position)
 			var o := dunya.oyuncu.global_position
 			for _i in 12:
 				var p := o + Vector2.from_angle(randf() * TAU) * 44
 				if dunya.boss_alani.grow(-20).has_point(p):
 					global_position = p
 					break
+			dev.vur(0.45)
 			dunya.parca(merkez(), Color("d1503f"), 24, -20)
 			poz = 1
 			dunya.tehlike(merkez() + _yon() * 24, 36, 0.55 / (1.2 if evre == 2 else 1.0), 22 * guc))
@@ -456,7 +465,7 @@ func _s_isin() -> void:
 func _s_yagmur() -> void:
 	_s_tas()
 
-func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := false) -> void:
+func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := false) -> void:
 	if oldu or not uyanik: return
 	if sersem > 0 and not sessiz:
 		n *= 1.6 + Oyun.stat("infaz")
@@ -469,6 +478,7 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 	dunya.sayi(merkez() + Vector2(randf_range(-10, 10), -14), str(int(ceil(n))), Color("ffd84a") if kritik else Color("f0e4c3"))
 	if not sessiz:
 		parla()
+		dev.vur(-0.07 if kritik else -0.035, clampf(itme.x * 0.0006, -0.08, 0.08), itme.limit_length(2))
 		Ses.cal("kritik" if kritik else "isabet", -5)
 		dunya.parca(merkez(), Color("a32c33"), 8, 0)
 		if sersem <= 0:
@@ -477,6 +487,7 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 				denge = 0
 				denge_esik *= 1.1
 				sersem = 2.4
+				dev.vur(-0.25)
 				plan = []
 				poz = 0
 				bekle = 0.4
@@ -493,6 +504,7 @@ func vurul(n: float, _itme: Vector2, denge_h: float, kritik := false, sessiz := 
 		poz = 1
 		Ses.cal("kukre", 0, 0.02)
 		dunya.sars(10)
+		dev.vur(0.35)
 		dunya.arayuz.soz(Dil.c("\"My brother hid behind an animal!\"") if son_nefes else Dil.c(b.sozler[1]))
 		_halka(16, 70, 12, b.mermi)
 		_bitir(1.2, 0.4)
@@ -511,13 +523,50 @@ func _ol() -> void:
 	can = 0
 	remove_from_group("dusman")
 	plan = []
+	_poz_t = 0
 	dunya.boss_oldu(self)
 	eri(2.2, queue_free)
 
-func _gorunum() -> void:
-	var ms := Time.get_ticks_msec()
-	govde.frame = [int(ms / (150.0 if velocity.length() > 5 else 260.0)) % 4, 4, 5][poz]
-	govde.position.x = sin(ms * 0.05) * 2 if sersem > 0 or oldu else 0.0
+func _beden(delta: float) -> void:
+	_poz_t += delta
+	var yon := _yon() if dunya.oyuncu else Vector2.DOWN
+	if poz != _poz_on:
+		_poz_t = 0
+		if poz == 1: dev.vur(-0.12)                                       # önce çöker, sonra yükselir
+		elif poz == 2: dev.vur(-0.2, yon.x * 0.2, yon * 7)
+		_poz_on = poz
+	var s := dev.saat
+	dev.yuksek = 3.0 + 2.0 * sin(s * 2.1) if tur in SUZULEN and not oldu and sersem <= 0 else 0.0
+	if oldu:                                                             # diz çöker, titreyerek dağılır
+		dev.hedef(-0.32 * minf(1.0, _poz_t / 1.6), sin(s * 3.0) * 0.06, Vector2(3.0 * signf(sin(s * 60.0)), 0))
+	elif sersem > 0: dev.hedef(-0.1, sin(s * 3.4) * 0.12)
+	elif atilma_h > 0: dev.hedef(0.1 * absf(atilma.normalized().y) - 0.05, atilma.normalized().x * 0.32)
+	elif poz == 1:
+		var e := 1.0 - exp(-4.0 * _poz_t)
+		dev.hedef(0.09 * e, -yon.x * 0.1 * e, -yon * 4.0 * e + Vector2(0.8 * signf(sin(s * 55.0)) * e, 0))
+	elif poz == 2: dev.hedef(-0.03, yon.x * 0.08, yon * 2.0)
+	else:
+		match tur:
+			"kule": dev.hedef(0.02 * sin(s * 1.7), sin(s * 0.9) * 0.06)
+			"fisilti": dev.hedef(0.02 * sin(s * 2.0), sin(s * 2.2) * 0.09)
+			_: dev.hedef(0.025 * sin(s * 2.2), clampf(velocity.x / 900.0, -0.07, 0.07))
+	if poz == 0 and atilma_h <= 0 and velocity.length() > 5:
+		dev.yuru(velocity.length() * delta, 6.6)
+		var bas := int(dev.adim) / 2
+		if bas != _bas:
+			_bas = bas
+			if tur in AGIR and not oldu:
+				dev.vur(-0.06, 0.05 if bas % 2 else -0.05)
+				dunya.parca(global_position + Vector2(9 if bas % 2 else -9, 0), Color("8f7d6c"), 3, 0)
+	dev.ilerle(delta)
+
+func _draw() -> void:
+	if sersem > 0 and not oldu: _yildizlar(-72, 18.0)
+
+func _gorunum(delta: float) -> void:
+	_beden(delta)
+	queue_redraw()
+	govde.frame = [int(dev.adim) % 4 if velocity.length() > 5 else int(dev.saat / 0.26) % 4, 4, 5][poz]
 	# oyuncu arkada kalınca saydamlaş ki kaybolmasın
 	var f := dunya.oyuncu.position - position if dunya.oyuncu else Vector2.ZERO
 	govde.self_modulate.a = move_toward(govde.self_modulate.a, 0.5 if f.y < 0 and f.y > -66 and absf(f.x) < 34 else 1.0, 0.08)
