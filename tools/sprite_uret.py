@@ -850,6 +850,210 @@ def ot():                                                                 # uzun
         k.append(t)
     serit('ot', k)
 
+# ---------- zindan eşyası: 32x40 kareler, taban y=37; sıra scripts/doseme.gd AD ile aynı ----------
+ESYA = ['heykel_devrik', 'dev_kok', 'saksi',  'saban', 'balya', 'cit',  'kutuk_yatik', 'kutuk', 'kaya_yosun',  'kemik_dag', 'kafes', 'direk',
+        'araba', 'kan_kupu', 'dikili',  'raf', 'kursu', 'kristal',  'orak_masa', 'kazan', 'boga',  'sutun_devrik', 'melek', 'taht',
+        'mezar', 'mezar_kirik', 'masa', 'cadir', 'ates', 'varil', 'istif', 'samdan',
+        'cicek', 'yaprak',  'tirmik', 'basak',  'kapan', 'mantarcik',  'zincir', 'kaburga',  'kan_izi', 'el',  'parsomen', 'run',  'koz', 'kul',  'tuy', 'cam',
+        'mum', 'post', 'kase', 'hali']
+YESIL = ramp('1f3a24', '2f5a34', '4c8040', '86bc58'); AHSAP = ramp('2e1c18', '55352a', '80543a', 'b07c50'); SAMAN = ramp('5a3c1c', '96692c', 'cc9c44', 'f0d078')
+
+def esya_ciz(ad, t, r):
+    d, e, c, l, p, H = t.dik, t.elips, t.cokgen, t.cizgi, t.px, HAYAL
+    def kafes(x, w, y, hh):
+        for i in range(x, x+w, 3): d(i, y, 1, hh, TAS[2])
+        d(x-1, y-1, w+1, 2, TAS[3]); d(x-1, y+hh-1, w+1, 3, TAS[1])
+    def tas(x, y, w, hh, m=TAS): c([(x, y+2), (x+2, y), (x+w-2, y), (x+w, y+2), (x+w, y+hh), (x, y+hh)], m)
+    if ad == 'heykel_devrik':                                              # yatan gövde, kopmuş baş, sarmaşık
+        c([(3, 28), (20, 25), (22, 36), (3, 37)], TAS); d(3, 28, 4, 9, TAS[1]); e(26, 32, 4, 4.4, TAS); p(25, 31, TAS[0]); p(28, 31, TAS[0]); d(25, 34, 3, 1, TAS[0])
+        l(8, 27, 11, 36, TAS[0]); l(14, 26, 16, 36, TAS[0])
+        for i in range(12): e(4+i*1.6, 28-i*.2+math.sin(i)*2, 1.2, 1.2, YESIL)
+    elif ad == 'dev_kok':
+        for k in range(3):
+            x0 = 3+k*5
+            for i in range(26): u = i/25; e(x0+u*(26-k*6), 36-math.sin(u*math.pi)*(17-k*5), 2.8-k*.4, 2.6-k*.4, AHSAP)
+        for i in range(6): e(6+i*4, 25+(i%3)*4, 1.6, 1.3, YESIL)
+    elif ad == 'saksi':
+        for i in range(9): e(16+math.cos(i*2.4)*5, 17+math.sin(i*2.4)*5, 3.4, 3.2, YESIL)
+        for i in range(4): p(12+i*3, 13+(i*5) % 8, h('e08aa8')); p(13+i*3, 13+(i*5) % 8, h('f4c0d0'))
+        c([(9, 25), (23, 25), (20, 37), (12, 37)], KIL); d(8, 24, 16, 3, KIL[3])
+    elif ad == 'saban':
+        l(3, 22, 18, 33, AHSAP[2], 3); l(18, 33, 29, 28, AHSAP[1], 3); l(8, 20, 5, 30, AHSAP[3], 2); c([(14, 30), (22, 32), (18, 38), (12, 35)], TAS)
+    elif ad == 'balya':
+        c([(7, 24), (25, 24), (25, 37), (7, 37)], SAMAN); e(16, 24, 9, 3.4, SAMAN)
+        for i in range(22): x, y = r.randrange(8, 24), r.randrange(26, 36); d(x, y, 2, 1, SAMAN[r.choice([0, 1, 3])])
+        d(7, 29, 18, 1, KIZIL[1]); d(12, 22, 1, 15, KIZIL[1])
+    elif ad == 'cit':
+        for x in (8, 15, 22): c([(x-2, 21), (x, 18), (x+2, 21), (x+2, 37), (x-2, 37)], AHSAP)
+        d(5, 24, 22, 2, AHSAP[2]); d(5, 31, 22, 2, AHSAP[1])
+    elif ad == 'kutuk_yatik':
+        c([(3, 27), (26, 25), (26, 36), (3, 37)], AHSAP); e(26, 30.5, 3.6, 5.4, SAMAN); e(26, 30.5, 1.8, 3, AHSAP)
+        for i in range(3): l(5, 29+i*3, 21, 28+i*3, AHSAP[0])
+        for i in range(8): e(5+i*2.4, 26.5-i*.1, 1.6, 1.3, ZEHIR)
+    elif ad == 'kutuk':
+        c([(9, 27), (23, 27), (25, 37), (7, 37)], AHSAP); e(16, 27, 7, 3.2, SAMAN); e(16, 27, 3.6, 1.5, AHSAP); l(12, 30, 11, 36, AHSAP[0]); l(19, 30, 20, 36, AHSAP[0])
+        l(18, 26, 23, 14, AHSAP[1], 2); c([(20, 12), (27, 14), (25, 20), (20, 17)], TAS)
+    elif ad == 'kaya_yosun':
+        e(16, 30, 9, 7.6, TAS); e(21, 33, 4.6, 4.2, TAS)
+        for i in range(9): e(10+i*1.3, 24.5-math.sin(i*.4)*1.5, 1.8, 1.4, ZEHIR)
+    elif ad == 'kemik_dag':
+        for i in range(16): x = 4+r.random()*24; y = 36-r.random()*max(1, 12-abs(x-16)*.8); l(x-3, y, x+3, y-r.choice([-2, 1, 2]), KEMIK[r.choice([1, 2, 2, 3])], 2)
+        for x, y in ((10, 31), (20, 33), (16, 25)): e(x, y, 3.6, 3.4, KEMIK); p(x-1, y, CIZGI); p(x+1, y, CIZGI); d(x-1, y+3, 3, 1, KEMIK[0])
+    elif ad == 'kafes':
+        d(8, 16, 16, 20, SAC[0]); e(16, 32, 3.4, 3, KEMIK); p(15, 32, CIZGI); p(17, 32, CIZGI); l(12, 35, 20, 34, KEMIK[2]); kafes(8, 17, 15, 21); l(16, 13, 16, 8, TAS[2], 2)
+    elif ad == 'direk':
+        d(14, 8, 4, 29, AHSAP[1]); d(14, 8, 1, 29, AHSAP[3]); d(8, 12, 16, 3, AHSAP[2])
+        for x in (9, 22): [p(x, y, TAS[3 if y % 2 else 1]) for y in range(15, 25)]
+        d(8, 25, 3, 2, TAS[2]); d(21, 25, 3, 2, TAS[2]); d(12, 35, 8, 3, TAS[1]); d(14, 26, 4, 5, KIZIL[1])
+    elif ad == 'araba':
+        c([(2, 24), (27, 24), (25, 32), (4, 32)], AHSAP); l(26, 26, 31, 21, AHSAP[2], 2)
+        for x in (9, 21): e(x, 33, 4, 4, AHSAP); e(x, 33, 1.6, 1.6, SAC)
+        e(9, 22, 4, 3, DERI); e(17, 21, 5, 3.2, KIZIL); l(21, 22, 25, 27, DERI[2], 2); e(13, 20, 2.4, 2.4, KEMIK)
+    elif ad == 'kan_kupu':
+        c([(12, 28), (20, 28), (23, 37), (9, 37)], TAS); e(16, 24, 10, 5, TAS); e(16, 22, 8.4, 3, KIZIL); d(9, 24, 2, 8, KIZIL[2]); d(20, 25, 1, 6, KIZIL[2])
+    elif ad == 'dikili':
+        c([(11, 10), (16, 4), (21, 10), (22, 37), (10, 37)], TAS)
+        for y in range(13, 34, 4): d(14, y, 4, 1, KIZIL[2]); p(13+(y//4 % 2)*5, y+1, KIZIL[3])
+    elif ad == 'raf':
+        d(2, 9, 28, 28, AHSAP[1]); d(2, 9, 28, 2, AHSAP[3])
+        for y in (13, 21, 29):
+            d(4, y, 24, 6, SAC[0]); x = 4
+            while x < 27:
+                w = r.choice([1, 2, 2]); k = r.choice([KIZIL, LAPIS, BRONZ, KIL, GECE]); u = r.choice([4, 5, 6])
+                if r.random() < .85: d(x, y+6-u, w, u, k[2]); d(x, y+6-u, 1, u, k[3])
+                x += w
+            d(3, y+6, 26, 1, AHSAP[2])
+    elif ad == 'kursu':
+        c([(13, 26), (19, 26), (21, 37), (11, 37)], AHSAP); c([(7, 19), (25, 16), (25, 22), (7, 26)], AHSAP); c([(9, 18), (23, 15), (23, 20), (9, 23)], KEMIK); l(16, 17, 16, 21, KEMIK[0])
+    elif ad == 'kristal':
+        for x, y, w, u in ((16, 8, 4, 28), (10, 18, 3, 18), (22, 20, 3, 16)): c([(x, y), (x+w, y+7), (x+w-1, y+u), (x-w+1, y+u), (x-w, y+7)], [GECE[1], GECE[3], h('9a84e0'), h('dcd0ff')])
+        e(16, 36, 9, 2.4, TAS)
+    elif ad == 'orak_masa':
+        c([(3, 25), (29, 25), (27, 37), (5, 37)], TAS); d(1, 22, 30, 4, TAS[2]); d(1, 22, 30, 1, TAS[3]); e(12, 23, 6, 1.6, KIZIL); d(9, 26, 2, 7, KIZIL[2]); l(18, 23, 27, 20, TAS[3], 2); d(26, 19, 3, 2, BRONZ[2])
+    elif ad == 'kazan':
+        e(16, 28, 9, 8, SAC); d(7, 21, 18, 2, SAC[3]); e(16, 21, 8, 2.4, ATES); e(14, 20, 2, 1, [ATES[3]]*4); [d(x, 34, 2, 4, SAC[2]) for x in (9, 21)]; d(13, 36, 6, 2, ATES[1])
+    elif ad == 'boga':
+        c([(10, 26), (22, 26), (24, 37), (8, 37)], TAS); e(16, 19, 6, 7, BRONZ); e(16, 24, 4, 3, BRONZ); l(10, 15, 6, 9, KEMIK[3], 2); l(22, 15, 26, 9, KEMIK[3], 2); d(13, 18, 2, 2, ATES[2]); d(18, 18, 2, 2, ATES[2]); p(15, 25, CIZGI); p(17, 25, CIZGI)
+    elif ad == 'sutun_devrik':
+        c([(2, 27), (12, 26), (12, 36), (2, 37)], KIL); c([(15, 28), (28, 27), (29, 36), (16, 37)], KIL)
+        for x in list(range(3, 12, 3))+list(range(17, 28, 3)): [p(x, y, LAPIS[2]) for y in range(28, 36, 3)]; [p(x+1, y, KEMIK[2]) for y in range(29, 36, 3)]
+        d(28, 25, 3, 12, KIL[3])
+    elif ad == 'melek':
+        d(9, 32, 14, 6, TAS[1]); d(9, 32, 14, 1, TAS[3]); c([(13, 17), (19, 17), (21, 32), (11, 32)], TAS); e(16, 13, 3, 3.4, TAS)
+        for k in (-1, 1): c([(16+k*3, 17), (16+k*10, 8), (16+k*11, 18), (16+k*5, 28)] if k > 0 else [(16-11, 18), (16-10, 8), (13, 17), (11, 28)], TAS)
+        d(21, 8, 6, 5, (0, 0, 0, 0)); l(14, 13, 14, 16, HAYAL[2]); p(14, 20, HAYAL[2])                    # bir kanadı kırık, ağlıyor
+    elif ad == 'taht':
+        c([(9, 8), (13, 5), (19, 9), (23, 6), (23, 30), (9, 30)], GECE); d(12, 13, 8, 12, KIZIL[1]); d(7, 26, 18, 4, GECE[3]); d(7, 30, 18, 7, GECE[1]); d(7, 22, 3, 8, BRONZ[2]); d(22, 22, 3, 8, BRONZ[2]); d(15, 9, 2, 2, BRONZ[3])
+    elif ad in ('mezar', 'mezar_kirik'):
+        tas(9, 17, 14, 20)
+        if ad == 'mezar': e(16, 18, 7, 5, TAS); d(15, 20, 2, 9, TAS[0]); d(13, 22, 6, 2, TAS[0])
+        else: c([(8, 14), (24, 14), (24, 24), (18, 20), (14, 25), (8, 21)], (0, 0, 0, 0)); d(24, 34, 4, 3, TAS[2]); d(12, 28, 8, 1, TAS[0]); d(12, 31, 6, 1, TAS[0])
+        for i in range(8): e(8+i*2.2, 36.5, 1.3, 1.1, ZEHIR)
+    elif ad == 'masa':
+        d(0, 24, 32, 6, AHSAP[2]); d(0, 24, 32, 1, AHSAP[3]); d(0, 30, 32, 1, AHSAP[0]); [d(x, 31, 3, 6, AHSAP[1]) for x in (3, 26)]
+        d(8, 33, 16, 2, AHSAP[2]); d(9, 35, 2, 3, AHSAP[1]); d(21, 35, 2, 3, AHSAP[1]); e(8, 25, 3, 1.4, KIL); d(15, 20, 3, 6, BRONZ[2]); e(23, 25, 3.4, 1.4, KEMIK); d(27, 21, 2, 5, KEMIK[3]); p(27, 20, ATES[2])
+    elif ad == 'cadir':
+        c([(16, 9), (31, 36), (1, 36)], DERI); c([(16, 16), (22, 37), (10, 37)], SAC); l(16, 5, 16, 11, AHSAP[2], 2); l(7, 27, 12, 30, DERI[0]); d(23, 28, 4, 4, KIL[3])
+    elif ad == 'ates':
+        for a in range(8): e(16+math.cos(a*.8)*8, 34+math.sin(a*.8)*3, 2.2, 1.8, TAS)
+        l(10, 34, 22, 31, AHSAP[1], 2); l(10, 31, 22, 34, AHSAP[2], 2)
+        for j in range(16):
+            g = 4.6*(1-j/16)**.7
+            for x in np.arange(-g, g+.1, .5): u = abs(x)/max(.5, g)+j/22; p(16+x+math.sin(j*.6)*j*.1, 32-j, ATES[3 if u < .35 else 2 if u < .7 else 1 if u < 1.05 else 0])
+    elif ad == 'varil':
+        c([(9, 20), (23, 20), (24, 28), (23, 37), (9, 37), (8, 28)], AHSAP); e(16, 20, 7, 2.6, AHSAP); d(8, 24, 16, 1, TAS[2]); d(8, 32, 16, 1, TAS[2])
+    elif ad == 'istif':
+        for x, y, w in ((6, 25, 12), (18, 27, 9), (10, 14, 11)): d(x, y, w, min(12, 37-y), AHSAP[2]); d(x, y, w, 1, AHSAP[3]); l(x+1, y+2, x+w-2, min(y+10, 35), AHSAP[0]); d(x, y+min(11, 36-y), w, 1, AHSAP[0]); d(x+w-1, y, 1, min(12, 37-y), AHSAP[1])
+    elif ad == 'samdan':
+        d(15, 16, 2, 19, BRONZ[1]); d(12, 35, 8, 3, BRONZ[1]); d(9, 17, 14, 2, BRONZ[2])
+        for x in (9, 15, 21): d(x, 12, 2, 5, KEMIK[3]); p(x, 10, ATES[2]); p(x+1, 11, ATES[3]); p(x, 11, ATES[3])
+    # --- yassılar: y 24-38 arası, üstünden yürünür ---
+    elif ad == 'cicek':
+        for i in range(7): x, y = 9+(i*5) % 15, 26+(i*7) % 10; p(x, y+1, YESIL[2]); p(x, y+2, YESIL[1]); k = [h('e08aa8'), h('f3cf72'), h('c5b0ff')][i % 3]; p(x-1, y, k); p(x+1, y, k); p(x, y-1, k); p(x, y, BRONZ[3])
+        return
+    elif ad == 'yaprak':
+        for i in range(12): x, y = r.randrange(7, 24), r.randrange(25, 37); d(x, y, 2, 1, YESIL[1+i % 3]); p(x+1, y+1, YESIL[1])
+        return
+    elif ad == 'tirmik': l(8, 27, 22, 34, AHSAP[2]); [l(22+i, 31+i*2, 25+i, 30+i*2, TAS[2]) for i in range(3)]; l(21, 30, 24, 36, TAS[2])
+    elif ad == 'basak':
+        for i in range(8): x = 9+i*2; l(x, 36, x+(i % 3)-1, 27+(i*3) % 5, SAMAN[1+i % 2]); d(x+(i % 3)-2, 26+(i*3) % 5, 2, 2, SAMAN[3])
+        return
+    elif ad == 'kapan':
+        e(16, 32, 7, 4, TAS); e(16, 32, 5, 2.6, SAC); [p(x, 30, KEMIK[3]) for x in range(11, 22, 2)]; [p(x, 34, KEMIK[3]) for x in range(12, 21, 2)]; d(15, 31, 3, 2, KIZIL[1])
+    elif ad == 'mantarcik':
+        for x, y in ((11, 32), (16, 29), (20, 33)): d(x, y, 2, 4, KEMIK[2]); e(x+.5, y, 3, 2, KIZIL); p(x, y-1, KEMIK[3])
+    elif ad == 'zincir':
+        for i in range(9): x, y = 8+i*2, 30+math.sin(i*.9)*3; d(x, y, 2, 2, TAS[2+i % 2])
+    elif ad == 'kaburga':
+        l(8, 32, 24, 31, KEMIK[1], 2); [l(10+i*3, 32, 9+i*3, 26, KEMIK[2]) for i in range(5)]; [l(10+i*3, 32, 9+i*3, 37, KEMIK[3]) for i in range(5)]
+    elif ad == 'kan_izi':
+        for x, y, a, b in ((12, 31, 5, 3), (18, 33, 4, 2.4), (23, 30, 2, 1.2), (8, 35, 1.6, 1)): e(x, y, a, b, [KIZIL[0], KIZIL[0], KIZIL[1], KIZIL[1]])
+        return
+    elif ad == 'el': l(16, 37, 16, 31, DERI[1], 3); [l(13+i*2, 31, 12+i*2.4, 26+abs(i-2), DERI[2]) for i in range(4)]; e(16, 37, 4.6, 1.4, SAC)
+    elif ad == 'parsomen': c([(8, 28), (19, 26), (21, 33), (10, 35)], KEMIK); [l(10, 29+i*2, 18, 28+i*2, KEMIK[0]) for i in range(3)]; e(22, 34, 2, 2, KEMIK)
+    elif ad == 'run':
+        for a in range(40): p(16+math.cos(a/40*math.tau)*8, 31+math.sin(a/40*math.tau)*5, h('7a62c8'))
+        l(11, 33, 16, 27, h('9a84e0')); l(16, 27, 21, 33, h('9a84e0')); l(11, 33, 21, 33, h('9a84e0'))
+        return
+    elif ad == 'koz':
+        for i in range(11): x, y = r.randrange(8, 24), r.randrange(26, 36); d(x, y, 2, 1, ATES[1+i % 2]); p(x, y+1, ATES[0])
+        return
+    elif ad == 'kul': e(16, 32, 8, 3.6, TAS[:2]+TAS[:2]); [p(10+i*2, 31+i % 3, TAS[2]) for i in range(6)]; return
+    elif ad == 'tuy': l(9, 35, 23, 27, KEMIK[1]); [l(11+i*2, 34-i*1.1, 10+i*2, 30-i, KEMIK[3]) for i in range(6)]
+    elif ad == 'cam':
+        for x, y in ((10, 30), (15, 34), (20, 29), (23, 34)): c([(x, y-3), (x+3, y), (x, y+2)], [LAPIS[2], LAPIS[3], HAYAL[2], HAYAL[3]])
+    elif ad == 'mum':
+        for x, y in ((11, 32), (16, 29), (21, 33)): d(x, y, 2, 4, KEMIK[3]); p(x, y-1, ATES[3]); p(x, y-2, ATES[2]); d(x-1, y+4, 4, 1, KEMIK[1])
+    elif ad == 'post': c([(6, 27), (26, 26), (27, 36), (5, 37)], DERI); d(7, 28, 5, 7, KEMIK[2]); l(15, 27, 15, 36, DERI[0])
+    elif ad == 'kase': e(16, 33, 4.5, 2.6, KIL); e(16, 32, 3.2, 1.3, SAC); d(22, 32, 5, 1, KEMIK[2])
+    elif ad == 'hali':
+        d(0, 25, 32, 14, KIZIL[1]); d(1, 26, 30, 12, KIZIL[0]); d(2, 27, 28, 10, KIZIL[1])
+        for x in range(4, 29, 6): d(x, 31, 3, 3, BRONZ[1]); p(x+1, 32, BRONZ[3])
+        for y in range(25, 39, 2): p(0, y, BRONZ[2]); p(31, y, BRONZ[2])
+        return
+    t.cizgile()
+
+def esyalar():
+    k = []
+    for i, ad in enumerate(ESYA): t = Tuval(32, 40); esya_ciz(ad, t, random.Random(i+3)); assert t.a[..., 3].any(), ad; k.append(t.a)
+    while len(k) % 8: k.append(np.zeros_like(k[0]))
+    Image.fromarray(np.concatenate([np.concatenate(k[i:i+8], axis=1) for i in range(0, len(k), 8)])).save(os.path.join(CIKIS, 'esya.png'))
+    k = []                                                                # alçak duvar: karolar.png satırlarının renginde
+    for d in [ramp('3a1a1e', '66302c', '9c4f3a', 'c98a62'), ramp('1d2620', '35452f', '566a43', '7f925a'), ramp('1b1a42', '2c2f70', '4350a0', '7088d0'), KIL, ramp('24301f', '44502f', '75783f', 'b0a45c'),
+              ramp('33241a', '5c4028', '8c6a3c', 'c4a160'), ramp('1a1c1a', '2f332a', '4b4c38', '74704e'), ramp('2b1a24', '4c3340', '7d5a5c', 'b08f86'), ramp('1d1838', '35296a', '5a46a8', '9a84e0')]:
+        t = Tuval(16, 28); t.dik(0, 4, 16, 24, d[1]); t.dik(0, 4, 16, 10, d[3]); t.dik(0, 3, 16, 1, CIZGI); t.dik(0, 13, 16, 1, d[2])
+        for x, y in ((3, 7), (10, 9), (6, 11)): t.dik(x, y, 3, 1, d[2])
+        for y in range(15, 28, 4): t.dik(0, y+3, 16, 1, d[0]); t.dik((y % 8)+1, y, 1, 3, d[0]); t.dik((y % 8)+9 if y % 8 < 7 else 0, y, 1, 3, d[0])
+        k.append(t)
+    serit('bolme', k)
+    k = []                                                                # yağ küpü: sağlam / kırık
+    t = Tuval(20, 24); t.elips(10, 15, 7, 7.4, KIL); t.dik(6, 5, 8, 3, KIL[3]); t.dik(3, 13, 15, 4, KIZIL[2]); t.dik(7, 14, 2, 2, ATES[3]); t.dik(11, 14, 2, 2, ATES[3]); t.dik(9, 1, 2, 5, KEMIK[2]); t.px(9, 0, ATES[2]); t.px(10, 1, ATES[3]); t.cizgile(); k.append(t)
+    t = Tuval(20, 24)
+    for a, b in ((5, 20), (10, 21), (15, 19)): t.elips(a, b, 2.4, 1.6, SAC)
+    t.cizgile(); k.append(t); serit('kup', k)
+    k = []                                                                # barikat
+    t = Tuval(20, 28); [t.cizgi(3, 10+i*6, 17, 8+i*6, AHSAP[2+i % 2], 3) for i in range(3)]; t.cizgi(4, 5, 15, 26, AHSAP[1], 3); t.cizgi(15, 5, 5, 26, AHSAP[2], 3); [t.px(x, y, TAS[3]) for x, y in ((5, 10), (15, 9), (5, 22), (15, 21))]; t.cizgile(); k.append(t)
+    t = Tuval(20, 28); t.cizgi(3, 25, 9, 21, AHSAP[1], 2); t.cizgi(8, 25, 17, 24, AHSAP[2], 2); t.cizgi(13, 21, 17, 19, AHSAP[1]); t.cizgile(); k.append(t); serit('barikat', k)
+    s = np.array(Image.open(os.path.join(CIKIS, 'sutun.png'))); k = []     # çatlak sütun / kaidesi
+    t = Tuval(20, 44); t.a = s.copy()
+    for a in (((6, 12), (10, 18), (8, 23), (13, 28)), ((13, 28), (9, 33)), ((10, 18), (14, 16)), ((8, 23), (5, 26))): [t.cizgi(*u, *v, CIZGI, 2) for u, v in zip(a, a[1:])]
+    k.append(t); t = Tuval(20, 44); t.a[34:] = s[34:]; t.dik(2, 33, 16, 2, KIL[0]); t.px(5, 33, KIL[2]); t.px(12, 33, KIL[2]); k.append(t); serit('devrik', k)
+    k = []                                                                # avizenin halat kazığı
+    for i in range(2):
+        t = Tuval(20, 28); t.dik(8, 10, 4, 16, AHSAP[1]); t.dik(8, 10, 1, 16, AHSAP[3]); t.dik(5, 24, 10, 3, AHSAP[0])
+        if i == 0: [t.dik(6, y, 8, 1, SAMAN[2 if y % 2 else 3]) for y in range(13, 19)]
+        else: t.cizgi(6, 25, 16, 26, SAMAN[2])
+        t.cizgile(); k.append(t)
+    serit('halat', k)
+    t = Tuval(44, 26); t.elips(22, 15, 19, 6, BRONZ); t.elips(22, 14, 15, 3.6, [(0, 0, 0, 0)]*4); t.cizgi(22, 0, 5, 13, TAS[2]); t.cizgi(22, 0, 39, 13, TAS[2]); t.cizgi(22, 0, 22, 10, TAS[3])
+    for x, y in ((4, 14), (12, 18), (22, 20), (32, 18), (40, 14)): t.dik(x-1, y-5, 3, 5, KEMIK[3]); t.px(x, y-7, ATES[3]); t.px(x, y-6, ATES[2])
+    t.cizgile(); serit('avize', [t])
+    t = Tuval(32, 32)                                                     # çatlak duvar (iki karo eni, iki karo boyu)
+    for a in (((17, 1), (14, 7), (19, 13), (15, 20), (18, 31)), ((19, 13), (26, 17), (29, 25)), ((14, 7), (7, 11), (5, 19), (8, 27)), ((15, 20), (11, 25)), ((26, 17), (28, 10))):
+        for (x1, y1), (x2, y2) in zip(a, a[1:]): t.cizgi(x1+1, y1+1, x2+1, y2+1, TAS[2]); t.cizgi(x1, y1, x2, y2, CIZGI, 2)
+    for x, y in ((6, 30), (12, 31), (21, 30), (26, 31)): t.dik(x, y-1, 3, 2, TAS[1]); t.px(x, y-1, TAS[3])
+    serit('catlak', [t])
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for i, b in enumerate(BASLAR): karakter('oyuncu_%d' % i, oyuncu(b), ek=oyuncu_ek)
@@ -859,6 +1063,6 @@ if __name__ == '__main__':
     karakter('kurt', kurt, 28)
     for y in (kok, tasci, emici, yansi, davulcu): karakter(y.__name__, y)
     karakter('agci', agci, 28); karakter('kanat', kanat, 28); karakter('yigin', yigin, 32, 28); engel()
-    bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik(); kahve(); ot()
+    bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik(); kahve(); ot(); esyalar()
     im = Image.open(os.path.join(CIKIS, 'oyuncu_0.png')).crop((0, 0, 24, 24)); t = Image.new('RGBA', (32, 32), h('1a1013')); t.alpha_composite(im, (4, 4))
     # simge.png artık tools/marka_uret.py'den gelir

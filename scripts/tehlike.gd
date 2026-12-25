@@ -12,6 +12,9 @@ var ag := false              # örümcek ağı: bir süre kalır, içinde yürü
 var zehir := 0.0
 var dusmana := 0.0          # >0: altında kalan uyanık düşmana da işler
 var kemik := false          # tavandan düşen kemik
+var kirar := false          # Dunya.vurgun: uyuyanı da vurur, testileri ve küpleri de kırar
+var moloz := false          # devrilen sütun: ışın gibi çizilmez
+var patlar := false         # yağ küpü: alev topu
 var uzunluk := 0.0           # >0 ise ışın
 var sadece_uyari := false
 var t := 0.0
@@ -38,22 +41,30 @@ func _patla() -> void:
 		return
 	if dusmana > 0:
 		for d in get_tree().get_nodes_in_group("dusman"):
-			if d is Dusman and d.durum != Dusman.D.UYKU and d.merkez().distance_to(global_position) < r + d.yaricap: d.vurul(dusmana, (d.merkez() - global_position).normalized() * 70, 14)
+			if d is Dusman and (kirar or d.durum != Dusman.D.UYKU) and _icinde(d.merkez(), d.yaricap): d.vurul(dusmana, (d.merkez() - global_position).normalized() * 70, 14)
+	if kirar:
+		for n in get_tree().get_nodes_in_group("kirilan"): if _icinde(n.global_position + Vector2(0, -4), 5): n.kiril()
 	var o := dunya.oyuncu
-	var p := to_local(o.merkez())
-	var ic := absf(p.y) < r + 3 and p.x > 0 and p.x < uzunluk if uzunluk > 0 else p.length() < r + 3
-	if ic and o.hasar_al(hasar, global_position, 20 if ag else 170) and zehir > 0: o.zehir = zehir
-	if uzunluk <= 0:
+	if _icinde(o.merkez(), 3) and o.hasar_al(hasar, global_position, 20 if ag else 170) and zehir > 0: o.zehir = zehir
+	if patlar:
+		dunya.parca(global_position, Color("f7a52b"), 40, -50)
+		dunya.halka(global_position, r, Color("ffe08a"))
+	if uzunluk <= 0 or moloz:
 		dunya.sars(3.5)
 		Ses.cal("sarsinti", -11)
 		dunya.parca(global_position, Color("a3b956") if zehir > 0 else Color("a3633f"), 12, -30)
 	else: Ses.cal("buyu", -14)
 
+func _icinde(q: Vector2, pay: float) -> bool:
+	var p := to_local(q)
+	return absf(p.y) < r + pay and p.x > 0 and p.x < uzunluk if uzunluk > 0 else p.length() < r + pay
+
 func _draw() -> void:
 	var c := Color(0.55, 0.85, 0.2) if zehir > 0 else Color(1, 0.22, 0.12)
 	var k := minf(1, t / sure)
 	if uzunluk > 0:
-		if t >= sure: draw_rect(Rect2(0, -r, uzunluk, r * 2), Color(0.8, 1, 0.95, 0.9 - (t - sure) * 4))
+		if t >= sure:
+			if not moloz: draw_rect(Rect2(0, -r, uzunluk, r * 2), Color(0.8, 1, 0.95, 0.9 - (t - sure) * 4))
 		else:
 			draw_rect(Rect2(0, -r, uzunluk, r * 2), Color(c, 0.13))
 			draw_rect(Rect2(0, -r * k, uzunluk, r * 2 * k), Color(c, 0.2))

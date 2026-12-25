@@ -26,7 +26,11 @@ var y := 0
 var zemin: PackedByteArray        # 1 = yürünür
 var odalar: Array[Dictionary] = []
 var sutunlar: Array[Vector2i] = []
-var dekor := {}                    # boss arenasında sütun yerine çizilecek resim (ArenaHarita.DEKOR)
+var dekor := {}                    # sütun yerine çizilecek resim (ArenaHarita.DEKOR); "bolme" alçak duvar, "esya" resmi ve gövdesi ayrı
+var esyalar: Array[Dictionary] = []      # Doseme: {ad, h, en, kati}
+var kirilanlar: Array[Dictionary] = []   # Doseme: {tur, h, avize?}
+var gizli := {}                    # Doseme.gizli: {kapi, alan, hucre, acik}
+var yol := {}                      # koridor hatları: dolu eşya konmaz
 var dikenler: Array[Vector2i] = []
 var testiler: Array[Vector2i] = []
 var mesaleler: Array[Vector2i] = []
@@ -54,6 +58,9 @@ static func uret(tohum: int, kat: int, bolge := -1) -> Zindan:
 	if not z.bosslu: z.odalar[z.boss_oda].tur = "inis"
 	z._oy()
 	z._icerik(kat)
+	for h: Vector2i in z.yol:                    # koridorlar da çıplak kalmasın
+		if z._r.randf() < 0.05 and z.oda_bul(h) < 0: Doseme.ser(z, Doseme.BOLGE[z.bolge][1][z._r.randi_range(0, 1)], h)
+	Doseme.gizli(z)
 	return z
 
 ## Boss Geçidi: küçük bir giriş ve üstünde boss arenası.
@@ -174,7 +181,7 @@ func _oy() -> void:
 	zemin.resize(g * y)
 	for o in odalar:
 		o.izgara -= az
-		var b := Vector2i(_r.randi_range(18, 26), _r.randi_range(13, 19))
+		var b := Vector2i(_r.randi_range(18, 26), _r.randi_range(13, 19)) if _r.randf() < 0.65 else Vector2i(_r.randi_range(15, 19), _r.randi_range(12, 14))
 		if o.tur == "boss": b = ArenaHarita.BOY
 		elif o.tur == "inis": b = Vector2i(19, 15)
 		elif o.tur == "giris": b = Vector2i(14, 11)
@@ -226,10 +233,11 @@ func _serit(a: Vector2i, b: Vector2i, n: int) -> void:
 	for yy in range(mini(a.y, b.y) - n, maxi(a.y, b.y) + n + 1):
 		for xx in range(mini(a.x, b.x) - n, maxi(a.x, b.x) + n + 1):
 			_ac(Vector2i(xx, yy))
+			if xx >= mini(a.x, b.x) - 1 and xx <= maxi(a.x, b.x) + 1 and yy >= mini(a.y, b.y) - 1 and yy <= maxi(a.y, b.y) + 1: yol[Vector2i(xx, yy)] = true
 
 ## Odada, çevresi tamamen boş bir hücre bul.
 func _bos(o: Dictionary, ne: String, merkezden := 0) -> Vector2i:
-	for _i in 40:
+	for _i in 80:
 		var h := Vector2i(_r.randi_range(o.alan.position.x + 1, o.alan.end.x - 2), _r.randi_range(o.alan.position.y + 1, o.alan.end.y - 2))
 		if _dolu.has(h) or Vector2(h - o.orta).length() < merkezden:
 			continue
@@ -251,7 +259,6 @@ func _icerik(kat_: int) -> void:
 	for i in odalar.size():
 		var o := odalar[i]
 		var b: Vector2i = o.alan.size
-		# sütunlar simetrik; orta eksenler (koridor hattı) hep açık kalır
 		if o.tur == "boss":
 			for yy in b.y:
 				for xx in b.x:
@@ -261,14 +268,6 @@ func _icerik(kat_: int) -> void:
 						sutunlar.append(h)
 						dekor[h] = ArenaHarita.DEKOR[c]
 						_dolu[h] = "sutun"
-		if o.tur == "savas" and _r.randf() < 0.55:
-			for sx: int in [-1, 1]:
-				for sy: int in [-1, 1]:
-					for ux: int in ([3, b.x / 2 - 4] if b.x > 21 else [b.x / 4 + 1]):          # geniş odada iki sıra
-						var h: Vector2i = o.orta + Vector2i(sx * ux, sy * (b.y / 4))
-						if yurunur(h):
-							sutunlar.append(h)
-							_dolu[h] = "sutun"
 		if o.tur in ["ocak", "me", "giris", "inis"]:
 			for dx in range(-1, 2):
 				for dy in range(-1, 2):
@@ -281,7 +280,8 @@ func _icerik(kat_: int) -> void:
 			if yurunur(h) and not yurunur(h + Vector2i.UP) and not _dolu.has(h):
 				mesaleler.append(h)
 				_dolu[h] = "mesale"
-		for _k in 0 if o.tur == "boss" else _r.randi_range(4, 8):
+		Doseme.oda(self, i)
+		for _k in 0 if o.tur == "boss" else _r.randi_range(2, 5):
 			var h := _bos(o, "dokuntu")
 			if h.x >= 0: dokuntular.append(h)
 		if o.tur == "inis":

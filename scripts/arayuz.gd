@@ -234,6 +234,7 @@ func _harita() -> void:
 		if not gor and not a.bag.any(func(k): return dunya.gorulen.has(k)): continue
 		var renk: Color = {boss = Color("a32c33"), inis = Color("7a4a2a"), ocak = Color("d9801e"), me = Color("3452b4")}.get(a.tur, Color("8f7d6c"))
 		cizim.draw_rect(Rect2(bas + Vector2(a.alan.position) * o, Vector2(a.alan.size) * o), renk if gor else Color("3a3238"))
+	if z.gizli.get("acik", false): cizim.draw_rect(Rect2(bas + Vector2(z.gizli.alan.position) * o, Vector2(z.gizli.alan.size) * o), Color("f3cf72"))
 	# çıkış (yukarı, açık) ve iniş (aşağı, turuncu); kat bitince büyür ve yanıp söner
 	if Oyun.gecit:
 		_yazi(Vector2(sag - 130, bas.y + z.y * o + 36), "%d / 8   %s" % [Oyun.gecit_boss(true), Oyun.sure_yaz(Oyun.gecit_sure)], 30, Kit.ALTIN, true)

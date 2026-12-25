@@ -6,6 +6,8 @@ func _init() -> void:
 	var hata := 0
 	var imza := {}
 	var pusu := 0
+	var gizli := 0
+	var dolu := 0
 	var sayi := []
 	sayi.resize(16)
 	sayi.fill(0)
@@ -34,6 +36,23 @@ func _init() -> void:
 			var yabanci := func(d): return z.odalar[z.pusu_oda].alan.has_point(d.hucre)
 			if z.dusmanlar.any(yabanci): ne = "pusu odası boş değil"
 			pusu += z.pusu_dalga[0].size() + z.pusu_dalga[1].size()
+		if z.sutunlar.any(func(h): return z.yol.has(h) and z.oda_bul(h) != z.boss_oda): ne = "eşya koridor hattında"
+		var tek := {}
+		for h in z.sutunlar: tek[h] = true
+		if tek.size() != z.sutunlar.size(): ne = "üst üste eşya"
+		for o in z.odalar: if not z.gecilir(o.orta) and o.tur != "boss": ne = "oda ortası dolu"
+		dolu += z.sutunlar.size()
+		if not z.gizli.is_empty():                # gizli oda önce duvardır; açılınca odaya bağlanır, başka yere açılmaz
+			gizli += 1
+			if z.gizli.hucre.any(func(h): return z.yurunur(h)): ne = "gizli oda baştan açık"
+			var once := _gez(z, bas, {})
+			for h in z.gizli.hucre: z._ac(h)
+			if _gez(z, bas, {}) != once + z.gizli.hucre.size(): ne = "gizli odaya girilmiyor"
+			var gk := {z.gizli.kapi: true, z.gizli.kapi + Vector2i.RIGHT: true}
+			var gg := {}
+			_gez(z, z.gizli.alan.position, gk, gg)
+			if gg.has(bas): ne = "gizli oda sızdırıyor"
+			for h in z.gizli.hucre: z.zemin[h.y * z.g + h.x] = 0
 		if z.dusmanlar.size() < 10: ne = "az düşman"
 		if z.bosslu != (kat % 2 == 1) or z.dusmanlar.filter(func(x): return x.get("bekci", false)).size() != (0 if z.bosslu else 1): ne = "boss/bekçi düzeni"
 		if z.bosslu:                     # arena: kapı üstten değil; doğuş, ganimet, merdiven ve oyuncu yerleri açık
@@ -47,6 +66,10 @@ func _init() -> void:
 		if ne != "":
 			hata += 1
 			if hata < 10: print("HATA tohum=%d kat=%d: %s" % [i * 7919 + 13, kat, ne])
+	if gizli < 510:
+		hata += 1
+		print("HATA gizli oda az")
+	print("gizli oda %d/600, kat başına dolu eşya karesi %.0f" % [gizli, dolu / 600.0])
 	print("600 zindan, %d farklı, %d hata; kat başına ort. düşman %s, pusuda ort. %.1f" % [imza.size(), hata, sayi.map(func(s): return s / 37), pusu / 600.0])
 	quit(1 if hata or imza.size() < 600 else 0)
 

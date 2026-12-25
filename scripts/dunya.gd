@@ -99,7 +99,7 @@ func _karolar() -> void:
 	kaynak.texture = load("res://assets/sprites/karolar.png")
 	kaynak.texture_region_size = Vector2i(K, K)
 	ts.add_source(kaynak)
-	var satir := 3 if esik else int(Oyun.kat_bilgi().karo)
+	var satir := _karo_satir()
 	var kare := PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)])
 	for i in 32:
 		kaynak.create_tile(Vector2i(i, satir))
@@ -111,6 +111,13 @@ func _karolar() -> void:
 	_karo.tile_set = ts
 	_karo.z_index = -5                                # merdiven ve kırık testi (-1) zeminin üstünde kalsın
 	add_child(_karo)
+	_dose(Rect2i(-YAN - 4, -YAN, z.g + 2 * YAN + 8, z.y + 2 * YAN))
+
+func _karo_satir() -> int: return 3 if esik else int(Oyun.kat_bilgi().karo)
+
+## Alanın karolarını döşer; gizli oda açılınca `onceki` (eski zemin) değişmeyen zemini korur.
+func _dose(alan: Rect2i, onceki := {}) -> void:
+	var satir := _karo_satir()
 	var r := RandomNumberGenerator.new()
 	r.seed = Oyun.tohum
 	var yuz := func(h: Vector2i) -> int:       # 0 tepe, 1 alt yüz, 2 üst yüz, 3 zemin
@@ -118,9 +125,10 @@ func _karolar() -> void:
 		if z.yurunur(h + Vector2i.DOWN): return 1
 		if z.yurunur(h + Vector2i(0, 2)): return 2
 		return 0
-	for yy in range(-YAN, z.y + YAN):
-		for xx in range(-YAN - 4, z.g + YAN + 4):
+	for yy in range(alan.position.y, alan.end.y):
+		for xx in range(alan.position.x, alan.end.x):
 			var h := Vector2i(xx, yy)
+			if onceki.has(h) and (onceki.has(h + Vector2i.UP) or not z.yurunur(h + Vector2i.UP)): continue
 			var x := 0
 			match yuz.call(h):
 				3:
@@ -151,18 +159,17 @@ func _yerlestir() -> void:
 		n.position = _p(h) + Vector2(0, 7)
 		varlik.add_child(n)
 		var ad: String = z.dekor.get(h, "sutun")
+		if ad == "esya":
+			n.free()
+			continue
 		if ad == "sutun": _sprite("sutun", 1, Vector2(0, -18), n)
+		elif ad == "bolme": _sprite("bolme", 9, Vector2(0, -12), n).frame = _karo_satir()
 		elif ad != "":
 			var s := _sprite("arena/" + ad, 1, Vector2.ZERO, n)
 			s.offset.y = -s.texture.get_height() / 2.0 + 2
 			if ad == "kaya": kayalar[h] = n
-		var g := StaticBody2D.new()
-		var c := CollisionShape2D.new()
-		c.shape = RectangleShape2D.new()
-		c.shape.size = Vector2(15, 13)
-		c.position = Vector2(0, -7)
-		g.add_child(c)
-		n.add_child(g)
+		_govde(n, 16.0 if ad == "bolme" else 15.0)
+	_esyalar()
 	for h in z.mesaleler:
 		var n := Node2D.new()
 		n.position = _p(h) + Vector2(0, 2)
@@ -328,6 +335,95 @@ func _pusu_bitir(o: Dictionary) -> void:
 	if oyuncu.position.distance_to(p) < 26: p += Vector2(0, -36 if oyuncu.position.y >= p.y else 36)
 	nesne("sandik", p)
 
+func _govde(n: Node2D, en := 15.0) -> void:
+	var g := StaticBody2D.new()
+	var c := CollisionShape2D.new()
+	c.shape = RectangleShape2D.new()
+	c.shape.size = Vector2(en, 13)
+	c.position = Vector2(0, -7)
+	g.add_child(c)
+	n.add_child(g)
+
+func _esyalar() -> void:
+	for e in z.esyalar:
+		var n := Node2D.new()
+		n.position = _p(e.h) + Vector2(8 if e.en == 2 else 0, 7)
+		(varlik if e.kati else alt).add_child(n)
+		var s := _sprite("esya", Doseme.SUTUN, Vector2(0, -18 if e.kati else -11), n)
+		s.vframes = ceili(Doseme.AD.size() / float(Doseme.SUTUN))
+		s.frame = Doseme.AD.find(e.ad)
+		s.flip_h = hash(e.h) % 2 == 0
+		if e.kati: _govde(n, e.en * 16.0 - 1.0)
+		if Doseme.ISIKLI.has(e.ad): isik_ekle(n, Vector2(0, -16), Color(Doseme.ISIKLI[e.ad]), 0.6, 0.7)
+	for e in z.kirilanlar:
+		var n := nesne(e.tur, _p(e.h) + Vector2(0, 7))
+		if e.tur in ["barikat", "devrik"]: _govde(n)
+		if e.has("avize"): _avize(n, _p(e.avize))
+	if not z.gizli.is_empty(): nesne("catlak", _p(z.gizli.kapi) + Vector2(8, 7))
+
+## Tavandaki avize; halatı kesilince düşer (Nesne.kiril).
+func _avize(halat: Nesne, p: Vector2) -> void:
+	var n := Node2D.new()
+	n.position = p
+	ust.add_child(n)
+	var golge := Polygon2D.new()
+	golge.polygon = yay(Vector2.ZERO, 0, 17, 360)
+	golge.scale.y = 0.45
+	golge.color = Color(0, 0, 0, 0.28)
+	n.add_child(golge)
+	var ip := Line2D.new()
+	ip.points = PackedVector2Array([Vector2(0, -72), Vector2(0, -92), halat.position - p + Vector2(0, -12)])
+	ip.width = 1.0
+	ip.default_color = Color("b98f4a")
+	n.add_child(ip)
+	_sprite("avize", 1, Vector2(0, -60), n)
+	isik_ekle(n, Vector2(0, -40), Color("ffc070"), 0.7, 1.1)
+	halat.avize = n
+
+func avize_dusur(n: Node2D) -> void:
+	n.get_child(1).queue_free()
+	vurgun(n.position, 32, 0.55, 16, 48)
+	var t := n.create_tween()
+	t.tween_property(n.get_child(2), "position:y", -8.0, 0.55).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(func():
+		parca(n.position, Color("f3cf72"), 26, -40)
+		sars(6)
+		Ses.cal("testi")
+		n.queue_free())
+
+## Kırılan eşyanın verdiği hasar: uyuyan düşmana da işler, yakındaki kırılanları da kırar.
+func vurgun(p: Vector2, r: float, sure: float, oyuncuya: float, dusmana: float) -> Tehlike:
+	var h := tehlike(p, r, sure, Bolge.hasar(oyuncuya))
+	h.dusmana = Bolge.dusman_hasari(dusmana)
+	h.kirar = true
+	return h
+
+func gizli_ac() -> void:
+	var g := z.gizli
+	if g.acik: return
+	g.acik = true
+	var alan: Rect2i = g.alan.grow(3)
+	alan.end.y = g.kapi.y + 2
+	var onceki := {}
+	for yy in range(alan.position.y - 1, alan.end.y): for xx in range(alan.position.x, alan.end.x): if z.yurunur(Vector2i(xx, yy)): onceki[Vector2i(xx, yy)] = true
+	for h: Vector2i in g.hucre: z._ac(h)
+	_dose(alan, onceki)
+	var o := _p(g.alan.position)
+	nesne("sandik", o + Vector2(40, 18))
+	for x: int in [0, 80]: nesne("testi", o + Vector2(x, 4))
+	for x: int in [6, 74]:
+		var s := _sprite("esya", Doseme.SUTUN, o + Vector2(x, 34), alt)
+		s.vframes = ceili(Doseme.AD.size() / float(Doseme.SUTUN))
+		s.frame = Doseme.AD.find("mum")
+	var i := Node2D.new()
+	i.position = o + Vector2(40, 20)
+	alt.add_child(i)
+	isik_ekle(i, Vector2.ZERO, Color("ffc070"), 0.9, 1.1)
+	_akis_hesapla()
+	sars(6)
+	Ses.cal("sarsinti", -5)
+	arayuz.duyuru(Dil.c("A SEALED CHAMBER"), Color("f3cf72"), 2.2, Dil.c(Doseme.GIZLI_YAZI[Oyun.tohum % Doseme.GIZLI_YAZI.size()]))
+
 func _sprite(ad: String, n: int, p: Vector2, ebeveyn: Node) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load("res://assets/sprites/%s.png" % ad)
@@ -363,6 +459,8 @@ func _physics_process(delta: float) -> void:
 		_akis_hesapla()
 		var o := z.oda_bul(hucre(oyuncu.position))
 		if o >= 0: gorulen[o] = true
+		for n: Nesne in get_tree().get_nodes_in_group("kirilan"):
+			if Nesne.TANIT.has(n.tur) and n.position.distance_to(oyuncu.position) < 72 and Oyun.tani("esya_" + n.tur): arayuz.bildir(Dil.c(Nesne.TANIT[n.tur]), Color("f3cf72"), 6.0)
 	_dikenler(delta)
 	_pusu(delta)
 	if boss and not boss_basladi and not oyuncu.oldu:

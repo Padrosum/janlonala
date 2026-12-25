@@ -31,6 +31,7 @@ func _ready() -> void:
 	if Oyun.arg.has("devinim"): add_child(load("res://tests/devinim.gd").new())
 	if Oyun.arg.has("bosslar"): add_child(load("res://tests/bosslar.gd").new())
 	if Oyun.arg.has("bolgeler"): add_child(load("res://tests/bolgeler.gd").new())
+	if Oyun.arg.has("doseme"): add_child(load("res://tests/doseme.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
 
 func _boyut() -> void: kap.size = Vector2(get_viewport().get_visible_rect().size.x, 810)

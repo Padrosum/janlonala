@@ -34,6 +34,8 @@ func _physics_process(delta: float) -> void:
 				return
 	elif omur <= 0 or dunya.duvar_mi(position + Vector2(0, 4)):
 		if bitis.is_valid(): bitis.call(position)
+		if dost:                                     # barikat ve çatlak sütun okla da kırılır
+			for n in get_tree().get_nodes_in_group("kirilan"): if (n.global_position + Vector2(0, -5)).distance_to(position) < 16: n.kiril()
 		dunya.parca(position, Color(RENK[ne][0]), 4, 0)
 		queue_free()
 		return

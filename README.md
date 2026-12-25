@@ -50,6 +50,9 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 - **27 kinds of enemies.** The ones in bold change how you fight: they block from the front, heal the others, split in two, send out false copies or strike from under your feet. The first time you meet one, a short hint tells you its trick.
 - **Region rules**: every region changes the fight in one way. Tall grass hides you, wind bends arrows, fog shortens sight, bones fall during fights, blood slows every foot, twin seals carry you across the room, grates breathe fire, and in Janlonala stamina returns near the light. Most of them work on your enemies too.
 - **The creature book**, inside the Book, fills as you meet the 27 kinds: a picture, the trick, and a story once you have felled five.
+- **Furnished rooms**: each region has its own props, and some rooms are graveyards, camps, granaries, prisons, libraries, mess halls or ritual chambers.
+- **Things to break in a fight**: oil jars explode, cracked columns fall away from you, chandeliers drop when you cut their rope, barricades stop arrows.
+- **Sealed chambers**: one cracked wall on every floor hides a room with a chest.
 - **Ambush rooms**: one room on every floor shuts its doors behind you. Survive two waves and a chest appears.
 - **Boss arenas**: each of the eight bosses has a hand-made room with its own hazard or help. Maps are in `scripts/arena_harita.gd`, rules in `scripts/arena.gd`, art in `tools/arena_uret.py`.
 - **Hearths**, in the dungeon and at the Threshold, turn souls into permanent health and stamina (10 levels each).
@@ -86,6 +89,7 @@ godot --headless -- --akis                       # save migration, bag, anvil, t
 godot --headless --fixed-fps 60 -- --bosslar     # 16 floors, 8 bosses, every attack, victory, New Game+
 godot --headless --fixed-fps 60 -- --dusmanlar   # can each enemy land an attack; tricks of the new ones; the ambush room
 godot --headless --fixed-fps 60 -- --devinim     # animation: springs settle, bodies freeze with the hit, no creature is left behind
+godot --headless --fixed-fps 60 -- --doseme      # breakable props, the sealed chamber, big enemies find their way around furniture
 godot --headless --fixed-fps 60 -- --bolgeler    # the rule of each region, the creature book
 godot --headless -- --donus                      # menu Back buttons, leaving the dungeon, continuing where you left off
 godot --headless --fixed-fps 60 -- --dokunmatik --dokunma   # touch controls

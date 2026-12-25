@@ -6,12 +6,20 @@ const BILGI := {
 	ocak = ["Rest at the hearth", 4, 32], beden = ["Strengthen your body", 4, 32], sunak = ["Contemplate a first principle", 2, 32], merdiven = ["Descend", 1, 32], cikis = ["Return to the Threshold", 1, 32], kapi = ["Descend into nothingness", 1, 48],
 	yabanci = ["Talk to Michael", 4, 28], semyaza = ["Semyaza's anvil", 4, 48], agac = ["The Forbidden Tree", 1, 64], ayna = ["Look in the mirror", 1, 24],
 	sandik = ["Open the chest", 2, 24], depo = ["Your chest", 2, 32], ganimet = ["Take", 1, 32], kalinti = ["Reclaim your souls", 4, 16], testi = ["", 2, 16],
+	kup = ["", 2, 20], barikat = ["", 2, 20], devrik = ["", 2, 20], halat = ["", 2, 20], catlak = ["", 1, 32],
+}
+const KIRILAN := ["testi", "kup", "barikat", "devrik", "halat", "catlak"]
+## İlk kez yaklaşınca çıkan ipucu.
+const TANIT := {
+	kup = "Oil jar: strike it and step back. The fire burns them too.", devrik = "The column is cracked. Strike it and it falls away from you.",
+	halat = "This rope holds the chandelier. Cut it when they stand beneath.", barikat = "The barricade stops arrows, and breaks under a blow.", catlak = "This wall is cracked. Strike it.",
 }
 var dunya: Dunya
 var tur := "ocak"
 var s: Sprite2D
 var kullanildi := false
 var esya := {}                  # ganimet için
+var avize: Node2D               # halat için
 
 func _ready() -> void:
 	s = Sprite2D.new()
@@ -39,7 +47,8 @@ func _ready() -> void:
 	add_child(s)
 	if tur == "ganimet": _hopla(0.2)                  # yere düşen eşya zıplayarak belirir
 	if tur in ["merdiven", "cikis"]: z_index = -1
-	add_to_group("kirilan" if tur == "testi" else "etkilesim")
+	if tur == "catlak": s.offset.y = -16
+	add_to_group("kirilan" if tur in KIRILAN else "etkilesim")
 	if tur in ["ocak", "beden", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis", "depo"]:
 		var renk: Color = {ocak = Color("ff9a40"), beden = Color("ff9a40"), sunak = Color("6a8fe0"), kalinti = Color("62bfae"), yabanci = Color("ffe6a0"), cikis = Color("ffe6a0"), kapi = Color("8a6fd0"), semyaza = Color("8fa0c8"), agac = Color("a8d070"), depo = Color("f3cf72"), ganimet = Esya.renk(esya) if tur == "ganimet" else Color.WHITE}[tur]
 		dunya.isik_ekle(self, Vector2(0, -12), renk, 1.1 if tur in ["ocak", "beden"] else 0.65, 1.0)
@@ -72,16 +81,55 @@ func kiril() -> void:
 	if kullanildi: return
 	kullanildi = true
 	remove_from_group("kirilan")
+	if tur == "catlak":
+		dunya.parca(global_position + Vector2(0, -10), Color("9a97a3"), 34, -10)
+		dunya.gizli_ac.call_deferred()
+		queue_free()
+		return
 	s.frame = 1
 	_hopla(0.5)
 	z_index = -1
 	Ses.cal("testi")
 	dunya.parca(global_position + Vector2(0, -5), Color("a3633f"), 10, 0)
+	match tur:
+		"kup":
+			dunya.vurgun(global_position, 36, 0.6, 15, 36).patlar = true
+			return
+		"halat":
+			if is_instance_valid(avize): dunya.avize_dusur(avize)
+			return
+		"barikat", "devrik":
+			for c in get_children(): if c is StaticBody2D: c.queue_free()
+			Doseme.ac(dunya.z, dunya.hucre(global_position))
+			if tur == "devrik": _devril()
+			return
 	var z := randf()
 	if z < 0.45: dunya.ruh_uc(global_position, int(randi_range(4, 12) * (1 + Oyun.derinlik())))
 	elif z < 0.55 and Oyun.testi < Oyun.testi_max():
 		Oyun.testi += 1
 		dunya.sayi(global_position, Dil.c("+1 FLASK"), Color("f7a52b"))
+
+## Sütun, vuranın karşı yönüne devrilir.
+func _devril() -> void:
+	var yon := (global_position - dunya.oyuncu.position).normalized()
+	if yon == Vector2.ZERO: yon = Vector2.RIGHT
+	var h := dunya.vurgun(global_position, 11, 0.5, 18, 52)
+	h.rotation = yon.angle()
+	h.uzunluk = 58
+	h.moloz = true
+	var d := Sprite2D.new()
+	d.texture = preload("res://assets/sprites/sutun.png")
+	d.offset.y = -20
+	d.z_index = 2
+	add_child(d)
+	var t := d.create_tween()
+	t.tween_property(d, "rotation", wrapf(yon.angle() + PI / 2, -PI, PI), 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	t.tween_callback(func():
+		for i in 4: dunya.parca(global_position + yon * (12 + i * 14), Color("a3633f"), 8, -20)
+		dunya.sars(8))
+	t.tween_interval(0.5)
+	t.tween_property(d, "modulate:a", 0.0, 0.5)
+	t.tween_callback(d.queue_free)
 
 func kullan() -> void:
 	match tur:
