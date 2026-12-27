@@ -49,6 +49,7 @@ func _ac_kapa(ad: String, anahtar: String, en := 283) -> Button:
 	var yaz := func(): b.text = ad + ": " + (Dil.c("on") if Oyun.ayar[anahtar] else Dil.c("off"))
 	b.pressed.connect(func():
 		Oyun.ayar[anahtar] = not Oyun.ayar[anahtar]
+		if anahtar == "isik": Oyun.ayar.isik_secildi = true          # oyun artık kendiliğinden değiştirmez
 		Oyun.ayar_kaydet()
 		yaz.call())
 	yaz.call()

@@ -14,6 +14,12 @@ const KATLAR := [
 	{ad = "BAAL'S HEARTH", alt = "The price of abundance is paid here", alt2 = "The mouth of the hearth is open", boss = "baal", muzik = "muzik_kat2", karo = 1, isik = Color(0.4, 0.47, 0.42)},
 	{ad = "JANLONALA", alt = "What the exile founded in the shadow", alt2 = "The Throne", boss = "lucifer", muzik = "muzik_kat3", karo = 2, isik = Color(0.42, 0.42, 0.62)},
 ]
+## Kat sırası dışındaki dövüşler. Kapıdan seçilir; kaybedince bir şey gitmez. `ek` bunun sırasıdır.
+const EK := [
+	{ad = "THE CHAINED WATCH", alt = "Semyaza shows you who he was", boss = "semyaza", muzik = "muzik_kat1", karo = 0, bolge = 3, isik = Color(0.46, 0.46, 0.58)},
+	{ad = "THE LAST DRY GROUND", alt = "After the war, the water came", boss = "tufan", muzik = "muzik_kat2", karo = 8, bolge = 5, isik = Color(0.4, 0.5, 0.58)},
+	{ad = "WHERE NOTHING IS", alt = "The shadow that threw Lucifer's shadow", boss = "yokluk", muzik = "muzik_kat3", karo = 2, bolge = 7, isik = Color(0.46, 0.46, 0.56)},
+]
 const KAT_SAYISI := 16
 const BOSS_SILAH := {nephilim = "ana_kemigi", baal = "kurban", lucifer = "surgun"}
 ## Efsane silahı olmayan bossların kendine özgü tılsımı: [ad, rütbe]
@@ -76,7 +82,7 @@ const LANET_ODUL := {ruh = 0.2, bulma = 0.35}      # lanet başına
 ## Beden: ocakta ruhla kalıcı büyüyen can ve dayanıklılık. ad -> [stat artışı, azami seviye, ilk bedel]
 const BEDEN := {can = [8, 10, 60], dayan = [6, 10, 60]}
 
-const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, isik = true, dugme = 1.0, saydam = 1.0, solak = false, yer = {}, dil = "", sunucu = ""}
+const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, isik = true, isik_secildi = false, dugme = 1.0, saydam = 1.0, solak = false, yer = {}, dil = "", sunucu = ""}
 
 # --- kalıcı (yuva başına) ---
 var yuva := 1
@@ -113,6 +119,7 @@ var lanetler: Array = []         # bu inişte süren lanetler
 var kat_laneti := ""             # lanetli sandıktan geldi, kat bitince kalkar
 var gecit := false               # Boss Geçidi: sekiz boss art arda; kayda ve ruhlara dokunmaz
 var gecit_sure := 0.0
+var ek := -1                     # yan dövüş (EK sırası); geçidin kurallarıyla oynanır
 var gecit_dur := false           # son boss düşünce süre durur
 var iniste := false
 var duello := false              # iki kişilik maç: herkes eşit, kayda dokunulmaz (Duello)
@@ -369,6 +376,7 @@ func agac_sifirla() -> void:
 func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 	iniste = true
 	gecit = false
+	ek = -1
 	kat_laneti = ""
 	lanetler = lanet_sec.duplicate() if dongu > 0 else []
 	kat = int(arg.kat) - 1 if arg.has("kat") else clampi(k, 0, en_derin)
@@ -392,8 +400,8 @@ func _sirala() -> void:
 	if dongu > 0:
 		while sira == range(KATLAR.size()): sira.shuffle()
 
-func bolge(k := kat) -> int: return k / 2 if gecit else sira[k / 2]
-func kat_bilgi(k := kat) -> Dictionary: return DuelloHarita.HARITA[duello_harita] if duello_harita >= 0 else KATLAR[bolge(k)]
+func bolge(k := kat) -> int: return EK[ek].bolge if ek >= 0 else k / 2 if gecit else sira[k / 2]
+func kat_bilgi(k := kat) -> Dictionary: return EK[ek] if ek >= 0 else DuelloHarita.HARITA[duello_harita] if duello_harita >= 0 else KATLAR[bolge(k)]
 func kat_alt(k := kat) -> String: return Dil.c(kat_bilgi(k).alt2 if k % 2 else kat_bilgi(k).alt)
 func boss_kati(k := kat) -> bool: return k % 2 == 1
 func son_kat() -> bool: return kat >= KAT_SAYISI - 1
@@ -468,7 +476,25 @@ func tani(tur: String) -> bool:
 
 func gecit_acik() -> bool: return KATLAR.all(func(k): return k.boss in yenilen)
 
+func ek_tur() -> String: return EK[ek].boss if ek >= 0 else ""
+
+## Yokluk ancak bir kez karşına çıktıktan sonra kapıdan seçilebilir.
+func ek_acik(i: int) -> bool: return gecit_acik() if i < 2 else "yokluk" in tanidik
+
+## `tasi`: Lucifer'den hemen sonra gelir, inişin ilkeleri sürer.
+func eke_basla(i: int, tasi := false) -> void:
+	var l := ilkeler.duplicate() if tasi else []
+	gecide_basla()
+	ek = i
+	kat = KAT_SAYISI - 1
+	ilkeler = l
+	if EK[i].boss == "yokluk": tani("yokluk")
+	hesapla()
+	testi = testi_max()
+	can = can_max()
+
 func gecide_basla() -> void:
+	ek = -1
 	iniste = true
 	gecit = true
 	gecit_sure = 0
@@ -524,6 +550,7 @@ func inisi_bitir() -> void:
 	kat_laneti = ""
 	iniste = false
 	gecit = false
+	ek = -1
 	lanetler = []
 	ilkeler = []
 	hesapla()
@@ -577,6 +604,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	gecit_en = {}
 	iniste = false
 	gecit = false
+	ek = -1
 	lanetler = []
 	ilkeler = []
 	yuklu = true
@@ -675,12 +703,12 @@ func sil(y: int) -> void: DirAccess.remove_absolute(ProjectSettings.globalize_pa
 
 # --- ayarlar ---
 func _ayar_yukle() -> void:
-	if Kit.mobil: ayar.isik = false                # telefonda gölge ve ışıma istenirse açılır
 	if arg.is_empty() and FileAccess.file_exists("user://ayar.json"):
 		var d = JSON.parse_string(FileAccess.get_file_as_string("user://ayar.json"))
 		if d is Dictionary:
 			for k: String in ayar:
 				if d.has(k): ayar[k] = d[k]
+			if Kit.mobil and not ayar.isik_secildi: ayar.isik = true          # 1.6.0'da telefonda kapalı başlıyordu
 	if arg.has("dil"): ayar.dil = arg.dil
 	elif ayar.dil not in ["en", "tr"]: ayar.dil = "tr" if arg.is_empty() and OS.get_locale_language() == "tr" else "en"          # ilk açılış: sistem dili
 	ayar_uygula()

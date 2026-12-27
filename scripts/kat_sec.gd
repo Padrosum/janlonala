@@ -11,6 +11,7 @@ func kur_ekran() -> void:
 	var ust := Kit.kutu(false, 14)
 	if Oyun.dongu > 0: ust.add_child(Kit.dugme(Dil.c("Curses: %d / %d") % [Oyun.lanet_sec.size(), Oyun.LANET_SINIR], func(): arayuz.ekran_ac(LanetEkrani.new()), 260, true, 28))
 	if Oyun.gecit_acik(): ust.add_child(Kit.dugme(Dil.c("Boss Gauntlet") + (Dil.c("   ·   best %d / 8, %s") % [Oyun.gecit_en.boss, Oyun.sure_yaz(Oyun.gecit_en.sure)] if not Oyun.gecit_en.is_empty() else ""), arayuz.gecit_sor, 260, true, 28))
+	if Oyun.gecit_acik(): ust.add_child(Kit.dugme(Dil.c("Echoes"), arayuz.ek_sor, 180, true, 28))
 	koy(ust, Vector2(400, 14))
 	var izgara := GridContainer.new()
 	izgara.columns = 4

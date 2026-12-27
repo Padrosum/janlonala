@@ -13,7 +13,7 @@ const TON := [
 const ISLAK := [0.35, 0.0, 0.7, 0.3, 0.7, 0.3, 0.2, 0.6]
 const HUZME := {Bolge.OT: ["d8e88a", 0.17], Bolge.SIS: ["a8d0c8", 0.13]}
 ## Boss ikinci evreye geçince dünyanın kaydığı renk.
-const EVRE := {fisilti = "ff80c0", kayin = "ff7030", canavar = "ff5040", nephilim = "ff4848", kule = "ff3060", azazel = "d060ff", baal = "ff8020", lucifer = "6078ff", nefes = "ff4050"}
+const EVRE := {fisilti = "ff80c0", kayin = "ff7030", canavar = "ff5040", nephilim = "ff4848", kule = "ff3060", azazel = "d060ff", baal = "ff8020", lucifer = "6078ff", nefes = "ff4050", semyaza = "90a8ff", tufan = "40a0d0", yokluk = "e0e0ff"}
 
 var dunya: Dunya
 var no := -1                       # Bolge sırası; eşikte ve düello arenasında -1
@@ -45,7 +45,7 @@ func _ready() -> void:
 	hava.gorsel = self
 	add_child(hava)
 	maskele()
-	if sivi_var:
+	if sivi_var or Oyun.ek_tur() == "tufan":          # su orada dövüş sırasında yükselir
 		_sivi = _ortu(preload("res://scripts/sivi.gdshader"), -3)
 		for i in 10:
 			var s := Sprite2D.new()
@@ -105,6 +105,7 @@ func maskele() -> void:
 func sivi(h: Vector2i) -> bool:
 	if dunya.kural and dunya.kural.kanlar.has(h): return true
 	if not dunya.arena: return false
+	if dunya.boss and dunya.boss.ozel and dunya.boss.ozel.sulu(h): return true
 	if dunya.arena.tur == "havuz": return dunya.z._dolu.get(h, "") == "su"
 	var a := h - dunya.arena.bas
 	return dunya.arena.tur == "kule" and a.x in [4, 5, 14, 15] and a.y >= 0 and a.y < dunya.arena.boy.y and (a.y < 6 or a.y > 8)

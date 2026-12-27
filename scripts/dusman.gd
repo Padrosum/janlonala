@@ -3,7 +3,7 @@ extends Canli
 ## Sıradan düşmanlar. Davranış farkı TUR tablosundan gelir.
 ## Döngü: UYKU -> TAKIP -> HAZIR (belirgin uyarı) -> SALDIRI -> TOPARLAN
 
-enum D { UYKU, TAKIP, HAZIR, SALDIRI, TOPARLAN, SERSEM }
+enum D { UYKU, TAKIP, HAZIR, SALDIRI, TOPARLAN, SERSEM, HAMLE }
 
 const TUR := {
 	asker = {can = 44, hiz = 50, hasar = 15, menzil = 25, aci = 110, hazir = 0.48, topar = 0.75, denge = 26, ruh = 18, silah = 3, r = 6, stil = "savur"},
@@ -85,6 +85,7 @@ var pusudan := false             # pusu dalgasından geldi
 var cosku := 0.0                 # davul: hızlı
 var _kopya_t := 0.0
 var _hasta: Dusman               # şifacının seçtiği
+var hamle: BekciHamle            # türün ikinci hareketi
 
 func kur(d: Dunya, ne: String, el_it: bool) -> void:
 	dunya = d
@@ -128,6 +129,14 @@ func _ready() -> void:
 		scale = Vector2(1.25, 1.25)
 		govde.self_modulate = Color(1.25, 0.85, 0.75)
 	bakis = Vector2.from_angle(randf() * TAU)
+	var y := "res://scripts/bekci_%s.gd" % tur
+	if not sahte and not kucuk and ResourceLoader.exists(y):
+		hamle = load(y).new()
+		hamle.d = self
+		hamle.dunya = dunya
+		hamle.kalan = randf_range(1.5, 4.0)
+		dunya.alt.add_child(hamle)
+		tree_exiting.connect(hamle.queue_free)
 
 func merkez() -> Vector2: return global_position + Vector2(0, -yaricap)
 
@@ -143,6 +152,7 @@ func gomulu() -> bool: return v.stil == "kok" and durum in [D.UYKU, D.TAKIP, D.H
 func yardimci() -> bool: return v.stil in ["sifa", "davul"]
 
 func _gec(d: D) -> void:
+	if hamle and durum == D.HAMLE: hamle.kapat()
 	durum = d
 	t = 0.0
 	vurdu = false
@@ -191,6 +201,7 @@ func _physics_process(delta: float) -> void:
 				_gec(D.SALDIRI)
 				_vurus()
 		D.SALDIRI: _saldiri(delta)
+		D.HAMLE: if not hamle.ilerle(delta): _gec(D.TOPARLAN)
 		D.TOPARLAN:
 			yuru(Vector2.ZERO, delta)
 			if t >= v.topar: _gec(D.TAKIP)
@@ -232,6 +243,11 @@ func _takip(fark: Vector2, uzak: float, gorur: bool, delta: float) -> void:
 		var f: Vector2 = global_position - d.global_position
 		if d != self and f.length() < 16 and f.length() > 0.1: yon += f.normalized() * 0.7
 	yuru(yon.limit_length(1.0) * v.hiz * (1.35 if cosku > 0 else 1.0), delta)
+	if hamle and _bekle <= 0:
+		hamle.kalan -= delta
+		if (yardimci() or dunya.saldiran_sayisi() < 3) and hamle.dene(uzak, gorur):
+			_gec(D.HAMLE)
+			return
 	if gorur and uzak < v.menzil and _bekle <= 0:
 		if v.stil == "davul" and _yoldaslar().is_empty(): return            # tek başına kalan davulcu yalnız kaçar
 		if v.stil == "savur" or v.stil == "ez" or yardimci() or dunya.saldiran_sayisi() < 3:
@@ -423,6 +439,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 
 func _ol() -> void:
 	oldu = true
+	if hamle: hamle.kapat()
 	remove_from_group("dusman")
 	if sahte:                                                             # dağılır: ruh da ganimet de yok
 		Ses.cal("testi", -12)
@@ -506,6 +523,7 @@ func _gorunum(delta: float) -> void:
 	govde.frame = 4 + int(dev.adim) % 6 if velocity.length() > 12 and durum == D.TAKIP else int(dev.saat / (0.34 if durum in [D.UYKU, D.SERSEM] else 0.23)) % 4
 	govde.modulate = Color(0.6, 0.6, 0.85) if durum == D.SERSEM or donuk > 0 else (Color(1.5, 1.15, 1.0) if durum == D.HAZIR else Color.WHITE)
 	if cosku > 0 and durum in [D.TAKIP, D.TOPARLAN]: govde.modulate = Color(1.35, 1.1, 0.75)
+	if durum == D.HAMLE: hamle.gorunum()
 	if v.stil == "kok":
 		govde.visible = not gomulu()
 		if _golgelik: _golgelik.visible = govde.visible          # gölgesi gömülü olanı ele vermesin

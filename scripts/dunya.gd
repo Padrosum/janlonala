@@ -49,7 +49,7 @@ var _duvar_golge: Node2D         # duvarların gölgelikleri
 func _ready() -> void:
 	if esik: _esik_kur()
 	elif Oyun.duello_harita >= 0: z = Zindan.uret_duello(Oyun.tohum, Oyun.kat_bilgi().harita)
-	elif Oyun.gecit: z = Zindan.uret_gecit(Oyun.tohum, Oyun.kat, Oyun.bolge())
+	elif Oyun.gecit: z = Zindan.uret_gecit(Oyun.tohum, Oyun.kat, Oyun.bolge(), ArenaHarita.EK.get(Oyun.ek_tur(), []))
 	else: z = Zindan.uret(Oyun.tohum, Oyun.kat, Oyun.bolge())
 	alt = Node2D.new()
 	varlik = Node2D.new()
@@ -648,8 +648,10 @@ func boss_oldu(b: Boss) -> void:
 		Oyun.can = Oyun.can_max()
 		Oyun.testi = Oyun.testi_max()
 	Oyun.kata_ulas(Oyun.kat + 1)
-	if b.tur not in Oyun.yenilen: Oyun.yenilen.append(b.tur)
+	var ilk := b.tur not in Oyun.yenilen
+	if ilk: Oyun.yenilen.append(b.tur)
 	if not Oyun.gecit: boss_ganimeti(b)
+	elif Oyun.ek >= 0: _ek_ganimeti(b, ilk)
 	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
 	await get_tree().create_timer(2.6, false).timeout
 	if not is_inside_tree(): return
@@ -740,7 +742,7 @@ func nisan_hedefi(p: Vector2, yon: Vector2, menzil: float, onceki = null) -> Can
 func saldiran_sayisi() -> int:
 	var n := 0
 	for d in get_tree().get_nodes_in_group("dusman"):
-		if d is Dusman and not d.yardimci() and d.durum in [Dusman.D.HAZIR, Dusman.D.SALDIRI]: n += 1
+		if d is Dusman and not d.yardimci() and d.durum in [Dusman.D.HAZIR, Dusman.D.SALDIRI, Dusman.D.HAMLE]: n += 1
 	return n
 
 # --- görüş ve yol ---
@@ -1038,6 +1040,14 @@ func ganimet_dusur(d: Dusman) -> void:
 
 func _sahip(ad: String) -> bool:
 	return Oyun.butun_esya().any(func(e): return e.ad == ad)
+
+## Yan dövüşün ödülü yalnız ilk zaferde verilir.
+func _ek_ganimeti(b: Boss, ilk: bool) -> void:
+	if not ilk: return
+	Oyun.kul += 120
+	var p := b.position.clamp(boss_alani.position + Vector2(50, 40), boss_alani.end - Vector2(50, 60))
+	ganimet(p + Vector2(-22, 14), Esya.silah({semyaza = "zincir", tufan = "yay", yokluk = "asa"}[b.tur], 3))
+	ganimet(p + Vector2(22, 14), Esya.tilsim({semyaza = "zincir", tufan = "nehir", yokluk = "a_korkma"}[b.tur], 3))
 
 func boss_ganimeti(b: Boss) -> void:
 	Oyun.kul += 20 + 5 * Oyun.kat

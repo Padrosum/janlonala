@@ -13,6 +13,10 @@ const BILGI := {
 	azazel = {ad = "THE CIRCLE OF THE LESSON", ipucu = "Stand on the burning seal and break it", tane = [Color("c5b0ff"), 22, 5.0, -16.0], isik = [[Vector2(168, 120), Color("9a7af0"), 0.7, 1.8]]},
 	baal = {ad = "THE MOUTH OF THE HEARTH", ipucu = "The grates breathe in turn", buyuk = ["ocak_agzi", Vector2(168, 34)], tane = [Color("ffa040"), 28, 10.0, -26.0], isik = [[Vector2(168, 30), Color("ff8030"), 1.2, 1.4], [Vector2(168, 130), Color("e08040"), 0.4, 1.8]]},
 	lucifer = {ad = "THE THRONE IN SHADOW", ipucu = "The shadow closes in as he falls", buyuk = ["taht", Vector2(168, 36)], tane = [Color("cfe0ff"), 26, 4.0, 9.0], isik = [[Vector2(168, 24), Color("a0b8ff"), 0.9, 1.1], [Vector2(168, 120), Color("7088e0"), 0.6, 1.7]]},
+	# yan dövüşler (Oyun.EK)
+	semyaza = {ad = "THE CHAINED WATCH", ipucu = "His chain can be caught on the pillars", tane = [Color("b8c4e0"), 18, 6.0, -5.0], isik = [[Vector2(168, 120), Color("a0b0e0"), 0.6, 1.8]]},
+	tufan = {ad = "THE LAST DRY GROUND", ipucu = "The water rises. Find the high stones", tane = [Color("a0c8e0"), 30, 8.0, 40.0], isik = [[Vector2(168, 120), Color("70a8c8"), 0.65, 1.9]]},
+	yokluk = {ad = "WHERE NOTHING IS", ipucu = "It wears the shapes you have broken", tane = [Color("e8e8ff"), 14, 3.0, -4.0], isik = [[Vector2(168, 120), Color("c0c0e8"), 0.6, 1.8]]},
 	# yalnız düello (DuelloHarita)
 	avlu = {ad = "THE COURT OF DAWN", ipucu = "", tane = [Color("f0dcb0"), 16, 6.0, -5.0], isik = [[Vector2(184, 120), Color("ffe0b0"), 0.45, 2.0]]},
 	havuz = {ad = "THE STILL WATER", ipucu = "", tane = [Color("c0f0c0"), 18, 6.0, -4.0], isik = [[Vector2(184, 120), Color("80d8d0"), 0.6, 1.3]]},
@@ -127,6 +131,10 @@ func hucre() -> Vector2i: return dunya.hucre(dunya.oyuncu.position) - bas
 
 ## Oyuncunun yürüme çarpanı (Kan Deresi; köprüler 6-8. sırada).
 func yuruyus() -> float:
+	if is_instance_valid(boss) and boss.ozel and not bitti: return boss.ozel.yuruyus() * _kan_deresi()
+	return _kan_deresi()
+
+func _kan_deresi() -> float:
 	if tur != "kule" or bitti: return 1.0
 	var h := hucre()
 	return 0.55 if h.x in [4, 5, 14, 15] and h.y >= 0 and h.y < ArenaHarita.BOY.y and (h.y < 6 or h.y > 8) else 1.0

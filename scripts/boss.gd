@@ -1,6 +1,6 @@
 class_name Boss
 extends Canli
-## Sekiz boss. Her saldırı `plan`a zamanlanmış adımlar yazar; adımlar sırayla işler.
+## Sekiz boss ve üç ek dövüş. Her saldırı `plan`a zamanlanmış adımlar yazar; adımlar sırayla işler.
 ## Canı %50'nin altına inince 2. evre: daha hızlı ve yeni saldırılar. Tek patlamayla evre atlanmaz.
 ## Lucifer %25'te son nefesine geçer. Gardı her kırılışında daha zor kırılır.
 
@@ -21,6 +21,13 @@ const BILGI := {
 		sozler = ["\"Give me your breath, and I return every child.\"", "\"One child was missing that night. You fed me stone!\""]},
 	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 4800, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
 		sozler = ["\"Give me your breath, and wake this morning. The well was never opened.\"", "\"He sent you to me. Did you never wonder why?\""]},
+	# Oyun.EK: kat sırasında yer almazlar
+	semyaza = {ad = "SEMYAZA, THE WATCHER HE WAS", can = 3600, hiz = 46, ruh = 0, saldirilar = ["supur", "cekic", "hucum"], mermi = "tuy",
+		sozler = ["\"You want to see who I was? Then stand.\"", "\"I loved her. That was the first link.\""]},
+	tufan = {ad = "THE FLOOD, WHAT CAME AFTER", can = 4200, hiz = 26, ruh = 0, saldirilar = ["halka", "yelpaze"], mermi = "buyu",
+		sozler = ["The rain has a voice. It is counting.", "The water remembers every name it closed over."]},
+	yokluk = {ad = "JANLONALA, WHAT IS NOT", can = 5600, hiz = 44, ruh = 0, saldirilar = ["halka", "isin", "sarmal"], mermi = "buyu",
+		sozler = ["There is no one here. It is looking at you.", "It has learned your breath."]},
 }
 
 ## Bossun Lucifer'ın bedenine verdiği parça; devrilince duyurulur.
@@ -32,7 +39,7 @@ const PARCA := {fisilti = "Lucifer's body lost its voice", kayin = "Lucifer's bo
 const SERTLIK := 0.11
 
 const AGIR := ["kayin", "canavar", "nephilim", "baal"]     # adımı yeri titretir
-const SUZULEN := ["azazel", "lucifer"]
+const SUZULEN := ["azazel", "lucifer", "tufan", "yokluk"]
 
 @onready var govde: Sprite2D = $Govde
 
@@ -61,18 +68,28 @@ var guc := 1.0
 var _poz_on := 0
 var _poz_t := 0.0
 var _bas := 0                    # son basılan ayak
+var ozel: BossOzel                # yalnız bu bossa ait hareketler
 var olcek := 1.0                 # kendi katından derindeyse (Yeni Oyun+) güçlenir, sığdaysa zayıflar
 
 func _ready() -> void:
 	b = BILGI[tur]
 	yaricap = 15
 	var ev := Oyun.KATLAR.find_custom(func(k): return k.boss == tur)
+	if ev < 0: ev = Oyun.kat / 2
 	olcek = (1.0 + 0.2 * (Oyun.kat / 2)) / (1.0 + 0.2 * ev)
 	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.seviye())
 	can = can_en
 	guc = (1.0 + SERTLIK * ev) * (1.0 + 0.3 * Oyun.seviye()) * (1.0 + 0.06 * (Oyun.kat / 2)) / (1.0 + 0.06 * ev)
 	govde.texture = load("res://assets/sprites/boss_%s.png" % tur)
 	_malzeme_kur(govde)
+	var y := "res://scripts/ozel_%s.gd" % tur
+	if ResourceLoader.exists(y):
+		ozel = load(y).new()
+		ozel.boss = self
+		ozel.dunya = dunya
+		ozel.kur()
+		dunya.alt.add_child(ozel)
+		tree_exiting.connect(ozel.queue_free)
 
 func merkez() -> Vector2: return global_position + Vector2(0, -16)
 
@@ -150,15 +167,21 @@ func _secenek(uzak: float) -> Array:
 	var s: Array = b.saldirilar.filter(func(a): return a != son_saldiri and (a != onceki or b.saldirilar.size() < 5))          # az saldırılı bossta sıra ezberlenmesin
 	if uzak > 85: s = s.filter(func(a): return a not in ["cekic", "supur", "pence"])
 	if get_tree().get_nodes_in_group("dusman").size() > 1: s.erase("cagir")          # yardımcılar ölmeden yenisi gelmez
-	return b.saldirilar.filter(func(a): return a != "cagir") if s.is_empty() else s
+	if s.is_empty(): s = b.saldirilar.filter(func(a): return a != "cagir")
+	return s + ozel.secenek(uzak).filter(func(a): return a != son_saldiri) if ozel else s
 
 func _sec(uzak: float) -> void:
-	var yeni: String = _secenek(uzak).pick_random()
+	var l := _secenek(uzak)
+	var yeni: String = l.pick_random()
+	if evre == 2 and ozel:                                   # ikinci evrenin yeni hareketi ilk sırada gösterilir
+		var ilk := l.filter(func(a): return ozel.hamle.has(a) and not ozel.goruldu.has(a))
+		if not ilk.is_empty(): yeni = ilk[0]
 	onceki = son_saldiri
 	son_saldiri = yeni
 	pt = 0
 	plan = []
-	call("_s_" + son_saldiri)
+	if ozel and ozel.hamle.has(son_saldiri): ozel.sec(son_saldiri)
+	else: call("_s_" + son_saldiri)
 	if son_nefes and son_saldiri not in ["halka", "sarmal"]:          # her saldırının altına seyrek bir halka
 		_adim(0.5, func(): _halka(9, 66, 11, b.mermi, randf() * TAU))
 		plan.sort_custom(func(x, y): return x[0] < y[0])
@@ -467,6 +490,9 @@ func _s_yagmur() -> void:
 
 func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := false) -> void:
 	if oldu or not uyanik: return
+	if ozel and n < 9999:
+		n = ozel.hasar(n, sessiz)
+		if n <= 0: return
 	if sersem > 0 and not sessiz:
 		n *= 1.6 + Oyun.stat("infaz")
 		kritik = true
@@ -489,6 +515,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 				sersem = 2.4
 				dev.vur(-0.25)
 				plan = []
+				if ozel: ozel.iptal()
 				poz = 0
 				bekle = 0.4
 				dunya.sayi(merkez() + Vector2(0, -34), Dil.c("GUARD BROKEN"), Color("ffd84a"))
@@ -501,6 +528,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 		sersem = 0
 		atilma_h = 0
 		plan = []
+		if ozel: ozel.iptal()
 		pt = 0
 		poz = 1
 		Ses.cal("kukre", 0, 0.02)
@@ -516,6 +544,7 @@ func sersemle(sure: float) -> void:
 	sersem = sure
 	atilma_h = 0
 	plan = []
+	if ozel: ozel.iptal()
 	poz = 0
 	bekle = 0.4
 	dunya.sayi(merkez() + Vector2(0, -34), Dil.c("STUNNED"), Color("ffd84a"))
@@ -525,6 +554,9 @@ func _ol() -> void:
 	can = 0
 	remove_from_group("dusman")
 	plan = []
+	if ozel:
+		ozel.iptal()
+		ozel.queue_redraw()
 	_poz_t = 0
 	dunya.boss_oldu(self)
 	eri(2.2, queue_free)
@@ -573,3 +605,4 @@ func _gorunum(delta: float) -> void:
 	var f := dunya.oyuncu.position - position if dunya.oyuncu else Vector2.ZERO
 	govde.self_modulate.a = move_toward(govde.self_modulate.a, 0.5 if f.y < 0 and f.y > -66 and absf(f.x) < 34 else 1.0, 0.08)
 	govde.modulate = Color(0.6, 0.6, 0.9) if sersem > 0 else (Color(1.5, 0.75, 0.85) if son_nefes else (Color(1.25, 0.9, 0.9) if evre == 2 else Color.WHITE))
+	if ozel and not oldu: ozel.gorunum(govde)

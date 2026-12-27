@@ -8,6 +8,8 @@ var dunya: Dunya
 var _gecis := false
 var duello: Duello
 var isilti := ShaderMaterial.new()
+var _zaferden := false            # Yokluk'a Lucifer devrilince gelindi
+var _yavas := 0.0                 # kare hızının düşük kaldığı süre
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -39,8 +41,26 @@ func _ready() -> void:
 	if Oyun.arg.has("doseme"): add_child(load("res://tests/doseme.gd").new())
 	if Oyun.arg.has("karsilasma"): add_child(load("res://tests/karsilasma.gd").new())
 	if Oyun.arg.has("duello"): add_child(load("res://tests/duello.gd").new())
+	if Oyun.arg.has("ozel"): add_child(load("res://tests/ozel.gd").new())
+	if Oyun.arg.has("bekci"): add_child(load("res://tests/bekci.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
 	if Oyun.arg.has("isik"): add_child(load("res://tests/isik.gd").new())
+
+const YAVAS_KARE := 40.0
+
+## Zayıf telefon: kare hızı uzun süre düşük kalırsa ışıklandırma kapanır. Ayarı kendisi değiştirmiş oyuncuya karışmaz.
+func _process(delta: float) -> void:
+	if not Kit.mobil or not Oyun.ayar.isik or Oyun.ayar.isik_secildi or not is_instance_valid(dunya) or not arayuz.oynaniyor(): return
+	isik_gozle(Engine.get_frames_per_second(), delta)
+
+func isik_gozle(kare: float, delta: float) -> void:
+	_yavas = _yavas + delta if kare < YAVAS_KARE else maxf(0.0, _yavas - delta * 2.0)
+	if _yavas < 5.0: return
+	_yavas = 0.0
+	Oyun.ayar.isik = false
+	Oyun.ayar.isik_secildi = true
+	Oyun.ayar_kaydet()
+	arayuz.bildir(Dil.c("Shadows and glow turned off to keep the game smooth. You can turn it on in Settings."), Color("f3cf72"), 7.0)
 
 ## Işıma yalnız dünya görüntüsüne uygulanır; ayar değişince Oyun çağırır.
 func isik_uygula() -> void: kap.material = isilti if Oyun.ayar.isik else null
@@ -62,6 +82,7 @@ func ana_menu() -> void:
 	Oyun.yuklu = false
 	Oyun.iniste = false
 	Oyun.gecit = false
+	Oyun.ek = -1
 	if dunya:
 		gorunum.remove_child(dunya)
 		dunya.queue_free()
@@ -110,7 +131,7 @@ func _kur(esik: bool) -> void:
 	Ses.muzik("muzik_esik" if esik else "muzik_boss" if Oyun.duello else Oyun.kat_bilgi().muzik)
 	if Oyun.duello: return
 	if not esik:
-		arayuz.duyuru(Dil.c(Oyun.kat_bilgi().ad), Color("e8d5a8"), 2.6, (Dil.c("Boss Gauntlet   ·   %d / 8") % Oyun.gecit_boss(true)) if Oyun.gecit else Dil.c("Floor %d%s   ·   %s") % [Oyun.kat + 1, Dil.c("   ·   New Game+%d") % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
+		arayuz.duyuru(Dil.c(Oyun.kat_bilgi().ad), Color("e8d5a8"), 2.6, Dil.c(Oyun.kat_bilgi().alt) if Oyun.ek >= 0 else (Dil.c("Boss Gauntlet   ·   %d / 8") % Oyun.gecit_boss(true)) if Oyun.gecit else Dil.c("Floor %d%s   ·   %s") % [Oyun.kat + 1, Dil.c("   ·   New Game+%d") % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
 		Oyun.kata_ulas(Oyun.kat)
 	Oyun.kaydet()
 	if not esik and not Oyun.gecit and Oyun.parca_no() not in Oyun.okunan: arayuz.ekran_ac(Lore.new())
@@ -157,6 +178,21 @@ func gecide_basla() -> void:
 		Oyun.gecide_basla()
 		_kur(false))
 
+func eke_basla(i: int) -> void:
+	Ses.cal("kapi")
+	_gec(func():
+		Oyun.eke_basla(i)
+		_kur(false))
+
+## Yan dövüş bitti. Yokluk'a Lucifer'den gelindiyse zafer yine zaferdir.
+func _ek_sonu(kazandi: bool) -> void:
+	var i := Oyun.ek
+	Oyun.gecit_bitir()
+	_kur(true)
+	if _zaferden: arayuz.zafer_paneli()
+	else: arayuz.ek_sonu(i, kazandi)
+	_zaferden = false
+
 ## Geçit bitti: dereceyi yaz, eşiğe dön, sonucu göster.
 func _gecit_sonu(boss: int) -> void:
 	var sure := Oyun.gecit_sure
@@ -167,19 +203,26 @@ func _gecit_sonu(boss: int) -> void:
 
 func sonraki_kat() -> void:
 	Ses.cal("kapi")
-	if Oyun.gecit and Oyun.son_kat(): _gec(func(): _gecit_sonu(8), Color("f0e4c3"))
+	if Oyun.ek >= 0: _gec(func(): _ek_sonu(true), Color("f0e4c3"))
+	elif Oyun.gecit and Oyun.son_kat(): _gec(func(): _gecit_sonu(8), Color("f0e4c3"))
 	elif Oyun.gecit:
 		_gec(func():
 			Oyun.kat += 2
 			Oyun.yeni_tohum()
 			_kur(false))
 	elif Oyun.son_kat():
+		var yokluk := Oyun.dongu >= 1                    # Yeni Oyun+: Lucifer'in altında bir şey daha var
 		_gec(func():
+			var ilkeler := Oyun.ilkeler.duplicate()
 			Oyun.dongu += 1
 			Oyun.en_derin = 0
 			Oyun.inisi_bitir()
-			_kur(true)
-			arayuz.zafer_paneli(), Color("f0e4c3"))
+			_zaferden = yokluk
+			if yokluk:
+				Oyun.ilkeler = ilkeler
+				Oyun.eke_basla(2, true)
+			_kur(not yokluk)
+			if not yokluk: arayuz.zafer_paneli(), Color("f0e4c3"))
 	else:
 		_gec(func():
 			Oyun.kat_laneti_kalk()
@@ -196,7 +239,8 @@ func oldu() -> void:
 
 func vazgec() -> void:
 	_gec(func():
-		if Oyun.gecit: _gecit_sonu(Oyun.gecit_boss(dunya.kat_bitti))
+		if Oyun.ek >= 0: _ek_sonu(dunya.kat_bitti)
+		elif Oyun.gecit: _gecit_sonu(Oyun.gecit_boss(dunya.kat_bitti))
 		else:
 			Oyun.oldu()
 			_kur(true))

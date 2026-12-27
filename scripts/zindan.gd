@@ -71,11 +71,11 @@ static func uret(tohum: int, kat: int, bolge := -1) -> Zindan:
 	return z
 
 ## Boss Geçidi: küçük bir giriş ve üstünde boss arenası.
-static func uret_gecit(tohum: int, kat: int, bolge_: int) -> Zindan:
+static func uret_gecit(tohum: int, kat: int, bolge_: int, harita_ := []) -> Zindan:
 	var z := Zindan.new()
 	z._r.seed = tohum
 	z.bolge = bolge_
-	z.harita = ArenaHarita.HARITA[bolge_]
+	z.harita = harita_ if harita_ else ArenaHarita.HARITA[bolge_]
 	z._oda_ekle(Vector2i.ZERO, "giris")
 	z.boss_oda = z._oda_ekle(Vector2i.UP, "boss")
 	z._bagla(0, 1)

@@ -3,6 +3,9 @@ extends Ekran
 ## Yeni Yaratılış metni (lore/new-creation.md; Türkçe aslı lore/yeni-yaratilis.md; bölümler indikçe açılır) ve devrilen bossların kayıtları.
 
 const VARLIK := {
+	semyaza = ["Semyaza, the Watcher", "He led the watchers sent to protect the first people. He loved one of them, and the rest followed him down.\n\nIn the game: the smith at the Threshold lets you fight what he used to be. The chain was already there."],
+	tufan = ["The Flood", "Evil remained in the world after the war, and so the flood came forth from Janlon. Noah and those around him were spared.\n\nIn the game: it does not hate you. It has simply not finished."],
+	yokluk = ["Janlonala", "In the first beginnings there were two: being and non-being.\n\nIn the game: Lucifer built his throne in a shadow and never asked what was casting it."],
 	fisilti = ["The Whisper", "The angel closest to Lucifer. It asked Eve to whom the garden belonged, then the reason for the ban. Curiosity did the rest.\n\nIn the game: it has forgotten its own shape. The face it wears on a serpent's body is borrowed."],
 	kayin = ["Cain", "Some time after Michael returned to the heavens, blood was shed between two brothers. The blood, screaming, mingled into Janlon.\n\nIn the game: the stone is still in his hand. He believes the screaming would stop if he let go, but he does not let go."],
 	canavar = ["The Monster of the Woods", "It attacked the most gifted archer of her time while she hunted. Semyaza saved the woman, she saw him, and everything began in that forest.\n\nIn the game: it is searching for the scent of the only prey that ever got away."],
