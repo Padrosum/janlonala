@@ -72,7 +72,7 @@ func _kos() -> void:
 	await sn(0.6)
 	bak("çakan ışık siliniyor", w.ust.get_children().all(func(c): return not c is Isik) and w.ust.get_child_count() <= n)
 	await _gorseller()
-	print("HATA SAYISI: %d" % hata)
+	print("HATA %d" % hata if hata else "IŞIK: 0 hata")
 	get_tree().quit(1 if hata else 0)
 
 func _gizli() -> bool:

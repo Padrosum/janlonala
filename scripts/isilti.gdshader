@@ -10,8 +10,7 @@ uniform int isi_n = 0;
 uniform vec3 golge_ton = vec3(1.0);
 uniform vec3 isik_ton = vec3(1.0);
 
-vec3 parlak(sampler2D t, vec2 uv) {
-	vec3 c = texture(t, uv).rgb;
+vec3 parlak(vec3 c) {
 	return c * smoothstep(esik, 1.0, max(c.r, max(c.g, c.b)));
 }
 void fragment() {
@@ -33,7 +32,7 @@ void fragment() {
 	for (int i = 0; i < 6; i++) {
 		vec2 y = vec2(cos(float(i) * 1.0472), sin(float(i) * 1.0472)) * TEXTURE_PIXEL_SIZE;
 		vec2 z = vec2(y.x * 0.866 - y.y * 0.5, y.y * 0.866 + y.x * 0.5);
-		b += parlak(TEXTURE, uv + y * 2.0) * 0.5 + parlak(TEXTURE, uv + z * 5.0) * 0.3 + parlak(TEXTURE, uv + y * 9.0) * 0.2;
+		b += parlak(texture(TEXTURE, uv + y * 2.0).rgb) * 0.5 + parlak(texture(TEXTURE, uv + z * 5.0).rgb) * 0.3 + parlak(texture(TEXTURE, uv + y * 9.0).rgb) * 0.2;
 	}
 	c += b / 6.0 * guc * (1.0 - c);
 	c *= mix(golge_ton, isik_ton, smoothstep(0.04, 0.55, dot(c, vec3(0.3, 0.59, 0.11))));
