@@ -46,7 +46,11 @@ func _patla() -> void:
 		for n in get_tree().get_nodes_in_group("kirilan"): if _icinde(n.global_position + Vector2(0, -4), 5): n.kiril()
 	var o := dunya.oyuncu
 	if _icinde(o.merkez(), 3) and o.hasar_al(hasar, global_position, 20 if ag else 170) and zehir > 0: o.zehir = zehir
+	if alev or patlar: dunya.gorsel.leke.ekle(global_position, r * 0.7, Leke.YANIK)
+	if alev: dunya.isik_ekle(self, Vector2(0, -6), Color("ff8a30"), 0.9, r / 45.0, true)
 	if patlar:
+		dunya.cakis(global_position, Color("ffb050"), 1.6, r / 30.0, 0.45)
+		dunya.gorsel.dalga(global_position, r)
 		dunya.parca(global_position, Color("f7a52b"), 40, -50)
 		dunya.halka(global_position, r, Color("ffe08a"))
 	if uzunluk <= 0 or moloz:

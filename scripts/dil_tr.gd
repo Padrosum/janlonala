@@ -519,6 +519,7 @@ const M := {
 	"   [Tab] bag": "   [Tab] çanta",
 	"Vibration": "Titreşim",
 	"Fullscreen": "Tam ekran",
+	"Shadows and glow": "Gölge ve ışıma",
 	"Touch controls": "Dokunmatik kontroller",
 	"Language: English": "Dil: Türkçe",
 	"HEALTH": "CAN",

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0
+- New lighting. Walls stop light, and pillars, furniture, enemies and bosses cast real shadows. Flames flicker, and spells and explosions light up the room.
+- Stone has relief: bricks and floor tiles catch the light on the side that faces it. Damp stone shines in the wetter regions.
+- Blood and water reflect flames and whoever stands in them.
+- Living air: sparks from torches, dust in the light, fireflies in the Garden, ash in Baal's Hearth, and shafts of light in the Garden and the Hunting Woods.
+- Hot air shimmers above fire and explosions ripple the picture. Lowering Screen shake also softens the ripple.
+- Tall grass bends as you walk through it. Blood and scorch marks stay on the floor for a while.
+- Every region has its own colour tone, and the world shifts to the boss's colour in the second phase.
+- New setting: Shadows and glow. It is on by default on computers and off on phones, where you can turn it on in Settings.
+
+Rules, damage and enemies have not changed. It installs over 1.5.0 and keeps your saves. Duels still work between 1.5.0 and 1.6.0.
+
+Known limits: the new lighting has not been tested on a phone or on a real Windows machine yet. If the game feels slow, turn off Shadows and glow.
+
 ## 1.5.0
 - Captives: four people followed the voice down the well before you. Clear the room, break the lock, and they move to the Threshold, each with a small lasting gift.
 - Chained chests: something good inside, and a curse on the lid. You see the curse before you choose. It lifts when you leave the floor.

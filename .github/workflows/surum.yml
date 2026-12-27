@@ -32,6 +32,7 @@ jobs:
           - { ad: duello, arg: "--audio-driver Dummy -- --duello" }
           - { ad: bolgeler, arg: "--audio-driver Dummy --fixed-fps 60 -- --bolgeler" }
           - { ad: bosslar, arg: "--audio-driver Dummy --fixed-fps 60 -- --bosslar" }
+          - { ad: isik, arg: "--audio-driver Dummy --fixed-fps 60 -- --isik" }
           - { ad: dokunma, arg: "--audio-driver Dummy --fixed-fps 60 -- --dokunmatik --dokunma" }
           - { ad: telefon, arg: "--audio-driver Dummy -- --tur=/tmp --dokunmatik" }
           - { ad: ekranlar, arg: "--audio-driver Dummy -- --tur=/tmp" }

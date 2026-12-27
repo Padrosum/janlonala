@@ -438,6 +438,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 	dunya.sars(5.0)
 	dunya.dur(0.07)
 	dunya.parca(merkez(), Color("a32c33"), 12, 0)
+	dunya.gorsel.leke.ekle(position, 6, Leke.KAN)
 	dunya.sayi(merkez(), str(int(miktar)), Color("ff6a50"))
 	dunya.arayuz.yara_flas()
 	if Oyun.can <= 0:

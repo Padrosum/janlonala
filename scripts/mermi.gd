@@ -19,6 +19,13 @@ var genis := 0.0          # >0 ise dalga: geniş ve delip geçer
 var gorsel := false       # düelloda rakibinki: kimseye işlemez, vurduğu yerde söner
 var sahip: Canli          # balta kime döner; boşsa oyuncuya
 
+const ISIK := {buyu = "7fd8ff", kan = "ff5040", alev = "ff9a40", dalga = "ffd070", asa = "60e0c0", kure = "60e0c0"}
+const ISIK_EN := 10       # aynı anda en çok bu kadar mermi ışır
+
+func _ready() -> void:
+	if not ISIK.has(ne) or get_tree().get_node_count_in_group("mermi_isik") >= ISIK_EN: return
+	dunya.isik_ekle(self, Vector2.ZERO, Color(ISIK[ne]), 1.2, 0.55).add_to_group("mermi_isik")
+
 func _physics_process(delta: float) -> void:
 	if gudum > 0: hiz = hiz.rotated(clampf(hiz.angle_to(dunya.hedef() - position), -gudum * delta, gudum * delta))
 	position += hiz * delta

@@ -93,6 +93,7 @@ Identifiers and code comments are in Turkish.
 - `scripts/devinim.gd`: body language of every creature (squash, lean, recoil, hops, falls) on springs; it only moves the sprite, never the hitbox or the timing
 - `scripts/dokunma.gd`: touch buttons, aiming and swipes; the stick is `addons/virtual_joystick`
 - `scripts/arayuz.gd`: HUD and panels · `scripts/ana.gd`: screen flow
+- `tools/normal_uret.py`: relief maps for floors and walls; run it again after changing tile art
 - `tools/sprite_uret.py`, `tools/ses_uret.py`, `tools/marka_uret.py`: art, sound, and logo/banner (Pillow, numpy, ffmpeg)
 
 ## Tests

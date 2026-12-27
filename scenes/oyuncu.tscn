@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/oyuncu.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/oyuncu_0.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/silahlar.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isik.png" id="4"]
+[ext_resource type="Script" path="res://scripts/isik.gd" id="4"]
 
 [sub_resource type="CircleShape2D" id="c"]
 radius = 5
@@ -37,6 +37,8 @@ hframes = 21
 [node name="Isik" type="PointLight2D" parent="."]
 position = Vector2(0, -8)
 color = Color(1, 0.86, 0.66, 1)
-energy = 0.75
-texture = ExtResource("4")
-texture_scale = 1.35
+energy = 0.8
+texture_scale = 1.4
+script = ExtResource("4")
+golgeli = true
+tasiyan = true

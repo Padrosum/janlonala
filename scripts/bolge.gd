@@ -22,6 +22,7 @@ var dunya: Dunya
 var no := 0
 var t := 0.0
 var otlar := {}                   # hücre -> sprite
+var _egik := {}                   # yatmış otlar
 var kanlar := {}                  # hücre -> true
 var izgaralar: Array = []         # {h: [hücreler], faz, yanan: []}
 var muhurler: Array = []          # [[Vector2, Vector2], ...]
@@ -43,6 +44,7 @@ static func kur(d: Dunya, n: int) -> Bolge:
 	b.dunya = d
 	b.no = n
 	b.z_index = -4
+	b.light_mask = Isik.ZEMIN
 	return b
 
 func _ready() -> void:
@@ -136,7 +138,7 @@ func _isik(p: Vector2) -> void:
 	var n := Node2D.new()
 	n.position = p
 	add_child(n)
-	dunya.isik_ekle(n, Vector2(0, -6), Color("b8c8ff"), 0.8, 0.75)
+	dunya.isik_ekle(n, Vector2(0, -6), Color("b8c8ff"), 0.85, 0.85, true, true)
 
 # --- sorular ---
 func bossta() -> bool: return dunya.z.bosslu and dunya.boss_alani.has_point(dunya.oyuncu.position)
@@ -164,6 +166,7 @@ func _physics_process(delta: float) -> void:
 			var h := dunya.hucre(o.position)
 			for d: Vector2i in [Vector2i.ZERO, Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i(0, 2), Vector2i(0, -2), Vector2i(2, 0), Vector2i(-2, 0)]:
 				if otlar.has(h + d): otlar[h + d].modulate.a = move_toward(otlar[h + d].modulate.a, 0.6 if d in [Vector2i.ZERO, Vector2i.DOWN] else 1.0, delta * 5)
+			_otlari_eg(delta)
 		RUZGAR: _ruzgar(delta)
 		SIS: _sis_guncelle()
 		KEMIK: _kemik(delta)
@@ -172,6 +175,24 @@ func _physics_process(delta: float) -> void:
 		IZGARA: _izgaralar(delta)
 	if no in [MUHUR, IZGARA, KARANLIK]: queue_redraw()
 	if no == RUZGAR: _ust.queue_redraw()
+
+## Yürüyen gövdenin iki yanındaki ot dışa yatar, geçince doğrulur. Gömülü olan otu kıpırdatmaz: yeri belli olmasın.
+func _otlari_eg(delta: float) -> void:
+	var hedef := {}
+	for c in [dunya.oyuncu] + get_tree().get_nodes_in_group("dusman"):
+		if c is Dusman and (c.durum == Dusman.D.UYKU or c.gomulu()) or c.position.distance_to(dunya.oyuncu.position) > 280: continue
+		var h := dunya.hucre(c.position)
+		for y in range(0, 2):
+			for x in range(-1, 2):
+				var k := h + Vector2i(x, y)
+				if otlar.has(k): hedef[k] = clampf((otlar[k].position.x - c.position.x) / 10.0 + c.velocity.x * 0.004, -1, 1) * 0.55
+	for k in hedef: _egik[k] = true
+	for k in _egik.keys():
+		var s: Sprite2D = otlar[k]
+		s.skew = lerpf(s.skew, -hedef.get(k, 0.0), 1.0 - exp(-(14.0 if hedef.has(k) else 4.0) * delta))
+		if not hedef.has(k) and absf(s.skew) < 0.01:
+			s.skew = 0.0
+			_egik.erase(k)
 
 ## 1 sn yükselir (çizgiler, ses), 2,2 sn eser, diner; sonra 5-8 sn sakin.
 func _ruzgar(delta: float) -> void:

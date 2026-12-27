@@ -97,7 +97,7 @@ func _su() -> void:
 	var m := w.mermi(orta + Vector2(-80, 0), Vector2(200, 0), 1, "ok", true)
 	var en := [-INF]
 	m.tree_exiting.connect(func(): en[0] = m.position.x)
-	await sn(1.6)
+	for i in 100: await get_tree().physics_frame          # duvar saati değil: yoğun makinede ok yolda kalıyordu
 	bak("su yürüyeni durdurur", w.oyuncu.position.x < orta.x - 50 and w.oyuncu.position.x > orta.x - 75)
 	bak("ok suyun üstünden geçer", (m.position.x if is_instance_valid(m) else en[0]) > orta.x + 70)
 	Oyun.duellodan_cik()

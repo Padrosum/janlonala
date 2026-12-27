@@ -61,6 +61,7 @@ const BUYU_MESAFE := 110.0       # şifacı ve davulcunun erişimi
 @onready var el: Node2D = $El
 @onready var silah_s: Sprite2D = $El/Silah
 
+var _golgelik: LightOccluder2D
 var tur := "asker"
 var elit := false
 var v: Dictionary
@@ -121,6 +122,7 @@ func _ready() -> void:
 	if v.silah >= 0: silah_s.frame = v.silah
 	if v.has("isik"): dunya.isik_ekle(self, Vector2(0, -8), Color(v.isik), 0.55, 0.32)      # koyu türler karanlıkta seçilsin
 	if kucuk: scale = Vector2(0.65, 0.65)
+	if not sahte: _golgelik = Isik.golgelik(self, yaricap - 1)
 	if sahte: $Golge.visible = false                 # tek ipucu: sahtenin gölgesi yok
 	if elit:
 		scale = Vector2(1.25, 1.25)
@@ -416,6 +418,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 			_gec(D.SERSEM)
 			dunya.sayi(merkez() + Vector2(0, -12), Dil.c("GUARD BROKEN"), Color("ffd84a"))
 		elif durum == D.HAZIR and yaricap < 8 and not elit and not v.has("kalkan") and not gomulu() and t < v.hazir * 0.5: _gec(D.TAKIP)
+	if not sessiz and not sahte and tur not in Leke.KURU: dunya.gorsel.leke.ekle(position + itme.limit_length(9), 5 if can > 0 else 10, Leke.KAN)
 	if can <= 0: _ol()
 
 func _ol() -> void:
@@ -505,6 +508,7 @@ func _gorunum(delta: float) -> void:
 	if cosku > 0 and durum in [D.TAKIP, D.TOPARLAN]: govde.modulate = Color(1.35, 1.1, 0.75)
 	if v.stil == "kok":
 		govde.visible = not gomulu()
+		if _golgelik: _golgelik.visible = govde.visible          # gölgesi gömülü olanı ele vermesin
 		$Golge.visible = govde.visible
 	elif v.stil == "tuy" and durum == D.HAZIR: govde.modulate.a = minf(1.0, t / 0.3)          # gölgeden belirir
 	var a := bakis.angle()

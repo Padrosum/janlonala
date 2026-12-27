@@ -36,15 +36,16 @@ func kur_ekran() -> void:
 		Oyun.ayar_kaydet()
 		arayuz.ekran_ac(Ayarlar.new().kur(_geri)), 283))
 	v.add_child(iki)
+	v.add_child(_ac_kapa(Dil.c("Shadows and glow"), "isik", 580))
 	if Kit.mobil: v.add_child(Kit.dugme(Dil.c("Touch controls"), func(): arayuz.ekran_ac(DugmeDuzeni.new().kur(func(): arayuz.ekran_ac(Ayarlar.new().kur(_geri)))), 580))
 	v.add_child(Kit.etiket(Dil.c("Icons by Lorc and Guard13007, game-icons.net, CC BY 3.0 (modified)\nTouch stick by Marco Fazio, MIT. Font: Jersey 10, OFL. Made with Godot Engine, MIT"), 20, Kit.SOLUK, true))
 	var g := Kit.dugme(Dil.c("Back"), geri, 580)
 	v.add_child(g)
-	koy(Kit.cerceve(v), Vector2(400, 140 if Kit.mobil else 210))
+	koy(Kit.cerceve(v), Vector2(400, 100 if Kit.mobil else 175))
 	Kit.odakla(g)
 
-func _ac_kapa(ad: String, anahtar: String) -> Button:
-	var b := Kit.dugme("", func(): pass, 283)
+func _ac_kapa(ad: String, anahtar: String, en := 283) -> Button:
+	var b := Kit.dugme("", func(): pass, en)
 	var yaz := func(): b.text = ad + ": " + (Dil.c("on") if Oyun.ayar[anahtar] else Dil.c("off"))
 	b.pressed.connect(func():
 		Oyun.ayar[anahtar] = not Oyun.ayar[anahtar]

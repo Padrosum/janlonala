@@ -7,10 +7,14 @@ extends Node
 var dunya: Dunya
 var _gecis := false
 var duello: Duello
+var isilti := ShaderMaterial.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	arayuz.ana = self
+	isilti.shader = preload("res://scripts/isilti.gdshader")
+	add_to_group("isik_ayari")
+	isik_uygula()
 	_boyut()
 	get_viewport().size_changed.connect(_boyut)
 	if Oyun.arg.has("kat") or Oyun.arg.has("bot"):
@@ -36,6 +40,10 @@ func _ready() -> void:
 	if Oyun.arg.has("karsilasma"): add_child(load("res://tests/karsilasma.gd").new())
 	if Oyun.arg.has("duello"): add_child(load("res://tests/duello.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
+	if Oyun.arg.has("isik"): add_child(load("res://tests/isik.gd").new())
+
+## Işıma yalnız dünya görüntüsüne uygulanır; ayar değişince Oyun çağırır.
+func isik_uygula() -> void: kap.material = isilti if Oyun.ayar.isik else null
 
 func _boyut() -> void: kap.size = Vector2(get_viewport().get_visible_rect().size.x, 810)
 

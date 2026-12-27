@@ -105,7 +105,7 @@ func _zemin() -> void:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(16, 16)
 	var k := TileSetAtlasSource.new()
-	k.texture = load("res://assets/sprites/arena/zemin_%s.png" % tur)
+	k.texture = Dunya.kabartmali("res://assets/sprites/arena/zemin_" + tur)
 	k.texture_region_size = Vector2i(16, 16)
 	ts.add_source(k)
 	var m := TileMapLayer.new()
@@ -113,6 +113,9 @@ func _zemin() -> void:
 	m.z_as_relative = false
 	m.z_index = -5
 	m.position = position
+	m.light_mask = Isik.ZEMIN
+	m.material = dunya.zemin_malzeme
+	m.rendering_quadrant_size = 8
 	dunya.add_child(m)
 	for y in boy.y:
 		for x in boy.x:

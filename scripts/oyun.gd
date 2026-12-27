@@ -76,7 +76,7 @@ const LANET_ODUL := {ruh = 0.2, bulma = 0.35}      # lanet başına
 ## Beden: ocakta ruhla kalıcı büyüyen can ve dayanıklılık. ad -> [stat artışı, azami seviye, ilk bedel]
 const BEDEN := {can = [8, 10, 60], dayan = [6, 10, 60]}
 
-const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, dugme = 1.0, saydam = 1.0, solak = false, yer = {}, dil = "", sunucu = ""}
+const VARSAYILAN_AYAR := {muzik = 0.8, efekt = 0.9, sarsinti = 1.0, tamekran = false, titresim = true, isik = true, dugme = 1.0, saydam = 1.0, solak = false, yer = {}, dil = "", sunucu = ""}
 
 # --- kalıcı (yuva başına) ---
 var yuva := 1
@@ -675,6 +675,7 @@ func sil(y: int) -> void: DirAccess.remove_absolute(ProjectSettings.globalize_pa
 
 # --- ayarlar ---
 func _ayar_yukle() -> void:
+	if Kit.mobil: ayar.isik = false                # telefonda gölge ve ışıma istenirse açılır
 	if arg.is_empty() and FileAccess.file_exists("user://ayar.json"):
 		var d = JSON.parse_string(FileAccess.get_file_as_string("user://ayar.json"))
 		if d is Dictionary:
@@ -686,6 +687,9 @@ func _ayar_yukle() -> void:
 
 func ayar_uygula() -> void:
 	Dil.turkce = ayar.dil == "tr"
+	if is_inside_tree():
+		get_tree().call_group("isik", "uygula")
+		get_tree().call_group("isik_ayari", "isik_uygula")
 	if AudioServer.bus_count < 3:
 		for ad in ["Muzik", "Efekt"]:
 			AudioServer.add_bus()

@@ -61,12 +61,14 @@ func _ready() -> void:
 	add_to_group("kirilan" if tur in KIRILAN else "etkilesim")
 	if tur in ["ocak", "beden", "sunak", "kalinti", "yabanci", "kapi", "semyaza", "agac", "ganimet", "cikis", "depo", "lanetli", "tutsak", "sakin", "iz"]:
 		var renk: Color = {ocak = Color("ff9a40"), beden = Color("ff9a40"), sunak = Color("6a8fe0"), kalinti = Color("62bfae"), yabanci = Color("ffe6a0"), cikis = Color("ffe6a0"), kapi = Color("8a6fd0"), semyaza = Color("8fa0c8"), agac = Color("a8d070"), depo = Color("f3cf72"), lanetli = Color("d1406a"), tutsak = Color("ffc070"), sakin = Color("ffc070"), iz = Color("a8d8ff"), ganimet = Esya.renk(esya) if tur == "ganimet" else Color.WHITE}[tur]
-		dunya.isik_ekle(self, Vector2(0, -12), renk, 1.1 if tur in ["ocak", "beden"] else 0.65, 1.0)
+		var ates := tur in ["ocak", "beden"]
+		dunya.isik_ekle(self, Vector2(0, -12), renk, 1.1 if ates else 0.65, 1.15 if ates else 1.0, ates, ates)
 	if tur in ["ocak", "beden", "sunak", "yabanci", "semyaza", "agac", "ayna", "sandik", "depo", "lanetli", "tutsak", "sakin", "iz"]:
 		var g := StaticBody2D.new()
 		var k := CollisionShape2D.new()
 		k.shape = RectangleShape2D.new()
 		k.shape.size = Vector2(20, 8)
+		if tur in ["agac", "ayna", "sandik", "depo", "yabanci", "semyaza", "tutsak", "sakin"]: Isik.golgelik(self, 8)
 		g.add_child(k)
 		add_child(g)
 

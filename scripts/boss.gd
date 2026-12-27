@@ -492,6 +492,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 				poz = 0
 				bekle = 0.4
 				dunya.sayi(merkez() + Vector2(0, -34), Dil.c("GUARD BROKEN"), Color("ffd84a"))
+	if randf() < 0.4: dunya.gorsel.leke.ekle(position + Vector2(randf_range(-14, 14), 4), 6, Leke.KAN)
 	if can <= 0: _ol()
 	elif (evre == 1 and can < can_en * 0.5) or (tur == "lucifer" and not son_nefes and can < can_en * 0.25):
 		if evre == 2: son_nefes = true
@@ -504,6 +505,7 @@ func vurul(n: float, itme: Vector2, denge_h: float, kritik := false, sessiz := f
 		poz = 1
 		Ses.cal("kukre", 0, 0.02)
 		dunya.sars(10)
+		dunya.gorsel.evre("nefes" if son_nefes else tur, merkez())
 		dev.vur(0.35)
 		dunya.arayuz.soz(Dil.c("\"My brother hid behind an animal!\"") if son_nefes else Dil.c(b.sozler[1]))
 		_halka(16, 70, 12, b.mermi)

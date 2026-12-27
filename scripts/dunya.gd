@@ -39,7 +39,12 @@ var _sars := 0.0
 var _it := Vector2.ZERO         # vuruş yönüne kamera itmesi
 var _diken_t := 0.0
 var _diken_acik := false
-var _isik_doku: Texture2D = preload("res://assets/sprites/isik.png")
+var _ortam: CanvasModulate
+var _ortam_renk: Color
+var _ortam_kay := [Color.WHITE, 0.0]          # boss evresinin rengi ve ağırlığı
+var zemin_malzeme := ShaderMaterial.new()
+var gorsel: Gorsel
+var _duvar_golge: Node2D         # duvarların gölgelikleri
 
 func _ready() -> void:
 	if esik: _esik_kur()
@@ -51,19 +56,24 @@ func _ready() -> void:
 	varlik.y_sort_enabled = true
 	ust = Node2D.new()
 	ust.z_index = 10
+	alt.child_entered_tree.connect(func(n): if n is CanvasItem: n.light_mask = Isik.ZEMIN)          # yerdeki lekeler zemin gibi gölge alır
+	zemin_malzeme.shader = preload("res://scripts/zemin.gdshader")
 	_karolar()
 	for n in [alt, varlik, ust]: add_child(n)
 	parlak = CanvasItemMaterial.new()                 # karanlıktan etkilenmez: tehlikeler hep okunur
 	parlak.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	var isik := CanvasModulate.new()
-	isik.color = Color(0.62, 0.57, 0.68) if esik else Oyun.kat_bilgi().isik
-	if not esik and not Oyun.gecit and Oyun.bolge() == Bolge.KARANLIK: isik.color = isik.color.darkened(0.15)
-	add_child(isik)
+	_ortam = CanvasModulate.new()
+	_ortam_renk = Color(0.62, 0.57, 0.68) if esik else Oyun.kat_bilgi().isik
+	if not esik and not Oyun.gecit and Oyun.bolge() == Bolge.KARANLIK: _ortam_renk = _ortam_renk.darkened(0.15)
+	add_child(_ortam)
+	add_to_group("isik_ayari")
+	isik_uygula()
 	_yerlestir()
 	oyuncu = preload("res://scenes/oyuncu.tscn").instantiate()
 	oyuncu.dunya = self
 	oyuncu.position = _p(z.odalar[0].orta) + Vector2(0, 40 if esik else 0)
 	varlik.add_child(oyuncu)
+	Isik.golgelik(oyuncu, 5, Isik.OYUNCU)
 	kamera = Camera2D.new()
 	kamera.position = oyuncu.position
 	add_child(kamera)
@@ -71,7 +81,25 @@ func _ready() -> void:
 	if not esik and not Oyun.gecit:
 		kural = Bolge.kur(self, Oyun.bolge())
 		add_child(kural)
+	gorsel = Gorsel.kur(self)
+	add_child(gorsel)
 	_akis_hesapla()
+
+## Gölgeler okunsun diye gelişmiş ışıkta ortam kısılır; eşik daha az.
+func isik_uygula() -> void:
+	var r: Color = _ortam_renk.lerp(_ortam_renk * _ortam_kay[0] * 1.25, _ortam_kay[1])
+	_ortam.color = r.darkened(0.12 if esik else 0.26) if Oyun.ayar.isik else r
+
+func ortam_kaydir(renk: Color, k: float) -> void:
+	_ortam_kay = [renk, k]
+	isik_uygula()
+
+## Resmi normal haritasıyla (tools/normal_uret.py) birleştirir.
+static func kabartmali(yol: String) -> CanvasTexture:
+	var c := CanvasTexture.new()
+	c.diffuse_texture = load(yol + ".png")
+	c.normal_texture = load(yol + "_n.png")
+	return c
 
 func _p(h: Vector2i) -> Vector2: return Vector2(h) * K + Vector2(8, 8)
 func hucre(p: Vector2) -> Vector2i: return Vector2i((p / K).floor())
@@ -99,7 +127,7 @@ func _karolar() -> void:
 	ts.tile_size = Vector2i(K, K)
 	ts.add_physics_layer()
 	var kaynak := TileSetAtlasSource.new()
-	kaynak.texture = load("res://assets/sprites/karolar.png")
+	kaynak.texture = kabartmali("res://assets/sprites/karolar")
 	kaynak.texture_region_size = Vector2i(K, K)
 	ts.add_source(kaynak)
 	var satir := _karo_satir()
@@ -112,9 +140,63 @@ func _karolar() -> void:
 			d.set_collision_polygon_points(0, 0, kare)
 	_karo = TileMapLayer.new()
 	_karo.tile_set = ts
+	_karo.light_mask = Isik.ZEMIN
+	_karo.material = zemin_malzeme
+	_karo.rendering_quadrant_size = 8                 # bir parçaya en çok 16 ışık düşer
 	_karo.z_index = -5                                # merdiven ve kırık testi (-1) zeminin üstünde kalsın
 	add_child(_karo)
 	_dose(Rect2i(-YAN - 4, -YAN, z.g + 2 * YAN + 8, z.y + 2 * YAN))
+	_duvar_golgeleri()
+
+## Zeminin çevresindeki duvar halkası ışığı keser. Yalnız ışığa uzak kenar gölge düşürür: duvarın kendisi aydınlık kalır.
+func _duvar_golgeleri() -> void:
+	if _duvar_golge: _duvar_golge.queue_free()
+	_duvar_golge = Node2D.new()
+	add_child(_duvar_golge)
+	# Hücreler tek geçişte bayt dizilerine açılır; her hücrede yeniden sormak kat kurulumunu uzatıyordu.
+	var g := z.g + 10                               # kenarda beş hücre pay
+	var n := g * (z.y + 10)
+	var yur := PackedByteArray()
+	yur.resize(n)
+	for yy in z.y: for xx in z.g: yur[(yy + 5) * g + xx + 5] = z.zemin[yy * z.g + xx]
+	var tepe := PackedByteArray()                    # duvarın ön yüzü (iki karo) ışık alır; arkası zeminse o da keser
+	tepe.resize(n)
+	tepe.fill(1)
+	for i in range(2 * g, n - 2 * g):
+		if yur[i] or ((yur[i + g] or yur[i + 2 * g]) and not yur[i - g]): tepe[i] = 0
+	var halka_ := PackedByteArray()
+	halka_.resize(n)
+	for i in range(g + 1, n - g - 1):
+		if not tepe[i]:
+			for k in [i - g - 1, i - g, i - g + 1, i - 1, i + 1, i + g - 1, i + g, i + g + 1]: if tepe[k]: halka_[k] = 1
+	var acik := {}                                   # üst sıradan süren dikdörtgenler: (x, en) -> Rect2i
+	for yy in range(-3, z.y + 3):
+		var yeni := {}
+		var xx := -3
+		while xx < z.g + 3:
+			if not halka_[(yy + 5) * g + xx + 5]:
+				xx += 1
+				continue
+			var b := xx
+			while xx < z.g + 3 and halka_[(yy + 5) * g + xx + 5]: xx += 1
+			var k := Vector2i(b, xx - b)
+			var r: Rect2i = acik.get(k, Rect2i(b, yy, xx - b, 0))
+			acik.erase(k)
+			r.size.y += 1
+			yeni[k] = r
+		for r in acik.values(): _duvar_parcasi(r)
+		acik = yeni
+	for r in acik.values(): _duvar_parcasi(r)
+
+func _duvar_parcasi(r: Rect2i) -> void:
+	var a := Vector2(r.position) * K
+	var s := Vector2(r.end) * K
+	var o := LightOccluder2D.new()
+	o.occluder = OccluderPolygon2D.new()
+	o.occluder.cull_mode = OccluderPolygon2D.CULL_CLOCKWISE
+	o.occluder.polygon = PackedVector2Array([a, Vector2(s.x, a.y), s, Vector2(a.x, s.y)])
+	o.occluder_light_mask = Isik.DUVAR
+	_duvar_golge.add_child(o)
 
 func _karo_satir() -> int: return 3 if esik else int(Oyun.kat_bilgi().karo)
 
@@ -172,6 +254,7 @@ func _yerlestir() -> void:
 			s.offset.y = -s.texture.get_height() / 2.0 + 2
 			if ad == "kaya": kayalar[h] = n
 		_govde(n, 16.0 if ad == "bolme" else 15.0)
+		if ad not in ["", "su"]: Isik.golgelik(n, 8.0 if ad == "bolme" else 6.0)
 	_esyalar()
 	for h in z.mesaleler:
 		var n := Node2D.new()
@@ -180,7 +263,7 @@ func _yerlestir() -> void:
 		var s := _sprite("mesale", 4, Vector2(0, -12), n)
 		var t := s.create_tween().set_loops()
 		for i in 4: t.tween_callback(func(): s.frame = i).set_delay(0.12)
-		isik_ekle(n, Vector2(0, -20), Color("ff9440"), 0.85, 0.95)
+		isik_ekle(n, Vector2(0, -20), Color("ff9440"), 0.95, 1.05, true, true)
 	if esik:
 		nesne("kapi", _p(Vector2i(12, 6)) + Vector2(8, 0))
 		nesne("yabanci", _p(Vector2i(9, 8)))
@@ -219,6 +302,7 @@ func _yerlestir() -> void:
 	boss.dunya = self
 	boss.position = _p(bo.orta) + (Vector2(0, -20) if z.sis_dikey else Vector2.ZERO)
 	varlik.add_child(boss)
+	Isik.golgelik(boss, 13)
 	isik_ekle(boss, Vector2(0, -20), Color("d06050"), 0.7, 1.3)
 	arena = Arena.kur(self, boss, bo, boss.tur)
 	arena.kayalar = kayalar
@@ -370,7 +454,8 @@ func _esyalar() -> void:
 		s.frame = Doseme.AD.find(e.ad)
 		s.flip_h = hash(e.h) % 2 == 0
 		if e.kati: _govde(n, e.en * 16.0 - 1.0)
-		if Doseme.ISIKLI.has(e.ad): isik_ekle(n, Vector2(0, -16), Color(Doseme.ISIKLI[e.ad]), 0.6, 0.7)
+		if Doseme.ISIKLI.has(e.ad): isik_ekle(n, Vector2(0, -16), Color(Doseme.ISIKLI[e.ad]), 0.65, 0.8, e.ad != "kristal", true)
+		elif e.kati: Isik.golgelik(n, e.en * 8.0 - 2.0)
 	for e in z.kirilanlar:
 		var n := nesne(e.tur, _p(e.h) + Vector2(0, 7))
 		if e.tur in ["barikat", "devrik"]: _govde(n)
@@ -393,7 +478,7 @@ func _avize(halat: Nesne, p: Vector2) -> void:
 	ip.default_color = Color("b98f4a")
 	n.add_child(ip)
 	_sprite("avize", 1, Vector2(0, -60), n)
-	isik_ekle(n, Vector2(0, -40), Color("ffc070"), 0.7, 1.1)
+	isik_ekle(n, Vector2(0, -40), Color("ffc070"), 0.75, 1.1, true)
 	halat.avize = n
 
 func avize_dusur(n: Node2D) -> void:
@@ -424,6 +509,8 @@ func gizli_ac() -> void:
 	for yy in range(alan.position.y - 1, alan.end.y): for xx in range(alan.position.x, alan.end.x): if z.yurunur(Vector2i(xx, yy)): onceki[Vector2i(xx, yy)] = true
 	for h: Vector2i in g.hucre: z._ac(h)
 	_dose(alan, onceki)
+	_duvar_golgeleri()
+	gorsel.maskele()
 	var o := _p(g.alan.position)
 	nesne("sandik", o + Vector2(40, 18))
 	for x: int in [0, 80]: nesne("testi", o + Vector2(x, 4))
@@ -458,15 +545,23 @@ func nesne(tur: String, p: Vector2, kim := "") -> Nesne:
 	if tur in ["ocak", "sunak", "sandik", "lanetli", "tutsak", "iz"]: z.kati[hucre(p)] = true
 	return n
 
-func isik_ekle(n: Node, p: Vector2, renk: Color, guc: float, boy: float) -> PointLight2D:
-	var l := PointLight2D.new()
-	l.texture = _isik_doku
+func isik_ekle(n: Node, p: Vector2, renk: Color, guc: float, boy: float, titrek := false, golgeli := false) -> Isik:
+	var l := Isik.new()
+	l.titrek = titrek
+	l.golgeli = golgeli
 	l.color = renk
 	l.energy = guc
 	l.texture_scale = boy
 	l.position = p
 	n.add_child(l)
 	return l
+
+## Bir an parlayıp sönen ışık: patlama, darbe, büyü.
+func cakis(p: Vector2, renk: Color, guc: float, boy: float, sure := 0.3) -> void:
+	var l := isik_ekle(ust, p, renk, guc, boy)
+	var t := l.create_tween()
+	t.tween_property(l, "energy", 0.0, sure).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(l.queue_free)
 
 # --- döngü ---
 func _physics_process(delta: float) -> void:
@@ -514,6 +609,7 @@ func _boss_basla() -> void:
 	arayuz.boss_goster(boss)
 	arena.basla()
 	boss.uyan()
+	if boss.evre == 2: gorsel.evre(boss.tur, boss.merkez())
 
 func _sis_kapat() -> void:
 	_sis_govde = StaticBody2D.new()
@@ -527,6 +623,7 @@ func _sis_kapat() -> void:
 func boss_oldu(b: Boss) -> void:
 	kat_bitti = true
 	arena.bitir()
+	gorsel.evre("")
 	for d in get_tree().get_nodes_in_group("dusman"): d.vurul(9999, Vector2.ZERO, 0, false, true)
 	for m in ust.get_children():
 		if m is Mermi: m.queue_free()
@@ -893,6 +990,9 @@ func yem_birak(p: Vector2, sure: float) -> void:
 ## Oyuncudan yana patlama.
 func patlat(p: Vector2, r: float, hasar: float, yak := false, renk := Color("f7a52b")) -> void:
 	halka(p, r, renk)
+	cakis(p, renk, 2.4, r / 40.0)
+	gorsel.dalga(p, r)
+	if yak or renk == Color("f7a52b"): gorsel.leke.ekle(p, r * 0.6, Leke.YANIK)
 	parca(p, renk, 26, 0)
 	sars(4)
 	Ses.cal("sarsinti", -10)
