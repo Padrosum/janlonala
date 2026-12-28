@@ -9,12 +9,12 @@ var _kare := 0
 func _kur_boss(tur: String) -> void:
 	Oyun.dongu = 0
 	Oyun.ek = -1
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	var ek := Oyun.EK.find_custom(func(e): return e.boss == tur)
 	if ek >= 0: Oyun.eke_basla(ek)
 	else:
-		Oyun.en_derin = 15
-		Oyun.inise_basla(false, Oyun.KATLAR.find_custom(func(k): return k.boss == tur) * 2 + 1)
+		Oyun.en_derin = Oyun.KAT_SAYISI - 1
+		Oyun.inise_basla(false, Oyun.SIRA.find(Oyun.KATLAR.find_custom(func(k): return k.boss == tur)) * 2 + 1)
 	ana._kur(false)
 	ana.arayuz.kapat()
 	w = ana.dunya
@@ -42,6 +42,7 @@ func _sifirla(evre: int) -> void:
 	b.velocity = Vector2.ZERO
 	w.oyuncu.position = w.boss_alani.get_center() + Vector2(0, 50)
 	w.oyuncu.bot = Callable()
+	w.oyuncu.yenilmez = 0.0
 	Oyun.can = Oyun.can_max()
 
 func _basla(ad: String) -> void:
@@ -54,7 +55,7 @@ func _basla(ad: String) -> void:
 func _foto(ad: String, i: int) -> void:
 	if not Oyun.arg.has("foto2"): return
 	_kare += 1
-	if _kare % 36: return
+	if _kare % 24: return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s-%s-%03d.png" % [Oyun.arg.foto2, b.tur, ad, i])
 
@@ -66,8 +67,8 @@ func _dene(tur: String) -> void:
 	var o := b.ozel
 	bak("%s: hamle tanımlı" % tur, not o.hamle.is_empty())
 	for ad: String in o.hamle:
-		for evre in range(int(o.hamle[ad].get("evre", 2)), 3):
-			for kosu in 2:                                    # 0: oyuncu durur, 1: çevrede koşar
+		for evre in range(2 if Oyun.arg.has("foto2") else int(o.hamle[ad].get("evre", 2)), 3):
+			for kosu in range(1 if Oyun.arg.has("foto2") else 0, 2):                                    # 0: oyuncu durur, 1: çevrede koşar
 				_sifirla(evre)
 				if kosu: w.oyuncu.bot = func(p): return {yon = (p.position - w.boss_alani.get_center()).orthogonal().normalized(), nisan = Vector2.ZERO, eylem = ""}
 				_basla(ad)
@@ -91,8 +92,10 @@ func _dene(tur: String) -> void:
 					await get_tree().physics_frame
 					Oyun.can = Oyun.can_max()
 				if not o.temiz(): bak("%s/%s: 14 sn sonra hâlâ kalıntı var" % [tur, ad], false)
+			if Oyun.arg.has("foto2"): continue                 # çekimde yalnız hareketin kendisi
 			for an: float in [0.3, 1.0, 1.9, 3.0]:             # her anda yarıda kesilebilir
 				_sifirla(evre)
+				w.oyuncu.yenilmez = 99.0                       # burada ölçülen hasar değil; ölürse sahne yenilenir
 				_basla(ad)
 				await sn(an)
 				b.sersemle(0.5)
@@ -103,6 +106,7 @@ func _dene(tur: String) -> void:
 				var c := b.can
 				b.vurul(10, Vector2.ZERO, 0)
 				if b.can >= c: bak("%s/%s: %.1f sn'de kesildikten sonra hasar almıyor" % [tur, ad, an], false)
+	if Oyun.arg.has("foto2"): return
 	_sifirla(2)
 	var ozel_test := "res://tests/ozel_%s.gd" % tur
 	b.plan = [[99999.0, func(): pass]]

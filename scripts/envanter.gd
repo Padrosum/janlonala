@@ -49,8 +49,8 @@ func _sec(i: int, yer := "", n := 0) -> void:
 func _goz(e: Variant, boy: int, bas: Callable, bak: Callable, secili := false, bos_yazi := "") -> Button:
 	var b := Kit.yuva(e, boy, bas, bak, secili, bos_yazi)
 	if e != null and not Kit.mobil:
-		b.mouse_entered.connect(func(): if _secili() != null: _goster(e, is_same(e, _secili())))
-		b.mouse_exited.connect(func(): if _secili() != null: _goster(_secili(), true))
+		b.mouse_entered.connect(func(): if _secili() != null: _goster(e, is_same(e, _secili())), CONNECT_DEFERRED)
+		b.mouse_exited.connect(func(): if _secili() != null: _goster(_secili(), true), CONNECT_DEFERRED)
 	return b
 
 func _bak(e: Variant) -> void: if e != null: ayrinti(e, false)

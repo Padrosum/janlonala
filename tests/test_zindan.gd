@@ -10,10 +10,10 @@ func _init() -> void:
 	var dolu := 0
 	var lanetli := 0
 	var sayi := []
-	sayi.resize(16)
+	sayi.resize(18)
 	sayi.fill(0)
 	for i in 600:
-		var kat := i % 16
+		var kat := i % 18
 		var z := Zindan.uret(i * 7919 + 13, kat)
 		var ne := ""
 		if z.boss_oda < 0 or z.odalar[z.boss_oda].bag.size() != 1: ne = "boss odası"

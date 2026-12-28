@@ -8,7 +8,7 @@ var foto := ""
 func kare_bekle(n: int) -> void: for i in n: await get_tree().physics_frame
 
 func kat_kur(b: int) -> void:
-	Oyun.kat = b * 2
+	Oyun.kat = Oyun.SIRA.find(b) * 2
 	Oyun.tohum = 4242 + b
 	ana._kur(false)
 	ana.arayuz.kapat()
@@ -39,7 +39,7 @@ func meydan() -> Vector2:
 func _kos() -> void:
 	if Oyun.arg.bolgeler != "1": foto = Oyun.arg.bolgeler
 	Oyun.yeni_oyun(1, "D", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.inise_basla()
 	bak("başta hiçbir yaratık bilinmiyor", Defter.gorulenler().is_empty())
 	for b in 8:
@@ -165,6 +165,29 @@ func _kos() -> void:
 				k.t = 20 * Bolge.IZGARA_SURE + 2.3 - g.faz
 				Oyun.can = 90
 				await cek(b, w._p(g.h[0]) + Vector2(-40, 10))
+			Bolge.VADI:
+				o.position = meydan()
+				o.yenilmez = 99
+				var d := w.dusman_ekle("galla", o.position + Vector2(70, 0), false)
+				d.uyandir()
+				d.donuk = 99
+				k._kemik_t = 0.01
+				await kare_bekle(140)
+				var l := get_tree().get_nodes_in_group("atiltas")
+				bak("yağan taş yerde kalır", not l.is_empty())
+				for x in l: x.free()
+				for i in 12: w.tas_birak(o.position + Vector2.from_angle(TAU * i / 12) * 60)
+				bak("yerde en çok %d taş" % Dunya.TAS_EN_COK, get_tree().get_nodes_in_group("atiltas").size() <= Dunya.TAS_EN_COK)
+				for x in get_tree().get_nodes_in_group("atiltas"): x.free()
+				w.tas_birak(o.position + Vector2(16, 0))
+				o.bakis = Vector2.RIGHT
+				k._kemik_t = 99
+				var c := d.can
+				get_tree().get_nodes_in_group("atiltas")[0].kiril()
+				await kare_bekle(30)
+				bak("vurulan taş düşmana uçar", c - d.can >= Bolge.dusman_hasari(26) - 0.1)
+				d.free()
+				await cek(b, meydan())
 			Bolge.KARANLIK:
 				o.position = k.isiklar[0]
 				bak("ışıkta hızlı dolar", k.dayan_hizi() > 1)
@@ -192,7 +215,7 @@ func _kos() -> void:
 	# --- defter: her tür tam bir kez, görünce açılır, sayaç kayda gider
 	var hepsi := []
 	for x in Defter.bolge_turleri(): hepsi += x
-	bak("27 tür, her biri bir kez", hepsi.size() == Dusman.TUR.size() and Dusman.TUR.keys().all(func(t): return t in hepsi and Defter.bilgi(t).size() == 3))
+	bak("30 tür, her biri bir kez", hepsi.size() == Dusman.TUR.size() and Dusman.TUR.keys().all(func(t): return t in hepsi and Defter.bilgi(t).size() == 3))
 	Oyun.tanidik = []
 	Oyun.oldurulen = {}
 	Oyun.kat = 0

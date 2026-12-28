@@ -20,6 +20,8 @@ const PARCA := [
 	"Before her husband could sacrifice their son, the woman hid him and gave her husband a baby made of stone in the child's place. The father sacrificed to Baal the stone he believed to be his own son, and wished for abundance.",
 	"I do not understand what you see in them, they are animals made of earth who aspire to reach the stars!",
 	"After the war Lucifer was banished from the heavens and cast into shadow. There he founded Janlonala, the place known as hell.",
+	"One night he set the statue of Baal on fire. Everyone who heard of it ran there, fell to their knees and began to weep.",
+	"Some of them began to stone the Boy, and the first among these was his own father.",
 ]
 
 static func bolum_acik(metin: String, okunan: Array) -> bool: return okunan.any(func(i): return i < PARCA.size() and Dil.c(PARCA[i]) in metin)

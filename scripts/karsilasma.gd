@@ -31,6 +31,7 @@ const IZ := [
 	"The first lesson is to forget your name.\nI wrote mine here. I cannot read it any more.", "The teacher praised me today.\nI must be gone before tomorrow.",
 	"The drums are loud so that we will not hear.\nI heard.", "He asked one child for a year of rain.\nWe had rain for many years.",
 	"Something down there is learning to stand.", "If you can read this, you still breathe.\nThat is what he is waiting for.",
+	"I threw one too. A small one.\nI tell myself it missed.", "He asks everyone who comes down whether they have seen his son.\nSay no.",
 ]
 const YON := ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"]
 

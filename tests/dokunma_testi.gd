@@ -24,7 +24,7 @@ func surukle(i: int, p: Vector2) -> void:
 func _kos() -> void:
 	var ar = ana.arayuz
 	Oyun.yeni_oyun(1, "Dokunma", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.silahlar[1] = Esya.silah("mizrak")
 	Oyun.etkin = Esya.tilsim("a_sifa")
 	Oyun.hesapla()

@@ -7,13 +7,14 @@ const BILGI := {
 	yabanci = ["Talk to Michael", 4, 28], semyaza = ["Semyaza's anvil", 4, 48], agac = ["The Forbidden Tree", 1, 64], ayna = ["Look in the mirror", 1, 24],
 	sandik = ["Open the chest", 2, 24], depo = ["Your chest", 2, 32], ganimet = ["Take", 1, 32], kalinti = ["Reclaim your souls", 4, 16], testi = ["", 2, 16],
 	lanetli = ["Look at the chained chest", 2, 28], tutsak = ["Break the lock", 4, 28], sakin = ["", 4, 28], iz = ["Read the trace", 2, 24],
-	kup = ["", 2, 20], barikat = ["", 2, 20], devrik = ["", 2, 20], halat = ["", 2, 20], catlak = ["", 1, 32],
+	kup = ["", 2, 20], barikat = ["", 2, 20], devrik = ["", 2, 20], halat = ["", 2, 20], catlak = ["", 1, 32], atiltas = ["", 2, 20],
 }
-const KIRILAN := ["testi", "kup", "barikat", "devrik", "halat", "catlak"]
+const KIRILAN := ["testi", "kup", "barikat", "devrik", "halat", "catlak", "atiltas"]
 ## İlk kez yaklaşınca çıkan ipucu.
 const TANIT := {
 	kup = "Oil jar: strike it and step back. The fire burns them too.", devrik = "The column is cracked. Strike it and it falls away from you.",
 	halat = "This rope holds the chandelier. Cut it when they stand beneath.", barikat = "The barricade stops arrows, and breaks under a blow.", catlak = "This wall is cracked. Strike it.",
+	atiltas = "The stones stay where they fall. Strike one and it flies at them.",
 }
 const SOGUK := Color(0.45, 0.5, 0.7)      # sönük ocak
 var dunya: Dunya
@@ -99,6 +100,9 @@ func kiril() -> void:
 		dunya.gizli_ac.call_deferred()
 		queue_free()
 		return
+	if tur == "atiltas":
+		_firla()
+		return
 	s.frame = 1
 	_hopla(0.5)
 	z_index = -1
@@ -121,6 +125,18 @@ func kiril() -> void:
 	elif z < 0.55 and Oyun.testi < Oyun.testi_max():
 		Oyun.testi += 1
 		dunya.sayi(global_position, Dil.c("+1 FLASK"), Color("f7a52b"))
+
+## Yerdeki taş, bakılan yöndeki en yakın düşmana uçar; değdiğinin gardını sarsar.
+func _firla() -> void:
+	var o := dunya.oyuncu
+	var h := dunya.nisan_hedefi(global_position + Vector2(0, -8), o.bakis, 210.0)
+	var yon := (h.merkez() - global_position - Vector2(0, -8)).normalized() if h else o.bakis.normalized()
+	var m := dunya.mermi(global_position + Vector2(0, -8), yon * 290.0, 0, "tas", true)
+	m.omur = 1.2
+	m.vurus = dunya.tas_vurdu                      # nesne hemen silinir, isabet dünyada kalmalı
+	Ses.cal("agir", -9)
+	dunya.parca(global_position + Vector2(0, -5), Color("9a97a3"), 6, 0)
+	queue_free()
 
 ## Sütun, vuranın karşı yönüne devrilir.
 func _devril() -> void:

@@ -26,7 +26,7 @@ func _dusman(p: Vector2) -> Dusman:
 
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "D", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.inise_basla()
 	var im: Texture2D = load("res://assets/sprites/esya.png")
 	bak("eşya resmi listeyle aynı boyda", im.get_width() == Doseme.SUTUN * 32 and im.get_height() == ceili(Doseme.AD.size() / float(Doseme.SUTUN)) * 40)
@@ -53,7 +53,7 @@ func _kos() -> void:
 	# sütun: vuranın karşısına devrilir, yeri açılır; arkadaki zarar görmez
 	var yer := {}
 	for k in 30:
-		await _kur(k % 16, 900 + k)
+		await _kur(k % Oyun.KAT_SAYISI, 900 + k)
 		for t in ["devrik", "barikat", "halat"]:
 			if not yer.has(t) and _kirilan(t):
 				yer[t] = true

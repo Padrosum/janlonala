@@ -171,6 +171,7 @@ func _normal(g: Dictionary, delta: float) -> void:
 	if _tuket("ic"):
 		if Oyun.testi > 0:
 			Oyun.testi -= 1
+			dunya.boss_testi += 1
 			Ses.cal("ic")
 			_gec(D.IC)
 		else: Ses.cal("red")
@@ -428,6 +429,7 @@ func hasar_al(miktar: float, kaynak: Vector2, itme := 130.0) -> bool:
 		return false
 	miktar *= 1.0 - Oyun.zirh()
 	Oyun.can -= miktar
+	dunya.boss_yara += 1
 	itilme = (merkez() - kaynak).normalized() * itme
 	parla(Color("ff4030"), 0.2)
 	var it := (merkez() - kaynak).normalized()

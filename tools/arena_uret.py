@@ -209,7 +209,38 @@ def lucifer():
             x, y = cx+s*r.randint(58, 130), r.randrange(24, 220); a = r.random()*3; t.cizgi(x, y, x+math.cos(a)*6, y+math.sin(a)*4, h('5a5470')); t.px(x, y, h('c8c4d8'))
     kaydet('zemin_lucifer', t)
 
+def baba():
+    """Yakılmış tapınağın avlusu: çatlak levhalar, kül ve ortada boş kalmış bir çember; çevresi taş dolu."""
+    r = random.Random(9); p = ramp('27221e', '37312b', '4a423a', '615749'); t = Tuval(W, H); levha(t, r, p, 24)
+    d = uzak(168, 128, 1.15)
+    for _ in range(26): catlak(t, r, r.randrange(W), r.randrange(H), r.randint(18, 60), h('171310'), p[3])
+    leke(t, r, 168, 44, 1500, 40, [h('15110f'), h('1d1714'), h('28201b')])     # heykelin külü
+    for _ in range(90):
+        a = r.random()*math.pi; u = r.uniform(18, 62); t.px(168+math.cos(a)*u*1.4, 36+math.sin(a)*u, ATES[r.choice([0, 0, 1])])
+    leke(t, r, 168, 132, 260, 12, [KIZIL[0], KIZIL[0], KIZIL[1]])
+    for _ in range(420):                                                   # atılmış taşlar: çocuğun durduğu yer boş
+        x, y = r.randrange(6, W-6), r.randrange(30, H-6); u = d[y, x]
+        if u < 46 or r.random() > (1.15-abs(u-72)/70): continue
+        b = r.choice([1, 1, 2, 2, 3]); t.dik(x-1, y+b, b*2+1, 1, h('14110f')); t.elips(x, y, b+.6, b*.8+.4, p); t.px(x-1, y-1, h('7a6f60'))
+    for i in range(70):                                                    # kaçanların ayak izleri
+        a = r.random()*math.tau; u = r.uniform(85, 150); x, y = 168+math.cos(a)*u, 128+math.sin(a)*u*.8; t.dik(x, y, 2, 3, p[0]); t.dik(x+4, y+2, 2, 3, p[0])
+    kaydet('zemin_baba', t)
+
 # ---------- dekor: alt kenar yere oturur ----------
+def yanmis_heykel():
+    """Baal'in yakılmış heykeli: gövde ayakta, baş ve bir kol kopmuş, içi kor."""
+    IS = ramp('121413', '272a27', '474636', '7d7048'); t = Tuval(84, 84)
+    t.cokgen([(8, 80), (12, 70), (72, 70), (76, 80)], TAS); t.dik(8, 78, 68, 4, TAS[1]); t.dik(12, 69, 60, 2, TAS[3])
+    t.cokgen([(22, 70), (24, 40), (30, 26), (54, 24), (60, 38), (62, 70)], IS)
+    t.elips(42, 56, 13, 12, [h('0d0808')]*4); t.elips(42, 59, 10, 8, [ATES[0]]*4); t.elips(42, 62, 7, 5, [ATES[1]]*4); t.elips(42, 64, 4, 3, [ATES[2]]*4)
+    for x in (34, 40, 46): t.dik(x, 44, 2, 24, IS[1])
+    t.cizgi(26, 36, 14, 46, IS[2], 8); t.cizgi(14, 46, 12, 58, IS[1], 7); t.cokgen([(54, 26), (66, 30), (64, 40), (57, 38)], IS)            # sağ kolun yalnız omzu
+    for x, y in ((66, 33), (65, 37), (62, 40)): t.px(x, y, ATES[2])
+    t.cokgen([(32, 26), (34, 12), (39, 17), (44, 9), (48, 18), (52, 14), (53, 25)], IS)                                                    # kırık boyun
+    t.cizgi(33, 24, 40, 42, CIZGI, 2); t.cizgi(40, 42, 32, 60, CIZGI); t.cizgi(52, 28, 48, 42, CIZGI)
+    for x, y in ((36, 32), (39, 40), (36, 50), (51, 32), (49, 40)): t.px(x, y, ATES[1]); t.px(x+1, y, ATES[2])
+    t.cizgi(66, 72, 80, 66, KEMIK[1], 4); t.cizgi(80, 66, 82, 58, KEMIK[2], 2)                                                              # yere düşmüş boynuz
+    t.cizgile(); kaydet('yanmis_heykel', t)
 def dekor():
     r = random.Random(11); KB = ramp('2a1a16', '452c20', '66452e', '8a6442')
     t = Tuval(128, 120)                                                    # Yasak Ağaç
@@ -261,4 +292,4 @@ def dekor():
 
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
-    for f in (fisilti, kayin, canavar, nephilim, kule, azazel, baal, lucifer, dekor): f()
+    for f in (fisilti, kayin, canavar, nephilim, kule, azazel, baal, lucifer, baba, dekor, yanmis_heykel): f()

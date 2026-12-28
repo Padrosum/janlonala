@@ -14,6 +14,8 @@ var _t := 0.0
 var _deger := {}
 var _koken_d := {}
 var _koken_y: Label
+var _kilit: Label             # kilitli seçeneğin nasıl açıldığı
+var _tamam: Button
 
 func kur(y: int, ayna_: bool, tasi_ := false) -> Yaratici:
 	yuva_no = y
@@ -66,6 +68,9 @@ func kur_ekran() -> void:
 	p.add_child(Kit.dugme(Dil.c("Random"), func():
 		g = Gorunus.rastgele()
 		tazele(), 430))
+	_kilit = Kit.etiket("", 23, Kit.SOLUK, true, 430)
+	_kilit.custom_minimum_size.y = 60
+	p.add_child(_kilit)
 	koy(Kit.cerceve(p), Vector2(400, 126) if m else Vector2(460, 150))
 	# köken
 	if not ayna:
@@ -87,6 +92,7 @@ func kur_ekran() -> void:
 		koy(Kit.cerceve(k), Vector2(908, 126) if m else Vector2(950, 116))
 	var alt := Kit.kutu(false, 14)
 	var tamam := Kit.dugme(Dil.c("Save") if ayna else Dil.c("Awaken"), bitir, 250)
+	_tamam = tamam
 	alt.add_child(tamam)
 	alt.add_child(Kit.dugme(Dil.c("Cancel"), geri, 190))
 	koy(alt, Vector2(908, 36) if m else Vector2(460, 714))
@@ -106,9 +112,20 @@ func degis(parca: String, yon: int) -> void:
 
 func tazele() -> void:
 	_doku.atlas = Gorunus.doku(g)
+	var kilitli: Array = []
 	for p: String in _deger:
 		_deger[p].text = Gorunus.ad(p, g[p])
-		if p != "bas": _deger[p].add_theme_color_override("font_color", Color(Gorunus.RENK[p][g[p]][-1]))
+		if not Basarim.acik_mi(p, g[p]):
+			_deger[p].add_theme_color_override("font_color", Color("6d6a7a"))
+			var b := Basarim.bul(Basarim.kilit(p, g[p]))
+			kilitli.append(Dil.c("Locked: %s") % Dil.c(b.alt))
+		elif p == "bas": _deger[p].add_theme_color_override("font_color", Kit.KEMIK)
+		else: _deger[p].add_theme_color_override("font_color", Color(Gorunus.RENK[p][g[p]][-1]))
+	_kilit_goster(kilitli)
+
+func _kilit_goster(l: Array) -> void:
+	_kilit.text = l[0] if l else ""
+	_tamam.disabled = not l.is_empty()
 
 func koken_sec(ad: String) -> void:
 	if ayna: return

@@ -9,6 +9,7 @@ var _gecis := false
 var duello: Duello
 var isilti := ShaderMaterial.new()
 var _zaferden := false            # Yokluk'a Lucifer devrilince gelindi
+var _sonsuz_eski := 0             # inişten önceki rekor
 var _yavas := 0.0                 # kare hızının düşük kaldığı süre
 
 func _ready() -> void:
@@ -42,6 +43,8 @@ func _ready() -> void:
 	if Oyun.arg.has("karsilasma"): add_child(load("res://tests/karsilasma.gd").new())
 	if Oyun.arg.has("duello"): add_child(load("res://tests/duello.gd").new())
 	if Oyun.arg.has("ozel"): add_child(load("res://tests/ozel.gd").new())
+	if Oyun.arg.has("ek"): add_child(load("res://tests/ek.gd").new())
+	if Oyun.arg.has("sonsuz"): add_child(load("res://tests/sonsuz.gd").new())
 	if Oyun.arg.has("bekci"): add_child(load("res://tests/bekci.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
 	if Oyun.arg.has("isik"): add_child(load("res://tests/isik.gd").new())
@@ -82,6 +85,7 @@ func ana_menu() -> void:
 	Oyun.yuklu = false
 	Oyun.iniste = false
 	Oyun.gecit = false
+	Oyun.sonsuz = false
 	Oyun.ek = -1
 	if dunya:
 		gorunum.remove_child(dunya)
@@ -131,7 +135,7 @@ func _kur(esik: bool) -> void:
 	Ses.muzik("muzik_esik" if esik else "muzik_boss" if Oyun.duello else Oyun.kat_bilgi().muzik)
 	if Oyun.duello: return
 	if not esik:
-		arayuz.duyuru(Dil.c(Oyun.kat_bilgi().ad), Color("e8d5a8"), 2.6, Dil.c(Oyun.kat_bilgi().alt) if Oyun.ek >= 0 else (Dil.c("Boss Gauntlet   ·   %d / 8") % Oyun.gecit_boss(true)) if Oyun.gecit else Dil.c("Floor %d%s   ·   %s") % [Oyun.kat + 1, Dil.c("   ·   New Game+%d") % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
+		arayuz.duyuru(Dil.c(Oyun.kat_bilgi().ad), Color("e8d5a8"), 2.6, Dil.c(Oyun.kat_bilgi().alt) if Oyun.ek >= 0 else (Dil.c("Boss Gauntlet   ·   %d / 9") % Oyun.gecit_boss(true)) if Oyun.gecit else Dil.c("Floor %d%s   ·   %s") % [Oyun.kat + 1, Dil.c("   ·   New Game+%d") % Oyun.dongu if Oyun.dongu else "", Oyun.kat_alt()])
 		Oyun.kata_ulas(Oyun.kat)
 	Oyun.kaydet()
 	if not esik and not Oyun.gecit and Oyun.parca_no() not in Oyun.okunan: arayuz.ekran_ac(Lore.new())
@@ -149,6 +153,9 @@ func esige_don() -> void:
 	Ses.cal("ocak")
 	var b: bool = dunya.kat_bitti
 	_gec(func():
+		if Oyun.sonsuz:
+			_sonsuz_sonu(false)
+			return
 		Oyun.esige_don(b)
 		_kur(true), Color("f0e4c3"))
 
@@ -178,6 +185,21 @@ func gecide_basla() -> void:
 		Oyun.gecide_basla()
 		_kur(false))
 
+func sonsuza_basla() -> void:
+	Ses.cal("kapi")
+	_sonsuz_eski = Oyun.sonsuz_en
+	_gec(func():
+		Oyun.sonsuza_basla()
+		_kur(false))
+
+## Sonsuz İniş bitti: ölünce aşağıda toplananın yarısı, çıkıştan dönünce hepsi kalır.
+func _sonsuz_sonu(oldu_: bool) -> void:
+	var derin := Oyun.kat + 1
+	if oldu_: Oyun.oldu()
+	else: Oyun.esige_don(false)
+	_kur(true)
+	arayuz.sonsuz_paneli(derin, derin > _sonsuz_eski, oldu_)
+
 func eke_basla(i: int) -> void:
 	Ses.cal("kapi")
 	_gec(func():
@@ -204,7 +226,7 @@ func _gecit_sonu(boss: int) -> void:
 func sonraki_kat() -> void:
 	Ses.cal("kapi")
 	if Oyun.ek >= 0: _gec(func(): _ek_sonu(true), Color("f0e4c3"))
-	elif Oyun.gecit and Oyun.son_kat(): _gec(func(): _gecit_sonu(8), Color("f0e4c3"))
+	elif Oyun.gecit and Oyun.son_kat(): _gec(func(): _gecit_sonu(Oyun.KATLAR.size()), Color("f0e4c3"))
 	elif Oyun.gecit:
 		_gec(func():
 			Oyun.kat += 2
@@ -233,7 +255,7 @@ func sonraki_kat() -> void:
 func oldu() -> void:
 	var kayip := 0 if Oyun.gecit else Oyun.ruh
 	await get_tree().create_timer(0.9, true, false, true).timeout
-	arayuz.duyuru(Dil.c("YOU DIED"), Color("b02a2a"), 3.2, Dil.c("%d souls remain on floor %d") % [kayip, Oyun.kat + 1] if kayip else "")
+	arayuz.duyuru(Dil.c("YOU DIED"), Color("b02a2a"), 3.2, Dil.c("Endless Descent   ·   floor %d") % (Oyun.kat + 1) if Oyun.sonsuz else Dil.c("%d souls remain on floor %d") % [kayip, Oyun.kat + 1] if kayip else "")
 	await get_tree().create_timer(3.0, true, false, true).timeout
 	vazgec()
 
@@ -241,6 +263,7 @@ func vazgec() -> void:
 	_gec(func():
 		if Oyun.ek >= 0: _ek_sonu(dunya.kat_bitti)
 		elif Oyun.gecit: _gecit_sonu(Oyun.gecit_boss(dunya.kat_bitti))
+		elif Oyun.sonsuz: _sonsuz_sonu(true)
 		else:
 			Oyun.oldu()
 			_kur(true))

@@ -53,6 +53,9 @@ const HIKAYE := {
 	yigin = "Those who fell by the river held on to one another. They still do.",
 	yansi = "Azazel told it to become itself. It could not remember which one that was.",
 	davulcu = "They beat the drums so that no one would hear the children. He is still beating.",
+	taslayan = "They ran to the burning statue and wept. Then someone put a stone in their hands.",
+	tasbebek = "It was given to the fire in a child's place. No one ever asked it.",
+	putparca = "What was left of the statue after a son's fire. It still asks for children, more quietly.",
 	kanat = "One of its wings stayed in the heavens. It vanishes to look for it.",
 }
 var _geri: Callable

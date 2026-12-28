@@ -9,11 +9,12 @@ const TON := [
 	[Color(0.84, 1.0, 1.1), Color(1.0, 1.04, 0.98)], [Color(1.0, 0.86, 1.02), Color(1.1, 0.98, 0.9)],
 	[Color(0.98, 0.82, 1.08), Color(1.1, 0.95, 0.94)], [Color(0.86, 0.86, 1.16), Color(1.05, 0.97, 1.06)],
 	[Color(0.88, 1.0, 1.0), Color(1.12, 1.02, 0.84)], [Color(0.82, 0.9, 1.18), Color(1.0, 1.02, 1.08)],
+	[Color(1.0, 0.94, 0.98), Color(1.1, 1.02, 0.92)],
 ]
-const ISLAK := [0.35, 0.0, 0.7, 0.3, 0.7, 0.3, 0.2, 0.6]
+const ISLAK := [0.35, 0.0, 0.7, 0.3, 0.7, 0.3, 0.2, 0.6, 0.0]
 const HUZME := {Bolge.OT: ["d8e88a", 0.17], Bolge.SIS: ["a8d0c8", 0.13]}
 ## Boss ikinci evreye geçince dünyanın kaydığı renk.
-const EVRE := {fisilti = "ff80c0", kayin = "ff7030", canavar = "ff5040", nephilim = "ff4848", kule = "ff3060", azazel = "d060ff", baal = "ff8020", lucifer = "6078ff", nefes = "ff4050", semyaza = "90a8ff", tufan = "40a0d0", yokluk = "e0e0ff"}
+const EVRE := {fisilti = "ff80c0", kayin = "ff7030", canavar = "ff5040", nephilim = "ff4848", kule = "ff3060", azazel = "d060ff", baal = "ff8020", baba = "ff5a30", lucifer = "6078ff", nefes = "ff4050", semyaza = "90a8ff", tufan = "40a0d0", yokluk = "e0e0ff"}
 
 var dunya: Dunya
 var no := -1                       # Bolge sırası; eşikte ve düello arenasında -1

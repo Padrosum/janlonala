@@ -65,6 +65,12 @@ func _arena(w: Dunya, b: Boss) -> void:
 			o.position = yer.call(Vector2i(15, 3))
 			await sn(0.2)
 			bak("yanan ızgara yaralar, sönük olan yaralamaz", c1 < Oyun.can_max() and is_equal_approx(Oyun.can, Oyun.can_max()))
+		"baba":
+			a._moloz = 0.05
+			await sn(0.2)
+			var yagan: Array = w.alt.get_children().filter(func(m): return m is Tehlike and m.tas)
+			await sn(1.6)
+			bak("kalabalık taş yağdırır, taş yerde kalır", yagan.size() >= 2 and not get_tree().get_nodes_in_group("atiltas").is_empty())
 		"lucifer":
 			b.evre = 2
 			await sn(3.4)
@@ -79,7 +85,7 @@ func _arena(w: Dunya, b: Boss) -> void:
 
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "Boss", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.inise_basla()
 	ana.arayuz.kapat()
 	ana._kur(false)
@@ -89,7 +95,7 @@ func _kos() -> void:
 		var w: Dunya = ana.dunya
 		if i % 2 == 0:
 			var bk: Array = w.z.dusmanlar.filter(func(x): return x.get("bekci", false))
-			bak("%d. kat bosssuz, bekçi %s, bölge %s" % [i + 1, bk[0].tur, Oyun.kat_bilgi().ad], w.boss == null and bul("merdiven") == null and w.z.dusmanlar.all(func(x): return x.tur in Zindan.HAVUZ[i / 2] + [Zindan.ELIT[i / 2]]))
+			bak("%d. kat bosssuz, bekçi %s, bölge %s" % [i + 1, bk[0].tur, Oyun.kat_bilgi().ad], w.boss == null and bul("merdiven") == null and w.z.dusmanlar.all(func(x): return x.tur in Zindan.HAVUZ[Oyun.SIRA[i / 2]] + [Zindan.ELIT[Oyun.SIRA[i / 2]]]))
 			for x in get_tree().get_nodes_in_group("dusman"):
 				if x.elit and w.boss_alani.has_point(x.position): x.vurul(99999, Vector2.ZERO, 0)
 			await sn(0.8)
@@ -146,8 +152,8 @@ func _kos() -> void:
 		bak("%s devrildi, ganimeti %s" % [gorulen[-1], ozel], ozel in g)
 		bul("merdiven").kullan()
 		await sn(1.7)
-	bak("ilk oyun sırası mitin sırası", gorulen == Oyun.KATLAR.map(func(k): return k.boss))
-	bak("zafer: Yeni Oyun+1, kat kaydı sıfırlandı", ana.dunya.esik and Oyun.dongu == 1 and Oyun.en_derin == 0 and Oyun.yenilen.size() == 8)
+	bak("ilk oyun sırası mitin sırası", gorulen == Oyun.SIRA.map(func(k): return Oyun.KATLAR[k].boss))
+	bak("zafer: Yeni Oyun+1, kat kaydı sıfırlandı", ana.dunya.esik and Oyun.dongu == 1 and Oyun.en_derin == 0 and Oyun.yenilen.size() == 9)
 	var d: Button = ana.arayuz.panel.find_children("*", "Button", true, false)[0]
 	bak("panelde Yeni Oyun+ düğmesi", d.text.begins_with("New Game+1"))
 	d.pressed.emit()
@@ -158,16 +164,16 @@ func _kos() -> void:
 	bak("Yeni Oyun+ başladı", Oyun.iniste and Oyun.kat == 0 and ana.dunya.z.bolge == Oyun.sira[0])
 	var s1 := Oyun.sira.duplicate()
 	s1.sort()
-	bak("sıra karışık, her boss bir kez", Oyun.sira != range(8) and s1 == range(8))
+	bak("sıra karışık, her boss bir kez", Oyun.sira != Oyun.SIRA and s1 == range(9))
 	var ilk := {}
 	for i in 200:
 		Oyun._sirala()
 		ilk[Oyun.sira[0]] = true
-	bak("ilk kata her boss gelebiliyor", ilk.size() == 8)
+	bak("ilk kata her boss gelebiliyor", ilk.size() == 9)
 	var s2 := Oyun.sira.duplicate()
 	Oyun.devam = {kat = 5, ilkeler = [], dirildi = false}
 	Oyun.kaydet()
-	Oyun.sira = range(8)
+	Oyun.sira = Oyun.SIRA.duplicate()
 	bak("karışık sıra ve devam kayıttan döndü", Oyun.yukle(1) and Oyun.sira == s2 and Oyun.devam.kat == 5 and Oyun.dongu == 1)
 	Oyun.inise_basla(true)
 	bak("devam edince sıra değişmedi", Oyun.sira == s2 and Oyun.kat == 5)

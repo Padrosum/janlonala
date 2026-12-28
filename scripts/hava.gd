@@ -27,7 +27,7 @@ func _process(d: float) -> void:
 		if is_instance_valid(l) and l.titrek and randf() < d * 3.0 * pay * minf(l.guc, 1.2): _ekle(KOR, l.global_position + Vector2(randf_range(-3, 3), 0), Vector2(randf_range(-7, 7), randf_range(-34, -18)), randf_range(0.6, 1.5))
 	if randf() < d * 9.0 * pay: _ekle(TOZ, _yer(a), Vector2(randf_range(-4, 4), randf_range(-3, 3)), randf_range(4, 8))
 	if gorsel.no == Bolge.OT and randf() < d * 2.2 * pay: _ekle(BOCEK, _yer(a), Vector2.from_angle(randf() * TAU) * 9, randf_range(6, 11))
-	if gorsel.no == Bolge.IZGARA and randf() < d * 9.0 * pay: _ekle(KUL, _yer(a), Vector2(randf_range(3, 10), randf_range(6, 14)), randf_range(3, 6))
+	if gorsel.no in [Bolge.IZGARA, Bolge.VADI] and randf() < d * 9.0 * pay: _ekle(KUL, _yer(a), Vector2(randf_range(3, 10), randf_range(6, 14)), randf_range(3, 6))
 	var ruz := gorsel.dunya.kural.ruzgar() * 46.0 if gorsel.dunya.kural else Vector2.ZERO
 	var b := 0
 	for i in range(tane.size() - 1, -1, -1):

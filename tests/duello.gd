@@ -87,7 +87,7 @@ func _haritalar() -> void:
 
 ## Su yürüyeni durdurur, oku geçirir.
 func _su() -> void:
-	Oyun.duelloya_gir("yay", Oyun.KATLAR.size() + 1, 1)
+	Oyun.duelloya_gir("yay", Oyun.DUELLO_ARENA + 1, 1)
 	ana.arayuz.kapat()
 	ana._kur(false)
 	var w: Dunya = ana.dunya

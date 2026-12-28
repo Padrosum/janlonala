@@ -23,6 +23,8 @@ var _bildiri: Array[Dictionary] = []
 var _soz := {}
 var _can_iz := 100.0          # yavaş inen sarı can izi
 var _boss_iz := 1.0
+var ikiz: Boss
+var _ikiz_iz := 1.0
 var _ruh_g := 0.0
 var _flas := 0.0
 var _dayan_uyari := 0.0
@@ -48,6 +50,9 @@ func _ready() -> void:
 	perde.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	perde.z_index = 20
 	add_child(perde)
+	Oyun.basarim_acildi.connect(func(ad: String):
+		bildir(Dil.c("Deed: %s   ·   new look at the mirror") % Dil.c(ad), Color("f3cf72"), 3.5)
+		Ses.cal("zafer", -14))
 
 func _boyut() -> void:
 	W = get_viewport().get_visible_rect().size.x
@@ -71,9 +76,11 @@ func karart(a: float, sure: float, renk: Color) -> void:
 	t.tween_property(perde, "color:a", a, sure)
 	await t.finished
 
-func boss_goster(b: Boss) -> void:
+func boss_goster(b: Boss, ikinci: Boss = null) -> void:
 	boss = b
+	ikiz = ikinci
 	_boss_iz = 1.0
+	_ikiz_iz = 1.0
 
 func duyuru(yazi: String, renk: Color, sure: float, alt := "") -> void:
 	_duyuru = {yazi = yazi, renk = renk, sure = sure, t = 0.0, alt = alt}
@@ -95,6 +102,7 @@ func _process(d: float) -> void:
 	if not is_instance_valid(dunya): return
 	_can_iz = Oyun.can if Oyun.can > _can_iz else move_toward(_can_iz, Oyun.can, 35 * d)
 	if is_instance_valid(boss): _boss_iz = move_toward(_boss_iz, boss.can / boss.can_en, 0.18 * d)
+	if is_instance_valid(ikiz): _ikiz_iz = move_toward(_ikiz_iz, ikiz.can / ikiz.can_en, 0.18 * d)
 	_ruh_g = lerpf(_ruh_g, Oyun.ruh, 1.0 - exp(-8 * d)) if absf(_ruh_g - Oyun.ruh) > 0.6 else float(Oyun.ruh)
 	_flas = maxf(0, _flas - d * 3)
 	_dayan_uyari = maxf(0, _dayan_uyari - d)
@@ -190,8 +198,16 @@ func _ciz() -> void:
 		var bs := sol + 66 + maxf(Oyun.can_max(), Oyun.dayan_max()) * u            # telefonda: can çubuğu ile çanta düğmesi arası
 		var bg := minf(520, harita_sol() - 215 - bs)
 		var bo := (bs + harita_sol() - 215) / 2
-		_yazi(Vector2(bo if Kit.mobil else orta, 46 if Kit.mobil else 712), Dil.c(boss.b.ad), 26 if Kit.mobil else 33, KEMIK, true)
-		_cubuk(Rect2(bo - bg / 2, 62, bg, 16) if Kit.mobil else Rect2(320, 728, 800, 16), boss.can / boss.can_en, _boss_iz, Color("b02a30"))
+		if is_instance_valid(ikiz):                                                  # iki boss: çubuklar yan yana, adlar kısa
+			for k in 2:
+				var x: Boss = [boss, ikiz][k]
+				var g := bg / 2 - 12 if Kit.mobil else 385.0
+				var r := Rect2(bo - bg / 2 + k * (g + 24), 62, g, 14) if Kit.mobil else Rect2(320 + k * (g + 30), 728, g, 14)
+				_yazi(Vector2(r.get_center().x, r.position.y - 16), Dil.c(Kitap.VARLIK[x.tur][0]), 24 if Kit.mobil else 30, KEMIK, true)
+				_cubuk(r, x.can / x.can_en, [_boss_iz, _ikiz_iz][k], Color("b02a30"))
+		else:
+			_yazi(Vector2(bo if Kit.mobil else orta, 46 if Kit.mobil else 712), Dil.c(boss.b.ad), 26 if Kit.mobil else 33, KEMIK, true)
+			_cubuk(Rect2(bo - bg / 2, 62, bg, 16) if Kit.mobil else Rect2(320, 728, 800, 16), boss.can / boss.can_en, _boss_iz, Color("b02a30"))
 	if not panel and not dunya.oyuncu.oldu and (not Kit.mobil or dokunma.kumanda):
 		var n := dunya.yakin_nesne()
 		if n: _yazi(Vector2(orta, 640), "[%s]  %s" % ["E" if dunya.oyuncu.fareyle else "E / A", n.ipucu()], 36, KEMIK, true)
@@ -252,7 +268,7 @@ func _harita() -> void:
 	elif not z.gizli.is_empty() and dunya.iz_okundu and "haritaci" in Oyun.kurtarilan: cizim.draw_rect(Rect2(bas + Vector2(z.gizli.alan.position) * o, Vector2(z.gizli.alan.size) * o), Color("f3cf72"), false, 2)
 	# çıkış (yukarı, açık) ve iniş (aşağı, turuncu); kat bitince büyür ve yanıp söner
 	if Oyun.gecit and Oyun.ek < 0:
-		_yazi(Vector2(sag - 130, bas.y + z.y * o + 36), "%d / 8   %s" % [Oyun.gecit_boss(true), Oyun.sure_yaz(Oyun.gecit_sure)], 30, Kit.ALTIN, true)
+		_yazi(Vector2(sag - 130, bas.y + z.y * o + 36), "%d / 9   %s" % [Oyun.gecit_boss(true), Oyun.sure_yaz(Oyun.gecit_sure)], 30, Kit.ALTIN, true)
 	var vurgu := dunya.kat_bitti and not Oyun.gecit
 	var r := (7.0 + 1.5 * sin(Time.get_ticks_msec() * 0.006)) if vurgu else 6.0
 	for n in get_tree().get_nodes_in_group("etkilesim"):
@@ -325,11 +341,13 @@ func duraklat_paneli() -> void:
 		panel_ac(Dil.c("DUEL"), Dil.c("The fight does not stop while this is open."), [{ad = Dil.c("Resume"), sec = func(): pass}, {ad = Dil.c("Settings"), sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))},
 			{ad = Dil.c("How to play"), sec = func(): yardim(duraklat_paneli)}, {ad = Dil.c("Leave the duel"), sec = ana.duellodan_cik}])
 		return
-	var s: Array = [{ad = Dil.c("Resume"), sec = func(): pass}, {ad = Dil.c("Bag"), sec = func(): ekran_ac(Envanter.new())}, {ad = Dil.c("Book"), sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))},
+	var s: Array = [{ad = Dil.c("Resume"), sec = func(): pass}, {ad = Dil.c("Bag"), sec = func(): ekran_ac(Envanter.new())}, {ad = Dil.c("Book"), sec = func(): ekran_ac(Kitap.new().kur(duraklat_paneli))}, {ad = Dil.c("Deeds"), sec = func(): ekran_ac(Basarimlar.new().kur(duraklat_paneli))},
 		{ad = Dil.c("Settings"), sec = func(): ekran_ac(Ayarlar.new().kur(duraklat_paneli))}, {ad = Dil.c("How to play"), sec = func(): yardim(duraklat_paneli)}]
+	if Kit.mobil: s.remove_at(3)                              # telefonda sığmıyor; Başarımlar ana menüde
 	if Oyun.gecit: s.append({ad = Dil.c("Give up"), alt = Dil.c("The fight ends here. You lose nothing") if Oyun.ek >= 0 else Dil.c("The gauntlet ends here. You lose nothing"), sec = func(): ana.vazgec()})
+	elif Oyun.sonsuz: s.append({ad = Dil.c("Give up"), alt = Dil.c("You keep half of the souls gathered in this descent. The up arrow on the map keeps them all"), sec = func(): ana.vazgec()})
 	elif Oyun.iniste: s.append({ad = Dil.c("Give up"), alt = Dil.c("Your souls stay on this floor. To return with them, go to the up arrow on the map"), sec = func(): ana.vazgec()})
-	s.append({ad = Dil.c("Save and quit to menu"), alt = Dil.c("The descent is cut short, your souls wait for you on this floor") if Oyun.iniste and not Oyun.gecit else "", sec = func(): ana.menuye_don()})
+	s.append({ad = Dil.c("Save and quit to menu"), alt = Dil.c("The descent ends here. You keep half of the souls gathered in it") if Oyun.sonsuz else Dil.c("The descent is cut short, your souls wait for you on this floor") if Oyun.iniste and not Oyun.gecit else "", sec = func(): ana.menuye_don()})
 	panel_ac(Dil.c("PAUSED"), "", s)
 
 ## Eşikteki kapı: ulaşılan katlar arasından seçtirir; ilk inişte doğrudan açılır.
@@ -339,7 +357,8 @@ func kapi_paneli() -> void:
 
 func cikis_paneli() -> void:
 	var alt := Dil.c("Your souls and items come with you.\n")
-	if dunya.kat_bitti and not Oyun.son_kat(): alt += Dil.c("You can continue later from floor %d with your first principles.") % (Oyun.kat + 2)
+	if Oyun.sonsuz: alt += Dil.c("The endless descent ends here, on floor %d. The next one starts from the top.") % (Oyun.kat + 1)
+	elif dunya.kat_bitti and not Oyun.son_kat(): alt += Dil.c("You can continue later from floor %d with your first principles.") % (Oyun.kat + 2)
 	else: alt += Dil.c("This descent ends and your first principles scatter. From the gate you can descend again to any floor you have reached.")
 	panel_ac(Dil.c("RETURN TO THE THRESHOLD"), alt, [{ad = Dil.c("Return"), sec = func(): ana.esige_don()}, {ad = Dil.c("Stay"), sec = func(): pass}])
 
@@ -387,6 +406,7 @@ func yabanci() -> void:
 	var y: Array = Oyun.yenilen
 	var soz: String
 	if "lucifer" in y: soz = Dil.c("Was he still laughing? ... So he fell silent.\nThe shadow remains, and it will weave again. But the third war did not begin today.")
+	elif "baba" in y: soz = Dil.c("You took back his eyes. Now he can only listen for your breath.\nI gave the order for that valley. The mother lived. The rest... I was sorry then, too.")
 	elif "baal" in y: soz = Dil.c("He has everything now but a breath that does not end. You carry it. I put it there.\nI did not tell you, because I was afraid you would not go down.\nNow you know. If you stay here, I will understand.")
 	elif "nephilim" in y: soz = Dil.c("You took back the blood. Say nothing to Semyaza. He heard his son's voice.\nThey know you down there now. Be careful.")
 	elif "azazel" in y: soz = Dil.c("You took back the name. What did Azazel say to you?\n... No, do not tell me. We will talk when you return. I promise.")
@@ -396,7 +416,7 @@ func yabanci() -> void:
 	elif "fisilti" in y: soz = Dil.c("You took back his voice. He can call no one else from the well.\nNext is the hand. Someone in the field is still carrying a stone.")
 	elif Oyun.olum == 1: soz = Dil.c("You came back. They say the first is the hardest.\nI would not know. I have never died.")
 	elif Oyun.olum > 0: soz = [Dil.c("You came again. It is what I love most about humans."), Dil.c("Falling is not a bad thing. Staying there is."), Dil.c("A child used to climb a tree, fall, and climb again. I miss watching that.")].pick_random()
-	else: soz = Dil.c("Fear not! This is the Threshold, the bottom of the well.\nSeven below each gave my brother a piece of a body. Take them back before he can walk.\nFeed the tree, show your weapon to the one in chains, then descend.")
+	else: soz = Dil.c("Fear not! This is the Threshold, the bottom of the well.\nEight below each gave my brother a piece of a body. Take them back before he can walk.\nFeed the tree, show your weapon to the one in chains, then descend.")
 	var hediye: bool = not Oyun.butun_esya().any(func(e): return Esya.etkin_mi(e)) and not Oyun.canta_dolu()
 	var s: Array = []
 	if hediye: s.append({ad = Dil.c("Take what is offered"), alt = Dil.c("Active talisman: Raphael's Breath"), sec = func():
@@ -409,7 +429,7 @@ func yabanci() -> void:
 	panel_ac(Dil.c("MICHAEL"), soz, s)
 
 func gecit_sor() -> void:
-	panel_ac(Dil.c("BOSS GAUNTLET"), Dil.c("Eight bosses, one after another, against the clock.\nNo hearth between them: one flask and one first principle for each boss you fell.\nNo souls, no loot, and nothing is lost if you die.\nEnemies have New Game+1 strength."), [
+	panel_ac(Dil.c("BOSS GAUNTLET"), Dil.c("Nine bosses, one after another, against the clock.\nNo hearth between them: one flask and one first principle for each boss you fell.\nNo souls, no loot, and nothing is lost if you die.\nEnemies have New Game+1 strength."), [
 		{ad = Dil.c("Begin"), sec = func(): ana.gecide_basla()}, {ad = Dil.c("Back to the gate"), sec = kapi_paneli}])
 
 ## Yan dövüşler: Semyaza, Tufan ve bir kez görüldüyse Yokluk.
@@ -425,8 +445,16 @@ func ek_sonu(i: int, kazandi: bool) -> void:
 	panel_ac(Dil.c("THE ECHO IS SILENT") if kazandi else Dil.c("THE ECHO REMAINS"), Dil.c(Oyun.EK[i].ad), [
 		{ad = Dil.c("Again"), sec = func(): ana.eke_basla(i)}, {ad = Dil.c("Back to the Threshold"), sec = func(): pass}], false, false)
 
+func sonsuz_sor() -> void:
+	panel_ac(Dil.c("ENDLESS DESCENT"), Dil.c("Beneath the throne the floors go on, and no one built them.\nIt starts deeper than Lucifer and never stops growing harder. From floor 8 on, bosses come in pairs.\nThe souls you carry now are safe. If you die you keep half of what you gather below.\nThe up arrow brings all of it back.") + ("\n\n" + Dil.c("Deepest floor: %d") % Oyun.sonsuz_en if Oyun.sonsuz_en else ""), [
+		{ad = Dil.c("Begin"), sec = func(): ana.sonsuza_basla()}, {ad = Dil.c("Back to the gate"), sec = kapi_paneli}])
+
+func sonsuz_paneli(derin: int, rekor: bool, oldu: bool) -> void:
+	panel_ac(Dil.c("THE DESCENT ENDS") if oldu else Dil.c("YOU CAME BACK UP"), Dil.c("Floor reached: %d") % derin + ("\n" + Dil.c("A new best!") if rekor else "\n" + Dil.c("Deepest floor: %d") % Oyun.sonsuz_en), [
+		{ad = Dil.c("Again"), sec = func(): ana.sonsuza_basla()}, {ad = Dil.c("Back to the Threshold"), sec = func(): pass}], false, false)
+
 func gecit_paneli(boss: int, sure: float, rekor: bool) -> void:
-	panel_ac(Dil.c("THE GAUNTLET IS CLEARED") if boss >= 8 else Dil.c("THE GAUNTLET ENDS"), Dil.c("Bosses felled: %d / 8     Time: %s") % [boss, Oyun.sure_yaz(sure)] + ("\n" + Dil.c("A new best!") if rekor else ("\n" + Dil.c("Your best: %d / 8 in %s") % [Oyun.gecit_en.boss, Oyun.sure_yaz(Oyun.gecit_en.sure)] if not Oyun.gecit_en.is_empty() else "")), [
+	panel_ac(Dil.c("THE GAUNTLET IS CLEARED") if boss >= Oyun.KATLAR.size() else Dil.c("THE GAUNTLET ENDS"), Dil.c("Bosses felled: %d / 9     Time: %s") % [boss, Oyun.sure_yaz(sure)] + ("\n" + Dil.c("A new best!") if rekor else ("\n" + Dil.c("Your best: %d / 9 in %s") % [Oyun.gecit_en.boss, Oyun.sure_yaz(Oyun.gecit_en.sure)] if not Oyun.gecit_en.is_empty() else "")), [
 		{ad = Dil.c("Again"), sec = func(): ana.gecide_basla()}, {ad = Dil.c("Back to the Threshold"), sec = func(): pass}], false, false)
 
 func zafer_paneli() -> void:

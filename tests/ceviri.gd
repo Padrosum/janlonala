@@ -30,6 +30,7 @@ func _kos() -> void:
 	for k in Boss.BILGI: for s in [Boss.BILGI[k].ad] + Boss.BILGI[k].sozler: _iste(s, k)
 	for k in Arena.BILGI: for a in ["ad", "ipucu"]: _iste(Arena.BILGI[k][a], "arena")
 	for k in Karsilasma.TUTSAK: for a in ["ad", "kurtul", "soz", "katki"]: _iste(Karsilasma.TUTSAK[k][a], k)
+	for s in ["Head", "Cloth", "Eyes", "Hair"]: _iste(s, "başarım ödülü")
 	for s in Karsilasma.IZ + Karsilasma.YON: _iste(s, "iz")
 	for k in Dusman.AD: for s in Dusman.AD[k]: _iste(s, k)
 	for k in Bolge.KURAL: for s in k: _iste(s, "bölge kuralı")
@@ -38,7 +39,7 @@ func _kos() -> void:
 	for k in Esya.STAT: _iste(Esya.STAT[k][0], "stat")
 	for k in Nesne.BILGI: _iste(Nesne.BILGI[k][0], "nesne")
 	for k in BedenEkrani.KART: for i in [0, 2]: _iste(BedenEkrani.KART[k][i], "beden")
-	for s in Esya.NADIR + Gorunus.BASLAR + Lore.PARCA + load("res://scripts/onsoz.gd").SAYFA + SonEkrani.SON + Boss.PARCA.values() + load("res://scripts/ors.gd").SOZ: _iste(s, "liste")
+	for s in Esya.NADIR + Gorunus.BASLAR + Lore.PARCA + load("res://scripts/onsoz.gd").SAYFA + SonEkrani.SON + Boss.PARCA.values() + Basarim.LISTE.map(func(b): return b.ad) + Basarim.LISTE.map(func(b): return b.alt) + load("res://scripts/ors.gd").SOZ: _iste(s, "liste")
 	for p in Gorunus.PARCALAR: _iste(p[1], "görünüş")
 	for p in Gorunus.RENK: for r in Gorunus.RENK[p]: _iste(r[0], "görünüş")
 	# biçim belirteçleri aynı sırada, harfler yazı tipinde
@@ -47,9 +48,9 @@ func _kos() -> void:
 		var f := func(s: String): return b.search_all(s.replace("%%", "")).map(func(m): return m.get_string())
 		if f.call(k) != f.call(DilTr.M[k]): bak("biçim farklı: " + k, false)
 		for h in DilTr.M[k]: if h != "\n" and not Kit.YAZI.has_char(h.unicode_at(0)): bak("yazı tipinde yok: %s" % h, false)
-	# mit: Türkçede Alihan'ın özgün metni, harfi harfine
+	# mit: Türkçede yazarın özgün metni, harfi harfine
 	Dil.turkce = true
-	bak("16 mit parçası özgün metinle aynı", range(16).all(func(i): return Lore.bolum_adi(i) != ""))
+	bak("18 mit parçası özgün metinle aynı", range(Lore.PARCA.size()).all(func(i): return Lore.bolum_adi(i) != ""))
 	bak("Türkçe Kitap İngilizceyle aynı sayıda bölüm", Kitap.bolumler().filter(func(x): return x[1] != "").size() >= 7)
 	bak("İ harfi", Dil.bas("içinden") == "İçinden" and Dil.bas("ölen") == "Ölen")
 	bak("eşya metni", Esya.ad(Esya.silah("hancer")) == "Hançer" and Esya.stat_yazi("hasar", 0.05) == "+%5 hasar")

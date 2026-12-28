@@ -2,8 +2,9 @@ extends Node
 ## Kalıcı ilerleme (3 kayıt yuvası), eşyalar, gelişim ve o anki iniş. Her yerden `Oyun.` ile erişilir.
 
 signal esya_degisti
+signal basarim_acildi(ad: String)
 
-## Sekiz bölge, bölge başına iki kat; ikincisinde boss var. Sıra mitin zaman akışıdır: bahçeden tahta. Yeni Oyun+ bu sırayı karıştırır (`sira`). karo: karolar.png satırı.
+## Dokuz bölge, bölge başına iki kat; ikincisinde boss var. Buradaki yer bölgenin değişmez numarasıdır (kayıt, düello ve kitap onu kullanır); iniş sırası SIRA'dır. karo: karolar.png satırı.
 const KATLAR := [
 	{ad = "FORBIDDEN GARDEN", alt = "The whisper began here", alt2 = "Someone waits at the foot of the tree", boss = "fisilti", muzik = "muzik_kat1", karo = 4, isik = Color(0.44, 0.52, 0.42)},
 	{ad = "THE FIRST FIELD", alt = "The soil has not forgotten a brother's blood", alt2 = "The sound of the stone draws near", boss = "kayin", muzik = "muzik_kat2", karo = 5, isik = Color(0.52, 0.46, 0.38)},
@@ -13,17 +14,21 @@ const KATLAR := [
 	{ad = "THE CORRUPTING WORD", alt = "Magic was taught here", alt2 = "The lesson is about to begin", boss = "azazel", muzik = "muzik_kat3", karo = 8, isik = Color(0.46, 0.42, 0.6)},
 	{ad = "BAAL'S HEARTH", alt = "The price of abundance is paid here", alt2 = "The mouth of the hearth is open", boss = "baal", muzik = "muzik_kat2", karo = 1, isik = Color(0.4, 0.47, 0.42)},
 	{ad = "JANLONALA", alt = "What the exile founded in the shadow", alt2 = "The Throne", boss = "lucifer", muzik = "muzik_kat3", karo = 2, isik = Color(0.42, 0.42, 0.62)},
+	{ad = "THE VALLEY OF STONES", alt = "They stoned a boy here", alt2 = "The first stone was his father's", boss = "baba", muzik = "muzik_kat1", karo = 9, isik = Color(0.5, 0.46, 0.42)},
 ]
+## İniş sırası mitin zaman akışıdır: bahçeden tahta. Yeni Oyun+ bunu karıştırır (`sira`).
+const SIRA := [0, 1, 2, 3, 4, 5, 6, 8, 7]
+const DUELLO_ARENA := 8            # düellodaki boss arenası sayısı; değişirse eski sürümlerle uyum bozulur
 ## Kat sırası dışındaki dövüşler. Kapıdan seçilir; kaybedince bir şey gitmez. `ek` bunun sırasıdır.
 const EK := [
 	{ad = "THE CHAINED WATCH", alt = "Semyaza shows you who he was", boss = "semyaza", muzik = "muzik_kat1", karo = 0, bolge = 3, isik = Color(0.46, 0.46, 0.58)},
 	{ad = "THE LAST DRY GROUND", alt = "After the war, the water came", boss = "tufan", muzik = "muzik_kat2", karo = 8, bolge = 5, isik = Color(0.4, 0.5, 0.58)},
 	{ad = "WHERE NOTHING IS", alt = "The shadow that threw Lucifer's shadow", boss = "yokluk", muzik = "muzik_kat3", karo = 2, bolge = 7, isik = Color(0.46, 0.46, 0.56)},
 ]
-const KAT_SAYISI := 16
+const KAT_SAYISI := 18
 const BOSS_SILAH := {nephilim = "ana_kemigi", baal = "kurban", lucifer = "surgun"}
 ## Efsane silahı olmayan bossların kendine özgü tılsımı: [ad, rütbe]
-const BOSS_TILSIM := {fisilti = ["elma", 2], kayin = ["nephilim", 1], canavar = ["gozcu", 1], kule = ["ahit", 2], azazel = ["a_ay", 3]}
+const BOSS_TILSIM := {fisilti = ["elma", 2], kayin = ["nephilim", 1], canavar = ["gozcu", 1], kule = ["ahit", 2], azazel = ["a_ay", 3], baba = ["ilktas", 2]}
 
 ## Köken: başlangıç silahı, tılsımı ve küçük bir kalıcı eğilim.
 const KOKEN := {
@@ -104,7 +109,7 @@ var devam := {}                  # boss sonrası eşiğe dönüldüyse: {kat, il
 var dongu := 0
 var olum := 0
 var en_derin := 0                # bu döngüde ulaşılan en derin kat; kapıdan buraya kadar seçilir
-var sira: Array = range(KATLAR.size())   # kaçıncı sırada hangi bölge/boss
+var sira: Array = SIRA.duplicate()       # kaçıncı sırada hangi bölge/boss
 var okunan: Array = []           # mitin okunan parçaları (Lore.PARCA)
 var tanidik: Array = []          # görülen düşmanlar ve bölge kuralları ("kural0"): ipucu bir kez çıkar, defterde açılır
 var oldurulen := {}              # tür -> kaç tane (yaratık defteri)
@@ -114,11 +119,15 @@ var lanet_sec: Array = []        # sonraki iniş için seçilen lanetler
 var kurtarilan: Array = []       # eşiğe yerleşen tutsaklar (Karsilasma.TUTSAK)
 var izler: Array = []            # okunan izler (Karsilasma.IZ sırası)
 var gecit_en := {}               # Boss Geçidi'nin en iyi derecesi: {boss, sure}
+var sonsuz_en := 0               # Sonsuz İniş'te ulaşılan en derin kat
 # --- iniş ---
 var lanetler: Array = []         # bu inişte süren lanetler
 var kat_laneti := ""             # lanetli sandıktan geldi, kat bitince kalkar
-var gecit := false               # Boss Geçidi: sekiz boss art arda; kayda ve ruhlara dokunmaz
+var gecit := false               # Boss Geçidi: dokuz boss art arda; kayda ve ruhlara dokunmaz
 var gecit_sure := 0.0
+var sonsuz := false              # Sonsuz İniş: `kat` sınırsız artar, kat kaydına ve yarım inişe dokunmaz
+var _sonsuz_sira: Array = []
+var _sonsuz_ruh := 0             # inmeden önceki ruhlar
 var ek := -1                     # yan dövüş (EK sırası); geçidin kurallarıyla oynanır
 var gecit_dur := false           # son boss düşünce süre durur
 var iniste := false
@@ -145,6 +154,7 @@ func _ready() -> void:
 		arg[p[0]] = p[1] if p.size() > 1 else "1"
 	if not arg.is_empty(): onek = "test_%d_kayit" % OS.get_process_id()     # testler gerçek kaydı bozmasın
 	else: _eski_kaydi_tasi()
+	Basarim.yukle()
 	Kit.mobil = OS.has_feature("mobile") or arg.has("dokunmatik")
 	if Kit.mobil:
 		get_tree().quit_on_go_back = false
@@ -376,6 +386,7 @@ func agac_sifirla() -> void:
 func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 	iniste = true
 	gecit = false
+	sonsuz = false
 	ek = -1
 	kat_laneti = ""
 	lanetler = lanet_sec.duplicate() if dongu > 0 else []
@@ -396,23 +407,38 @@ func inise_basla(kaldigin_yerden := false, k := 0) -> void:
 
 ## İlk oyunda sıra sabit; Yeni Oyun+'da her yeni inişte bosslar karışır.
 func _sirala() -> void:
-	sira = range(KATLAR.size())
+	sira = SIRA.duplicate()
 	if dongu > 0:
-		while sira == range(KATLAR.size()): sira.shuffle()
+		while sira == SIRA: sira.shuffle()
 
-func bolge(k := kat) -> int: return EK[ek].bolge if ek >= 0 else k / 2 if gecit else sira[k / 2]
+func bolge(k := kat) -> int:
+	if ek >= 0: return EK[ek].bolge
+	if duello: return k / 2
+	if sonsuz:                                       # her tur bütün bölgeler karışık; aynı bölge art arda gelmez
+		while _sonsuz_sira.size() <= k / 2:
+			var t := range(KATLAR.size())
+			t.shuffle()
+			if not _sonsuz_sira.is_empty() and t[0] == _sonsuz_sira[-1]: t.reverse()
+			_sonsuz_sira += t
+		return _sonsuz_sira[k / 2]
+	return SIRA[k / 2] if gecit else sira[k / 2]
 func kat_bilgi(k := kat) -> Dictionary: return EK[ek] if ek >= 0 else DuelloHarita.HARITA[duello_harita] if duello_harita >= 0 else KATLAR[bolge(k)]
 func kat_alt(k := kat) -> String: return Dil.c(kat_bilgi(k).alt2 if k % 2 else kat_bilgi(k).alt)
 func boss_kati(k := kat) -> bool: return k % 2 == 1
-func son_kat() -> bool: return kat >= KAT_SAYISI - 1
+func son_kat() -> bool: return not sonsuz and kat >= KAT_SAYISI - 1
 ## Mit parçasının sırası: bölge ve katın bölgedeki yeri
 func parca_no(k := kat) -> int: return bolge(k) * 2 + k % 2
 func kata_ulas(k: int) -> void:
-	if not gecit: en_derin = clampi(maxi(en_derin, k), 0, KAT_SAYISI - 1)
+	if sonsuz: sonsuz_en = maxi(sonsuz_en, kat + 1)
+	elif not gecit: en_derin = clampi(maxi(en_derin, k), 0, KAT_SAYISI - 1)
 ## Düşmanların Yeni Oyun+ seviyesi. Geçitte sabit: dereceler karşılaştırılabilsin.
 func seviye() -> int: return 1 if gecit else dongu
 ## Düşman, ganimet ve zindan zorluğu: 0 (ilk kat) .. 3.3 (son kat)
-func derinlik() -> float: return kat * 0.22
+func derinlik() -> float: return 2.2 + kat * 0.2 if sonsuz else minf(kat * 0.22, 3.3)
+## Bossların gücünü belirleyen yer: 0 (ilk boss) .. 7 (son iki boss). Sonsuz İniş'te durmadan artar.
+func boss_yeri() -> int: return 4 + kat / 2 if sonsuz else mini(kat / 2, 7)
+## Sonsuz İniş'te bu kattan sonra bosslar ikişer gelir.
+func ikiz_mi() -> bool: return sonsuz and kat >= 7
 func kademe() -> int: return mini(kat / 6, 2)
 
 func yeni_tohum() -> void: tohum = int(arg.tohum) if arg.has("tohum") else randi()
@@ -455,6 +481,9 @@ func ilke_onerileri(adet := 3) -> Array:
 
 func oldu() -> void:
 	if gecit: return gecit_bitir()
+	if sonsuz:
+		ruh = _sonsuz_kalan()
+		return inisi_bitir()
 	olum += 1
 	if ruh > 0: kalinti = {kat = kat, ruh = ruh}
 	elif not kalinti.is_empty() and kalinti.kat <= kat: kalinti = {}      # ulaşamadan öldün: kayıp
@@ -464,8 +493,31 @@ func oldu() -> void:
 ## Çıkıştan sağ dönmek: ruhlar seninle gelir. Kat bittiyse sonraki kattan devam edilebilir.
 func esige_don(kat_bitti: bool) -> void:
 	kat_laneti_kalk()
-	if kat_bitti and not son_kat(): devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi, lanetler = lanetler.duplicate()}
+	if kat_bitti and not son_kat() and not sonsuz: devam = {kat = kat + 1, ilkeler = ilkeler.duplicate(), dirildi = dirildi, lanetler = lanetler.duplicate()}
 	inisi_bitir()
+
+# --- Sonsuz İniş ---
+func sonsuz_acik() -> bool: return "lucifer" in yenilen
+
+func sonsuza_basla() -> void:
+	iniste = true
+	gecit = false
+	ek = -1
+	sonsuz = true
+	_sonsuz_sira = []
+	_sonsuz_ruh = ruh
+	kat = 0
+	kat_laneti = ""
+	lanetler = lanet_sec.duplicate() if dongu > 0 else []
+	ilkeler = []
+	dirildi = false
+	hesapla()
+	testi = testi_max()
+	can = can_max()
+	yeni_tohum()
+
+## Aşağıda ölen, orada topladığının yarısını yitirir; önceden taşıdığına bir şey olmaz.
+func _sonsuz_kalan() -> int: return _sonsuz_ruh + (ruh - _sonsuz_ruh) / 2 if ruh > _sonsuz_ruh else ruh
 
 # --- Boss Geçidi ---
 ## Bu tür ilk kez mi görülüyor?
@@ -474,7 +526,8 @@ func tani(tur: String) -> bool:
 	tanidik.append(tur)
 	return true
 
-func gecit_acik() -> bool: return KATLAR.all(func(k): return k.boss in yenilen)
+## İlk sekiz boss yeter: dokuzuncusu sonradan eklendi, açılmış kapı kapanmasın.
+func gecit_acik() -> bool: return KATLAR.slice(0, 8).all(func(k): return k.boss in yenilen)
 
 func ek_tur() -> String: return EK[ek].boss if ek >= 0 else ""
 
@@ -514,7 +567,7 @@ func duelloya_gir(silah_: String, harita_: int, tohum_: int) -> void:
 	duello = true
 	gecit = true                     # yalnız boss arenası kurulsun
 	iniste = true
-	duello_harita = harita_ - KATLAR.size() if harita_ >= KATLAR.size() else -1
+	duello_harita = harita_ - DUELLO_ARENA if harita_ >= DUELLO_ARENA else -1
 	kat = harita_ * 2 + 1 if duello_harita < 0 else 1
 	tohum = tohum_
 	ilkeler = []
@@ -550,6 +603,7 @@ func inisi_bitir() -> void:
 	kat_laneti = ""
 	iniste = false
 	gecit = false
+	sonsuz = false
 	ek = -1
 	lanetler = []
 	ilkeler = []
@@ -588,7 +642,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	etkin = Esya.tilsim(KOKEN[koken].etkin) if KOKEN[koken].has("etkin") else null
 	kalinti = {}
 	devam = {}
-	sira = range(KATLAR.size())
+	sira = SIRA.duplicate()
 	dongu = 0
 	olum = 0
 	en_derin = 0
@@ -602,8 +656,10 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	kurtarilan = []
 	izler = []
 	gecit_en = {}
+	sonsuz_en = 0
 	iniste = false
 	gecit = false
+	sonsuz = false
 	ek = -1
 	lanetler = []
 	ilkeler = []
@@ -616,17 +672,19 @@ func kaydet() -> void:
 	if not yuklu or duello: return
 	var r := ruh
 	var k := kalinti
-	if iniste and not gecit and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
+	if sonsuz: r = _sonsuz_kalan()
+	elif iniste and not gecit and ruh > 0:       # iniş ortasında çıkmak ölmek sayılır
 		k = {kat = kat, ruh = ruh}
 		r = 0
-	var d := {surum = 4, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, oldurulen = oldurulen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en, kurtarilan = kurtarilan, izler = izler}
+	var d := {surum = 5, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, oldurulen = oldurulen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en, sonsuz_en = sonsuz_en, kurtarilan = kurtarilan, izler = izler}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
 	f.store_string(JSON.stringify(d))
 	f.close()
 	DirAccess.rename_absolute(yol(yuva) + ".yeni", yol(yuva))
+	Basarim.tara()
 
 func yukle(y: int) -> bool:
 	var d := ozet(y)
@@ -655,6 +713,7 @@ func yukle(y: int) -> bool:
 		if silahlar[0] == null and silahlar[1] == null: silahlar[0] = Esya.silah("kilic")
 		yenilen = d.get("yenilen", [])
 		sure = float(d.get("sure", 0))
+		sonsuz_en = int(d.get("sonsuz_en", 0))
 		lanet_sec = _lanet_kirp(d.get("lanet_sec", []))
 		var kr: Array = d.get("kurtarilan", [])
 		kurtarilan = Karsilasma.TUTSAK.keys().filter(func(x): return x in kr)
@@ -671,6 +730,9 @@ func yukle(y: int) -> bool:
 	var srt := sr.duplicate()
 	srt.sort()
 	if srt == range(KATLAR.size()): sira = sr
+	elif srt == range(8):                           # sekiz bölgeli sürüm: vadi sondan bir önceye girer
+		sr.insert(7, 8)
+		sira = sr
 	if int(d.get("surum", 1)) < 3:                  # 3 katlı sürüm: Baal ve Lucifer'ın yeni yeri; kalan ruhlar ilk katta bekler
 		if not devam.is_empty(): devam.kat = {1: 6, 2: 7}.get(int(dv.kat), 1)
 		if not kalinti.is_empty(): kalinti.kat = 0
@@ -687,6 +749,10 @@ func yukle(y: int) -> bool:
 		kata_ulas(devam.get("kat", 0))
 		kata_ulas(kalinti.get("kat", 0))
 		okunan = range(en_derin)
+	if int(d.get("surum", 1)) < 5:                  # 16 katlı sürüm: son bölge iki kat aşağı kaydı
+		if en_derin >= 14: en_derin += 2
+		if not devam.is_empty() and devam.kat >= 14: devam.kat += 2
+		if not kalinti.is_empty() and kalinti.kat >= 14: kalinti.kat += 2
 	hesapla()
 	can = can_max()
 	testi = testi_max()
@@ -744,6 +810,7 @@ func _exit_tree() -> void:
 	if not arg.is_empty():
 		for y in [1, 2, 3]:
 			if dolu(y): sil(y)
+		if FileAccess.file_exists(Basarim.yol()): DirAccess.remove_absolute(ProjectSettings.globalize_path(Basarim.yol()))
 
 func _notification(ne: int) -> void:
 	if ne == NOTIFICATION_WM_CLOSE_REQUEST: kaydet()

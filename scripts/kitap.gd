@@ -13,6 +13,7 @@ const VARLIK := {
 	azazel = ["Azazel", "One of the watchers. He taught magic to children and humans. Magic was against creation; it corrupted it, it altered it.\n\nIn the game: he was destroyed with the other watchers. Nothingness gave him a new classroom."],
 	nephilim = ["The First Nephilim", "The son of Semyaza and an archer. The first thing he did was kill his mother. Her curse stayed upon him and all his kind.\n\nIn the game: the master of the Towers of Blood. The flood took him, nothingness gave him back."],
 	baal = ["Baal", "He demanded children in exchange for abundance, for children were the purest representation of Being. His statue was first shattered by rain, then burned by a son's fire.\n\nIn the game: his hearth still burns. He has not forgotten the night he was fed stone."],
+	baba = ["The Father", "He gave Baal the stone he believed to be his son and wished for abundance. Years later his son burned the statue, and he was the first to throw a stone.\n\nIn the game: he still carries the bundle. He has never looked inside."],
 	lucifer = ["Lucifer", "He called humans \"animals made of earth who aspire to reach the stars\". After the war he was banished from the heavens, cast into shadow, and founded Janlonala.\n\nIn the game: he waits at the bottom of nothingness with his broken halo."],
 }
 var _geri: Callable

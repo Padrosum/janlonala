@@ -12,8 +12,9 @@ const KURAL := [
 	["TWIN SEALS", "Stand on a seal to come out of its twin. It bursts behind you."],
 	["THE BREATHING GRATES", "The grates breathe fire in turn. The fire does not choose whom it burns."],
 	["THE LONG DARK", "In the dark your stamina returns slowly, near a light it returns quickly."],
+	["THE FALLING STONES", "Stones rain on every fight and stay where they fall. Strike one and it flies at them."],
 ]
-enum { OT, RUZGAR, SIS, KEMIK, KAN, MUHUR, IZGARA, KARANLIK }
+enum { OT, RUZGAR, SIS, KEMIK, KAN, MUHUR, IZGARA, KARANLIK, VADI }
 const IZGARA_SURE := 3.6          # 1,7 sn soğuk, 0,9 sn uyarı, 1,0 sn alev
 const ISIK_R := 66.0
 const UCAN := ["karga", "kanat", "etimmu", "golge"]
@@ -31,7 +32,7 @@ var ruzgar_yon := Vector2.ZERO
 var ruzgar_guc := 0.0             # 0..1
 var _ruzgar_t := 5.0              # sonraki esintiye kalan
 var _esinti := 99.0               # esinti başlayalı
-var _kemik_t := 2.5
+var _kemik_t := 2.5               # kemik ve taş yağmuru
 var _muhur_t := 0.0
 var _muhur_kilit := false         # ışınlanınca mühürden bir kez inilmeli
 var _sis: ColorRect
@@ -169,7 +170,7 @@ func _physics_process(delta: float) -> void:
 			_otlari_eg(delta)
 		RUZGAR: _ruzgar(delta)
 		SIS: _sis_guncelle()
-		KEMIK: _kemik(delta)
+		KEMIK, VADI: _kemik(delta)
 		KAN: if kanlar.has(dunya.hucre(o.position)): o.yavas = maxf(o.yavas, 0.08)
 		MUHUR: _muhurler(delta)
 		IZGARA: _izgaralar(delta)
@@ -216,7 +217,8 @@ func _kemik(delta: float) -> void:
 		if dunya.duvar_mi(p) or not dunya.gorus(o.merkez(), p): continue
 		var h := dunya.tehlike(p, 17, 1.05, hasar(11))
 		h.dusmana = dusman_hasari(20)
-		h.kemik = true
+		h.kemik = no == KEMIK
+		h.tas = no == VADI
 		return
 
 func _muhurler(delta: float) -> void:

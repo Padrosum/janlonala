@@ -5,7 +5,7 @@ func _kare(n: int) -> void: for i in n: await get_tree().physics_frame
 
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "D", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.inise_basla()
 	ana.arayuz.kapat()
 	ana._kur(false)

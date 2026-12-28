@@ -12,6 +12,7 @@ const BILGI := {
 	kule = {ad = "THE RIVER OF BLOOD", ipucu = "The blood holds your feet", tane = [Color("a32c33"), 20, 6.0, -12.0], isik = [[Vector2(80, 120), Color("e03040"), 0.5, 1.3], [Vector2(240, 120), Color("e03040"), 0.5, 1.3]]},
 	azazel = {ad = "THE CIRCLE OF THE LESSON", ipucu = "Stand on the burning seal and break it", tane = [Color("c5b0ff"), 22, 5.0, -16.0], isik = [[Vector2(168, 120), Color("9a7af0"), 0.7, 1.8]]},
 	baal = {ad = "THE MOUTH OF THE HEARTH", ipucu = "The grates breathe in turn", buyuk = ["ocak_agzi", Vector2(168, 34)], tane = [Color("ffa040"), 28, 10.0, -26.0], isik = [[Vector2(168, 30), Color("ff8030"), 1.2, 1.4], [Vector2(168, 130), Color("e08040"), 0.4, 1.8]]},
+	baba = {ad = "THE BURNED STATUE", ipucu = "Strike the fallen stones back at him", buyuk = ["yanmis_heykel", Vector2(168, 34)], tane = [Color("b0a89c"), 24, 9.0, 10.0], isik = [[Vector2(168, 22), Color("ff7a30"), 1.0, 1.1], [Vector2(168, 130), Color("d8b890"), 0.55, 1.8]]},
 	lucifer = {ad = "THE THRONE IN SHADOW", ipucu = "The shadow closes in as he falls", buyuk = ["taht", Vector2(168, 36)], tane = [Color("cfe0ff"), 26, 4.0, 9.0], isik = [[Vector2(168, 24), Color("a0b8ff"), 0.9, 1.1], [Vector2(168, 120), Color("7088e0"), 0.6, 1.7]]},
 	# yan dövüşler (Oyun.EK)
 	semyaza = {ad = "THE CHAINED WATCH", ipucu = "His chain can be caught on the pillars", tane = [Color("b8c4e0"), 18, 6.0, -5.0], isik = [[Vector2(168, 120), Color("a0b0e0"), 0.6, 1.8]]},
@@ -159,6 +160,7 @@ func _physics_process(delta: float) -> void:
 		"nephilim":
 			if boss.evre == 2: _dokul(delta)
 		"azazel": _ders(delta)
+		"baba": _tasla(delta)
 		"baal":
 			if _izgara.has(hucre()) and alev(_izgara[hucre()]) == 2: _yak(12)
 		"lucifer":
@@ -207,6 +209,15 @@ func _dokul(delta: float) -> void:
 	for i in 5:
 		var p := dunya.hedef() if i == 0 else position + Vector2(randf_range(40, 280), randf_range(40, 200))
 		dunya.tehlike(p, 19, 1.2 + i * 0.12, 15 * boss.guc)
+
+## Kalabalık susmaz: arada bir taş yağar. Taşlar yerde kalır, geri vurulabilir.
+func _tasla(delta: float) -> void:
+	_moloz -= delta
+	if _moloz > 0: return
+	_moloz = 4.0 if boss.evre == 2 else 6.0
+	for i in 3:
+		var p := dunya.hedef() if i == 0 else dunya.hedef() + Vector2.from_angle(randf() * TAU) * randf_range(45, 105)
+		if not dunya.duvar_mi(p): dunya.tehlike(p, 17, 1.0 + i * 0.15, 15 * boss.guc).tas = true
 
 ## Sırayla bir mühür tutuşur: üstünde durulursa kırılıp Azazel'in gardını sarsar, durulmazsa patlar.
 func _ders(delta: float) -> void:

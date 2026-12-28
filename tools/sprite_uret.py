@@ -107,7 +107,7 @@ def bacak(t, cx, ust, alt, f, kos, r, ac=2, kal=2):
 TEN = ramp('6b3f2e', '96603f', 'c48a5c', 'e6b98a')
 SACR = ramp('1c1410', '33241b', '4d3828', '6b5038')
 GOZ = h('f3cf73')
-BASLAR = ['kukuleta', 'uzun', 'kisa', 'migfer', 'maske']
+BASLAR = ['kukuleta', 'uzun', 'kisa', 'migfer', 'maske', 'tac', 'tasmaske', 'hale', 'diken', 'keci', 'sargi']      # son altısı başarım ödülü
 def oyuncu(bas):
     def c(t, b, f, kos):
         bacak(t, 11, 17, 21, f, kos, SAC, 2)
@@ -126,8 +126,8 @@ def oyuncu(bas):
         else:
             t.elips(12+e, 6.5+b, 4.4, 4.5, TEN)
             t.px(13+e, 7+b, CIZGI); t.px(15+e, 7+b, CIZGI); t.px(13+e, 6+b, GOZ); t.px(15+e, 6+b, GOZ); t.dik(13+e, 9+b, 3, 1, TEN[0])
-        if bas in ('uzun', 'kisa'):
-            t.elips(11+e, 3.6+b, 4.8, 2.8, SACR); t.dik(7+e, 4+b, 3, 4 if bas == 'kisa' else 8, SACR[1]); t.dik(7+e, 4+b, 1, 4, SACR[2]); t.px(14+e, 5+b, SACR[1])
+        if bas in ('uzun', 'kisa', 'tac', 'hale', 'diken'):
+            t.elips(11+e, 3.6+b, 4.8, 2.8, SACR); t.dik(7+e, 4+b, 3, 8 if bas == 'uzun' else 4, SACR[1]); t.dik(7+e, 4+b, 1, 4, SACR[2]); t.px(14+e, 5+b, SACR[1])
             if bas == 'uzun': t.dik(7+e, 5+b, 9, 1, BRONZ[2])
         if bas == 'migfer':
             t.elips(12+e, 5+b, 5, 4.6, BRONZ); t.dik(12+e, 6+b, 5, 2, CIZGI); t.px(13+e, 6+b, GOZ); t.px(15+e, 6+b, GOZ); t.dik(14+e, 8+b, 1, 3, BRONZ[2])
@@ -135,6 +135,28 @@ def oyuncu(bas):
         if bas == 'maske':
             t.elips(11.5+e, 5+b, 5, 4.4, SACR); t.elips(13+e, 7+b, 3.4, 3.6, KEMIK); t.dik(12+e, 6+b, 2, 2, CIZGI); t.dik(15+e, 6+b, 2, 2, CIZGI)
             t.px(13+e, 6+b, GOZ); t.px(15+e, 6+b, GOZ); t.cizgi(9+e, 2+b, 7+e, -2+b, KEMIK[2], 1); t.cizgi(14+e, 2+b, 16+e, -2+b, KEMIK[3], 1)
+        if bas == 'tac':                                                                     # kırık taç: bir dişi eksik
+            t.dik(7+e, 2+b, 10, 2, BRONZ[2]); t.dik(8+e, 2+b, 6, 1, BRONZ[3])
+            for x, u in ((7, 3), (10, 4), (16, 2)): t.dik(x+e, 2+b-u, 1, u, BRONZ[3]); t.px(x+e+(1 if x < 16 else -1), 1+b, BRONZ[2])
+            t.px(13+e, 1+b, BRONZ[1]); t.px(12+e, 3+b, h('ff5a40'))
+        if bas == 'hale':
+            for x in range(6, 18): t.px(x+e, (-2 if 8 <= x <= 15 else -1)+b, h('fff0b0')); t.px(x+e, (1 if 8 <= x <= 15 else 0)+b, h('e8b850'))
+        if bas == 'diken':
+            for x in range(6, 18): t.px(x+e, 3+b+(x % 2), KIL[2]); t.px(x+e, 4+b-(x % 2), KIL[1])
+            for x in (6, 9, 12, 15, 17): t.px(x+e, 2+b, KEMIK[2]); t.px(x+e, 1+b if x % 2 else 2+b, KEMIK[3])
+            t.px(14+e, 5+b, h('c01c30')); t.px(14+e, 6+b, h('8a1420'))
+        if bas == 'tasmaske':
+            t.elips(11.5+e, 6+b, 5.2, 5.2, TAS); t.dik(12+e, 6+b, 2, 2, CIZGI); t.dik(15+e, 6+b, 2, 2, CIZGI); t.px(13+e, 7+b, GOZ); t.px(15+e, 7+b, GOZ)
+            t.dik(13+e, 10+b, 3, 1, CIZGI); t.cizgi(9+e, 2+b, 11+e, 5+b, TAS[0]); t.px(11+e, 6+b, TAS[0]); t.px(10+e, 3+b, TAS[3])
+        if bas == 'keci':
+            t.elips(11+e, 5+b, 4.8, 4.2, KEMIK); t.cokgen([(12+e, 4+b), (17+e, 5+b), (19+e, 10+b), (15+e, 11+b)], KEMIK)
+            t.dik(13+e, 6+b, 2, 2, CIZGI); t.px(14+e, 6+b, GOZ); t.px(18+e, 9+b, CIZGI)
+            for x, y in ((9, 1), (8, -1), (6, -2), (4, -1), (3, 1), (4, 3)): t.dik(x+e, y+b, 2, 2, KIL[2]); t.px(x+e, y+b, KIL[3])
+        if bas == 'sargi':
+            t.elips(12+e, 6.3+b, 4.8, 4.9, KEMIK)
+            for y in (3, 5, 9): t.cizgi(8+e, y+b, 16+e, y-1+b, KEMIK[1])
+            t.dik(12+e, 7+b, 5, 1, CIZGI); t.px(13+e, 7+b, GOZ); t.px(15+e, 7+b, GOZ)
+            t.cizgi(7+e, 7+b, 4+e-sal, 9+b, KEMIK[2], 1); t.px(3+e-sal, 10+b, KEMIK[1])
         t.dik(8+e, 10+b, 8, 2, LAPIS[2]); t.dik(9+e, 10+b, 4, 1, LAPIS[3])
         for i in range(5):
             t.px(7-i+e, 11+b+math.sin(f+i*.8)*1.2, LAPIS[2 if i < 3 else 1]); t.px(7-i+e, 12+b+math.sin(f+i*.8)*1.2, LAPIS[1])
@@ -359,6 +381,35 @@ def kanat(t, b, f, kos):                                                  # bir 
     t.cokgen([(11, 9+b), (19, 9+b), (20+k*.4, 22), (10+k*.4, 22)], GECE); t.dik(12, 14+b, 7, 1, BRONZ[3]); t.cizgi(15, 10+b, 14, 21, GECE[3])
     t.elips(15.5, 5.5+b, 4, 4.4, SOLGUN); t.dik(11, 1+b, 9, 3, KEMIK[2]); t.dik(11, 3+b, 2, 7, KEMIK[1]); t.dik(15, 5+b, 4, 2, CIZGI); t.px(16, 6+b, MOR[3]); t.px(18, 6+b, MOR[3])
 
+BRONZ_IS = ramp('17191a', '2e302c', '54503e', '8f7d4a')                     # yanmış tunç
+KEFEN = ramp('4b4037', '7c6c58', 'ad9c7e', 'd8c9a6')
+def taslayan(t, b, f, kos):                                               # yüzünü örtmüş köylü, elinde kaldırılmış taş
+    bacak(t, 11, 18, 21, f, kos, KIL, 2)
+    t.cokgen([(7, 9+b), (15, 9+b), (17, 20+b), (5, 20+b)], KEFEN); t.dik(7, 14+b, 9, 1, KIL[1]); t.cizgi(9, 15+b, 8, 20+b, KEFEN[0]); t.cizgi(13, 15+b, 14, 20+b, KEFEN[0])
+    t.elips(11.5, 5.5+b, 4.6, 4.6, KEFEN); t.dik(10, 5+b, 6, 2, CIZGI); t.px(12, 5+b, ATES[2]); t.px(14, 5+b, ATES[2]); t.dik(7, 7+b, 3, 5, KEFEN[1])
+    s = math.sin(f)*1.4
+    t.cizgi(15, 11+b, 19, 7+b+s, KIL[2], 2); t.elips(20, 3.5+b+s, 3.4, 3, TAS); t.px(19, 3+b+s, TAS[0]); t.px(20, 4+b+s, TAS[0])
+    t.cizgi(7, 11+b, 5, 16+b-s*.5, KIL[1], 2); t.elips(4.6, 17+b-s*.5, 2.2, 2, TAS)
+
+def tasbebek(t, b, f, kos):                                               # taştan kundak; kımıldayınca çatlakları ışır
+    s = math.sin(f)*(1.4 if kos else .4)
+    t.cokgen([(5, 15+s), (13, 12+s), (19, 15), (18, 21), (8, 22)], TAS)
+    for x in (8, 12): t.cizgi(x, 14+s, x+3, 21, KEFEN[2], 2)
+    t.elips(17.5, 13+b*.5, 4.6, 4.4, TAS); t.elips(18, 13.5+b*.5, 3, 3, [TAS[1], TAS[2], TAS[3], TAS[3]])
+    t.dik(17, 12+round(b*.5), 1, 2, CIZGI); t.dik(20, 12+round(b*.5), 1, 2, CIZGI); t.dik(18, 15+round(b*.5), 2, 1, CIZGI)
+    t.cizgi(13, 9+b*.5, 15, 12+b*.5, CIZGI); t.px(10, 17, ATES[2]); t.px(11, 18, ATES[1]); t.px(14, 9+b*.5, ATES[1])
+    if kos: t.cizgi(6, 20, 3-s, 21, TAS[2], 2); t.cizgi(16, 20, 20+s, 22, TAS[1], 2)
+
+def putparca(t, b, f, kos):                                               # Baal'in yanmış başının yarısı; ağzı hâlâ kor
+    t.elips(14, 21, 12, 5, TAS)
+    for x, y in ((4, 22), (22, 23), (10, 24)): t.elips(x, y, 2.4, 2, BRONZ_IS)
+    t.cokgen([(6, 8), (19, 6), (23, 13), (22, 22), (7, 23), (4, 15)], BRONZ_IS)
+    t.cizgi(18, 7, 23, 3, KEMIK[1], 3); t.cizgi(23.4, 3, 23.4, -2, KEMIK[2], 2); t.cizgi(6, 9, 3, 6, KEMIK[0], 3)          # biri kırık boynuz
+    t.dik(15, 10, 5, 3, CIZGI); t.dik(16, 11, 3, 1, ATES[2]); t.px(17, 11, ATES[3]); t.dik(7, 11, 4, 2, CIZGI)
+    a = 1.4+abs(math.sin(f))*1.5
+    t.elips(15, 18, 5.6, 2+a*.6, [CIZGI]*4); t.elips(15, 18.4, 4.2, a, ATES, isik=(0, .9))
+    t.cizgi(9, 8, 12, 14, CIZGI); t.cizgi(12, 14, 9, 19, CIZGI); t.px(11, 13, ATES[1]); t.px(10, 17, ATES[1])
+
 def engel():                                                              # pusu odasının kapısını tutan dikenler
     k = []
     for i in range(3):
@@ -509,9 +560,31 @@ def bosslar():
         t.elips(35.5, 20+b, 7, 8, KEMIK); t.cokgen([(31, 23+b), (36, 23+b), (36, 34+b), (34, 32+b)], KEMIK)
         t.dik(29, 18+b, 5, 1, CIZGI); t.dik(30, 19+b, 3, 2, HAYAL[3]); t.dik(28, 10+b, 8, 4, M[1]); t.dik(28, 13+b, 8, 1, BRONZ[3]); t.px(34, 27+b, CIZGI)
         for k in range(11): a = 1.9+k*.42; q = 9.5-k*.55; t.elips(23+math.cos(a)*q*.8, 15+b-math.sin(a)*q, 2.4-k*.1, 2.4-k*.1, BRONZ if k % 3 else KEMIK)   # kıvrık boynuz
-    for ad, c in (('nephilim', nephilim), ('baal', baal), ('lucifer', lucifer), ('fisilti', fisilti), ('kayin', kayin), ('canavar', canavar), ('kule', kule), ('azazel', azazel)):
+    def baba(t, b, kol, i):                                            # oğluna ilk taşı atan: is içinde cübbe, kucağında kundaklı taş
+        T = ramp('4a2a22', '7a4a36', 'a86e4e', 'd09a70'); C = ramp('1c1a1b', '35302e', '544a43', '786a5c')
+        t.cokgen([(24, 46), (36, 44), (36, 69), (17, 69)], C)
+        for k in range(4): t.cizgi(22+k*4, 50, 19+k*5, 68, C[0])
+        for x in range(18, 36, 4): t.px(x, 67, ATES[1]); t.px(x+1, 68, KIZIL[1])                                    # eteği hâlâ için için yanar
+        t.cokgen([(20, 28+b), (36, 26+b), (36, 54+b), (22, 54+b)], C); t.cokgen([(30, 28+b), (36, 28+b), (36, 48+b), (33, 48+b)], KIZIL)
+        t.dik(21, 50+b, 15, 3, KIL[1]); t.dik(21, 50+b, 15, 1, KIL[3]); t.dik(33, 49+b, 3, 5, BRONZ[2])
+        t.elips(19, 31+b, 7, 6.5, C); t.cokgen([(12, 29+b), (24, 25+b), (25, 30+b), (13, 35+b)], KEFEN)              # omzunda kefen bezi
+        ey = {0: 52, 1: 3, -1: 57}[kol]+b; ex = {0: 13, 1: 16, -1: 9}[kol]; dy = {0: 42, 1: 18, -1: 44}[kol]+b
+        t.cizgi(17, 34+b, 11, dy, T[1], 7); t.cizgi(11, dy, ex, ey, T[2], 6)
+        t.elips(ex, ey+(2 if kol != 1 else -4), 8, 7, TAS); t.cizgi(ex-3, ey, ex+1, ey+5, TAS[0]); t.dik(ex+2, ey+1, 3, 2, KIZIL[2]); t.elips(ex, ey+(-1 if kol != 1 else 2), 3, 2.4, T)
+        t.elips(35.5, 17+b, 8, 9.5, T); t.cokgen([(27, 20+b), (36, 23+b), (36, 41+b), (32, 36+b), (28, 30+b)], ramp('57525a', '85808a', 'b3aeb4', 'dcd8da'))   # ak sakal
+        for j in range(4): t.cizgi(29+j*2, 24+b, 30+j*1.6, 33+j*2+b, h('85808a'))
+        t.cokgen([(26, 6+b), (36, 3+b), (36, 13+b), (26, 15+b)], KEFEN); t.dik(26, 12+b, 10, 3, KIZIL[1]); t.dik(25, 14+b, 3, 14, KEFEN[1])
+        t.dik(30, 17+b, 4, 1, CIZGI); t.dik(30, 18+b, 4, 2, CIZGI); t.dik(31, 18+b, 2, 2, ATES[1] if kol else BRONZ[3]); t.cizgi(29, 15+b, 34, 17+b, C[0], 2)
+        t.dik(33, 27+b, 3, 3 if kol else 1, CIZGI)
+    def baba_kucak(t, b):                                              # simetrik kollar arasında kundaktaki taş bebek
+        t.cokgen([(25, 46+b), (30, 38+b), (42, 38+b), (47, 46+b), (42, 54+b), (30, 54+b)], KEFEN)
+        t.elips(36, 45+b, 5, 5.4, TAS); t.dik(33, 44+b, 2, 2, CIZGI); t.dik(37, 44+b, 2, 2, CIZGI); t.dik(35, 48+b, 2, 1, CIZGI); t.cizgi(27, 50+b, 45, 41+b, KIZIL[1]); t.cizgi(29, 53+b, 46, 48+b, KIZIL[1])
+    for ad, c in (('baba', baba), ('nephilim', nephilim), ('baal', baal), ('lucifer', lucifer), ('fisilti', fisilti), ('kayin', kayin), ('canavar', canavar), ('kule', kule), ('azazel', azazel)):
         k = kare(c)
-        for t in k: t.ayna(); t.cizgile()
+        for i, t in enumerate(k):
+            t.ayna()
+            if ad == 'baba' and i < 4: baba_kucak(t, [0, 1, 2, 1][i])
+            t.cizgile()
         serit('boss_'+ad, k)
 
 # ---------- silahlar: sağa bakar, kabza solda; 40x16 ----------
@@ -768,6 +841,7 @@ def karolar():
         (ramp('14201f', '1c2d2b', '263b37', '345048'), ramp('1a1c1a', '2f332a', '4b4c38', '74704e'), ZEHIR, h('080e0d')),          # 6 av ormanı
         (ramp('2a1420', '3b1b2a', '4c2434', '643143'), ramp('2b1a24', '4c3340', '7d5a5c', 'b08f86'), KIZIL, h('14080f')),          # 7 kan deresi
         (ramp('1f1733', '2b2148', '382c5c', '4b3c78'), ramp('1d1838', '35296a', '5a46a8', '9a84e0'), HAYAL, h('0d0918')),          # 8 bozan söz
+        (ramp('26231f', '35312b', '464038', '595146'), ramp('241f1c', '453c34', '75685a', 'aa9a82'), KIZIL, h('110e0c')),          # 9 taşlananlar vadisi
     ]
     S = 16; satirlar = []
     for ti, (z, d, sus, tepe) in enumerate(TEMA):
@@ -855,7 +929,8 @@ ESYA = ['heykel_devrik', 'dev_kok', 'saksi',  'saban', 'balya', 'cit',  'kutuk_y
         'araba', 'kan_kupu', 'dikili',  'raf', 'kursu', 'kristal',  'orak_masa', 'kazan', 'boga',  'sutun_devrik', 'melek', 'taht',
         'mezar', 'mezar_kirik', 'masa', 'cadir', 'ates', 'varil', 'istif', 'samdan',
         'cicek', 'yaprak',  'tirmik', 'basak',  'kapan', 'mantarcik',  'zincir', 'kaburga',  'kan_izi', 'el',  'parsomen', 'run',  'koz', 'kul',  'tuy', 'cam',
-        'mum', 'post', 'kase', 'hali']
+        'mum', 'post', 'kase', 'hali',
+        'tas_yigini', 'sunak_kirik', 'heykel_kol', 'moloz', 'kundak']
 YESIL = ramp('1f3a24', '2f5a34', '4c8040', '86bc58'); AHSAP = ramp('2e1c18', '55352a', '80543a', 'b07c50'); SAMAN = ramp('5a3c1c', '96692c', 'cc9c44', 'f0d078')
 
 def esya_ciz(ad, t, r):
@@ -1006,6 +1081,20 @@ def esya_ciz(ad, t, r):
         for x, y in ((11, 32), (16, 29), (21, 33)): d(x, y, 2, 4, KEMIK[3]); p(x, y-1, ATES[3]); p(x, y-2, ATES[2]); d(x-1, y+4, 4, 1, KEMIK[1])
     elif ad == 'post': c([(6, 27), (26, 26), (27, 36), (5, 37)], DERI); d(7, 28, 5, 7, KEMIK[2]); l(15, 27, 15, 36, DERI[0])
     elif ad == 'kase': e(16, 33, 4.5, 2.6, KIL); e(16, 32, 3.2, 1.3, SAC); d(22, 32, 5, 1, KEMIK[2])
+    elif ad == 'tas_yigini':                                               # biri için toplanmış taşlar
+        for x, y, a, b in ((8, 33, 5, 4), (17, 34, 6, 4), (25, 33, 5, 4), (12, 28, 5, 4), (21, 28, 5, 4), (16, 23, 4.5, 3.6)): e(x, y, a, b, TAS); l(x-2, y, x, y+2, TAS[0])
+        d(19, 26, 3, 1, KIZIL[1]); p(21, 27, KIZIL[1])
+    elif ad == 'sunak_kirik':
+        tas(5, 26, 22, 11, KIL); d(4, 24, 13, 4, KIL[3]); c([(18, 24), (28, 27), (27, 30), (18, 28)], KIL); l(17, 24, 15, 37, CIZGI); d(8, 30, 5, 1, KIZIL[1]); e(10, 23, 3.4, 1.8, SAC); p(9, 22, KIZIL[2])
+    elif ad == 'heykel_kol':                                               # yanmış heykelden kopmuş kol
+        BR = ramp('17191a', '2e302c', '54503e', '8f7d4a')
+        l(3, 32, 20, 31, BR[1], 8); l(3, 30, 20, 29, BR[2], 3); d(17, 26, 3, 11, BR[3]); e(24, 31, 5, 5, BR)
+        for y in (27, 30, 33): l(26, y, 30, y-1, BR[2], 2)
+        for x, y in ((7, 34), (12, 31), (22, 33)): p(x, y, ATES[1]); p(x+1, y, ATES[2])
+    elif ad == 'moloz':
+        for x, y, a in ((9, 31, 2.6), (16, 34, 3), (23, 30, 2.4), (20, 26, 1.8), (12, 26, 1.6)): e(x, y, a, a*.8, TAS)
+    elif ad == 'kundak':                                                   # içi boş kundak
+        c([(9, 27), (20, 25), (24, 31), (14, 35), (8, 32)], KEMIK); e(20, 29, 3, 3, [CIZGI]*4); l(11, 28, 14, 34, KIZIL[1]); l(15, 27, 18, 33, KIZIL[1])
     elif ad == 'hali':
         d(0, 25, 32, 14, KIZIL[1]); d(1, 26, 30, 12, KIZIL[0]); d(2, 27, 28, 10, KIZIL[1])
         for x in range(4, 29, 6): d(x, 31, 3, 3, BRONZ[1]); p(x+1, 32, BRONZ[3])
@@ -1020,7 +1109,7 @@ def esyalar():
     Image.fromarray(np.concatenate([np.concatenate(k[i:i+8], axis=1) for i in range(0, len(k), 8)])).save(os.path.join(CIKIS, 'esya.png'))
     k = []                                                                # alçak duvar: karolar.png satırlarının renginde
     for d in [ramp('3a1a1e', '66302c', '9c4f3a', 'c98a62'), ramp('1d2620', '35452f', '566a43', '7f925a'), ramp('1b1a42', '2c2f70', '4350a0', '7088d0'), KIL, ramp('24301f', '44502f', '75783f', 'b0a45c'),
-              ramp('33241a', '5c4028', '8c6a3c', 'c4a160'), ramp('1a1c1a', '2f332a', '4b4c38', '74704e'), ramp('2b1a24', '4c3340', '7d5a5c', 'b08f86'), ramp('1d1838', '35296a', '5a46a8', '9a84e0')]:
+              ramp('33241a', '5c4028', '8c6a3c', 'c4a160'), ramp('1a1c1a', '2f332a', '4b4c38', '74704e'), ramp('2b1a24', '4c3340', '7d5a5c', 'b08f86'), ramp('1d1838', '35296a', '5a46a8', '9a84e0'), ramp('241f1c', '453c34', '75685a', 'aa9a82')]:
         t = Tuval(16, 28); t.dik(0, 4, 16, 24, d[1]); t.dik(0, 4, 16, 10, d[3]); t.dik(0, 3, 16, 1, CIZGI); t.dik(0, 13, 16, 1, d[2])
         for x, y in ((3, 7), (10, 9), (6, 11)): t.dik(x, y, 3, 1, d[2])
         for y in range(15, 28, 4): t.dik(0, y+3, 16, 1, d[0]); t.dik((y % 8)+1, y, 1, 3, d[0]); t.dik((y % 8)+9 if y % 8 < 7 else 0, y, 1, 3, d[0])
@@ -1031,6 +1120,13 @@ def esyalar():
     t = Tuval(20, 24)
     for a, b in ((5, 20), (10, 21), (15, 19)): t.elips(a, b, 2.4, 1.6, SAC)
     t.cizgile(); k.append(t); serit('kup', k)
+    k = []                                                                # yere düşmüş, vurulabilen taş (Vadi)
+    for i in range(2):
+        t = Tuval(20, 20)
+        if i == 0: t.elips(10, 13, 6, 5, ramp('33313e', '55526a', '7c788c', 'a8a4b4')); t.cizgi(8, 10, 11, 15, h('33313e')); t.px(7, 10, h('dcd8e2')); t.px(8, 9, h('dcd8e2'))
+        else: [t.elips(a, b, 1.8, 1.4, TAS) for a, b in ((5, 16), (10, 17), (14, 15))]
+        t.cizgile(); k.append(t)
+    serit('atiltas', k)
     k = []                                                                # barikat
     t = Tuval(20, 28); [t.cizgi(3, 10+i*6, 17, 8+i*6, AHSAP[2+i % 2], 3) for i in range(3)]; t.cizgi(4, 5, 15, 26, AHSAP[1], 3); t.cizgi(15, 5, 5, 26, AHSAP[2], 3); [t.px(x, y, TAS[3]) for x, y in ((5, 10), (15, 9), (5, 22), (15, 21))]; t.cizgile(); k.append(t)
     t = Tuval(20, 28); t.cizgi(3, 25, 9, 21, AHSAP[1], 2); t.cizgi(8, 25, 17, 24, AHSAP[2], 2); t.cizgi(13, 21, 17, 19, AHSAP[1]); t.cizgile(); k.append(t); serit('barikat', k)
@@ -1109,6 +1205,7 @@ if __name__ == '__main__':
     for y in (yilan, sarmasik, korkuluk, karga, mantar, melez, ceset, cirak, kor, kurbanci, dusmus, golge): karakter(y.__name__, y)
     karakter('kurt', kurt, 28)
     for y in (kok, tasci, emici, yansi, davulcu): karakter(y.__name__, y)
+    karakter('taslayan', taslayan); karakter('tasbebek', tasbebek); karakter('putparca', putparca, 28)
     karakter('agci', agci, 28); karakter('kanat', kanat, 28); karakter('yigin', yigin, 32, 28); engel()
     bosslar(); silahlar(); tilsimlar(); esik(); menu_arka(); nesneler(); karolar(); isik(); kahve(); ot(); esyalar(); karsilasma()
     im = Image.open(os.path.join(CIKIS, 'oyuncu_0.png')).crop((0, 0, 24, 24)); t = Image.new('RGBA', (32, 32), h('1a1013')); t.alpha_composite(im, (4, 4))

@@ -94,6 +94,25 @@ func ana_liste() -> void:
 	l.append([Dil.c("Duel"), func(): arayuz.ekran_ac(DuelloEkrani.new())])
 	l += [[Dil.c("Book"), func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], [Dil.c("Settings"), func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))], [Dil.c("Quit"), func(): get_tree().quit()]]
 	_liste(l)
+	# son iki satır ikişer düğme: alt alta hepsi ekrana sığmıyor
+	var n := _yer.get_child_count()
+	var cikis: Button = _yer.get_child(n - 1)
+	var ayar: Button = _yer.get_child(n - 2)
+	var kitap: Button = _yer.get_child(n - 3)
+	_yan_yana(kitap, Kit.dugme(Dil.c("Deeds"), func(): arayuz.ekran_ac(Basarimlar.new().kur(arayuz.ana.ana_menu)), 220))
+	_yan_yana(ayar, cikis)
+
+func _yan_yana(sol: Button, sag: Button) -> void:
+	var satir := Kit.kutu(false, 10)
+	_yer.add_child(satir)
+	_yer.move_child(satir, sol.get_index())
+	sol.reparent(satir)
+	if sag.get_parent(): sag.reparent(satir)
+	else: satir.add_child(sag)
+	for b: Button in [sol, sag]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.x = 150
+		b.add_theme_font_size_override("font_size", Kit.boyu(34))
 
 func _kat(d: Dictionary) -> int: return int(d.get("en_derin", 0)) * (1 if int(d.get("surum", 1)) >= 4 else 2) + 1
 

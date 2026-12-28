@@ -1,6 +1,6 @@
 class_name Boss
 extends Canli
-## Sekiz boss ve üç ek dövüş. Her saldırı `plan`a zamanlanmış adımlar yazar; adımlar sırayla işler.
+## Dokuz boss ve üç ek dövüş. Her saldırı `plan`a zamanlanmış adımlar yazar; adımlar sırayla işler.
 ## Canı %50'nin altına inince 2. evre: daha hızlı ve yeni saldırılar. Tek patlamayla evre atlanmaz.
 ## Lucifer %25'te son nefesine geçer. Gardı her kırılışında daha zor kırılır.
 
@@ -19,6 +19,8 @@ const BILGI := {
 		sozler = ["\"Sit. The lesson begins.\"", "\"So this is the breath. It came on its own feet.\""]},
 	baal = {ad = "BAAL, THE PRICE OF ABUNDANCE", can = 2300, hiz = 30, ruh = 900, cagir = "rahip", saldirilar = ["cekic", "yelpaze", "sarmal", "alev", "cagir"], mermi = "alev",
 		sozler = ["\"Give me your breath, and I return every child.\"", "\"One child was missing that night. You fed me stone!\""]},
+	baba = {ad = "THE FATHER, FIRST STONE", can = 3700, hiz = 52, ruh = 1100, saldirilar = ["kaya", "cekic", "supur", "hucum", "tas"], mermi = "tas",
+		sozler = ["\"Have you seen my son? I gave him to the fire myself.\"", "\"He burned our god! Throw! THROW!\""]},
 	lucifer = {ad = "LUCIFER, CAST INTO SHADOW", can = 4800, hiz = 48, ruh = 1400, cagir = "etimmu", saldirilar = ["halka", "kanat", "isin", "sarmal", "isinlan", "yagmur", "cagir"], mermi = "buyu",
 		sozler = ["\"Give me your breath, and wake this morning. The well was never opened.\"", "\"He sent you to me. Did you never wonder why?\""]},
 	# Oyun.EK: kat sırasında yer almazlar
@@ -33,12 +35,12 @@ const BILGI := {
 ## Bossun Lucifer'ın bedenine verdiği parça; devrilince duyurulur.
 const PARCA := {fisilti = "Lucifer's body lost its voice", kayin = "Lucifer's body lost its hand", canavar = "Lucifer's body lost its hunger",
 	nephilim = "Lucifer's body lost its blood", kule = "Lucifer's body lost its flesh and bone", azazel = "Lucifer's body lost its name",
-	baal = "Lucifer's body lost its heart", lucifer = "\"He did not hide. I came down.\""}
+	baal = "Lucifer's body lost its heart", baba = "Lucifer's body lost its eyes", lucifer = "\"He did not hide. I came down.\""}
 
 ## Derindeki bosslar daha sert vurur: oyuncunun canı ve zırhı da yol boyunca büyür.
 const SERTLIK := 0.11
 
-const AGIR := ["kayin", "canavar", "nephilim", "baal"]     # adımı yeri titretir
+const AGIR := ["kayin", "canavar", "nephilim", "baal", "baba"]     # adımı yeri titretir
 const SUZULEN := ["azazel", "lucifer", "tufan", "yokluk"]
 
 @onready var govde: Sprite2D = $Govde
@@ -69,21 +71,25 @@ var _poz_on := 0
 var _poz_t := 0.0
 var _bas := 0                    # son basılan ayak
 var ozel: BossOzel                # yalnız bu bossa ait hareketler
+var ikiz := false                # Sonsuz İniş'te asıl bossun yanındaki ikincisi: canı az, özgün hareketi yok
 var olcek := 1.0                 # kendi katından derindeyse (Yeni Oyun+) güçlenir, sığdaysa zayıflar
 
 func _ready() -> void:
 	b = BILGI[tur]
 	yaricap = 15
-	var ev := Oyun.KATLAR.find_custom(func(k): return k.boss == tur)
-	if ev < 0: ev = Oyun.kat / 2
-	olcek = (1.0 + 0.2 * (Oyun.kat / 2)) / (1.0 + 0.2 * ev)
-	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.seviye())
+	var ev := mini(Oyun.SIRA.find(Oyun.KATLAR.find_custom(func(k): return k.boss == tur)), 7)          # son iki boss aynı yerde sayılır
+	var yer := Oyun.boss_yeri()
+	if ev < 0: ev = yer
+	olcek = (1.0 + 0.2 * yer) / (1.0 + 0.2 * ev)
+	can_en = b.can * olcek * (1.0 + 0.6 * Oyun.seviye()) * (0.6 if ikiz else 0.8 if Oyun.ikiz_mi() else 1.0)
 	can = can_en
-	guc = (1.0 + SERTLIK * ev) * (1.0 + 0.3 * Oyun.seviye()) * (1.0 + 0.06 * (Oyun.kat / 2)) / (1.0 + 0.06 * ev)
+	if tur == "baba": denge_esik = 240.0                   # kalabalığın ve geri vurulan taşların payı var, silah tek başına zor sarsar
+	guc = (1.0 + SERTLIK * ev) * (1.0 + 0.3 * Oyun.seviye()) * (1.0 + 0.06 * yer) / (1.0 + 0.06 * ev)
+	if Oyun.sonsuz: guc = (1.0 + SERTLIK * 7) * (1.0 + 0.3 * Oyun.seviye()) * (1.0 + 0.06 * Oyun.kat) * (0.85 if Oyun.ikiz_mi() else 1.0)      # her boss Lucifer gibi vurur, kat kat artar
 	govde.texture = load("res://assets/sprites/boss_%s.png" % tur)
 	_malzeme_kur(govde)
 	var y := "res://scripts/ozel_%s.gd" % tur
-	if ResourceLoader.exists(y):
+	if not ikiz and ResourceLoader.exists(y):
 		ozel = load(y).new()
 		ozel.boss = self
 		ozel.dunya = dunya
@@ -144,8 +150,14 @@ func _physics_process(delta: float) -> void:
 		_plan_isle(delta)
 		return
 	denge = maxf(0, denge - 5 * delta)
-	bekle -= delta
-	yuru(fark.normalized() * b.hiz * (1.2 if evre == 2 else 1.0) if fark.length() > 34 else Vector2.ZERO, delta)
+	var oteki: Boss = dunya.boss if ikiz else dunya.ikiz
+	var it := Vector2.ZERO
+	if is_instance_valid(oteki) and oteki != self and not oteki.oldu:          # ikizler üst üste binmez, sırayla saldırır
+		var a := global_position - oteki.global_position
+		if a.length() < 58: it = (a.normalized() if a.length() > 1 else Vector2.RIGHT) * 45.0
+		bekle -= delta * (0.65 if not oteki.plan.is_empty() else 1.0)
+	else: bekle -= delta
+	yuru((fark.normalized() * b.hiz * (1.2 if evre == 2 else 1.0) if fark.length() > 34 else Vector2.ZERO) + it, delta)
 	if bekle <= 0: _sec(fark.length())
 
 func _plan_isle(delta: float) -> void:
@@ -239,7 +251,10 @@ func _s_kaya() -> void:
 		_adim(z, func():
 			_hazirlan()
 			yer[0] = dunya.hedef()
-			dunya.tehlike(yer[0], 30, 0.8 / (1.2 if evre == 2 else 1.0), 24 * guc))
+			var h := dunya.tehlike(yer[0], 30, 0.8 / (1.2 if evre == 2 else 1.0), 24 * guc)
+			h.tas = true
+			h.birak = tur == "baba"
+			h.atan = merkez() + Vector2(0, -34))
 		_adim(z + 0.8, func():
 			poz = 2
 			for j in 8: dunya.mermi(yer[0], Vector2.from_angle(TAU * j / 8 + k * 0.4) * 105, 12 * guc, "tas", false))
@@ -392,7 +407,7 @@ func _s_tas() -> void:
 	_hazirlan()
 	Ses.cal("kukre", -10)
 	for i in (12 if evre == 2 else 7):
-		_adim(0.2 + i * 0.16, func(): dunya.tehlike(dunya.hedef() + Vector2.from_angle(randf() * TAU) * randf_range(0, 55), 20, 0.85, 18 * guc))
+		_adim(0.2 + i * 0.16, func(): dunya.tehlike(dunya.hedef() + Vector2.from_angle(randf() * TAU) * randf_range(0, 55), 20, 0.85, 18 * guc).set("tas", tur == "baba" and i % 3 == 0))
 	_bitir(0.8 + 0.16 * (12 if evre == 2 else 7), 1.0)
 
 # --- Baal ---
@@ -605,4 +620,7 @@ func _gorunum(delta: float) -> void:
 	var f := dunya.oyuncu.position - position if dunya.oyuncu else Vector2.ZERO
 	govde.self_modulate.a = move_toward(govde.self_modulate.a, 0.5 if f.y < 0 and f.y > -66 and absf(f.x) < 34 else 1.0, 0.08)
 	govde.modulate = Color(0.6, 0.6, 0.9) if sersem > 0 else (Color(1.5, 0.75, 0.85) if son_nefes else (Color(1.25, 0.9, 0.9) if evre == 2 else Color.WHITE))
-	if ozel and not oldu: ozel.gorunum(govde)
+	if ozel and not oldu:
+		ozel.gorunum(govde)
+		var acik := govde.visible and govde.modulate.a > 0.5          # gizlenen bossun yerini gölgesi ve ışığı ele vermesin
+		for n in get_children(): if n is LightOccluder2D or n is PointLight2D or n.name == "Golge": n.visible = acik

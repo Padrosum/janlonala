@@ -29,7 +29,7 @@ func _golgelik(n: Node) -> LightOccluder2D:
 
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "D", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.inise_basla()
 	var sizan := 0
 	var kapali := 0

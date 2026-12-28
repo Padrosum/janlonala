@@ -87,8 +87,9 @@ func _birlestir() -> void:
 		if e.t != "tilsim": continue
 		var y := Kit.yuva(e, 96, func(): _sec(i), func(_e): pass, i == a or i == b)
 		if not Kit.mobil:
-			y.mouse_entered.connect(func(): if kip == 1 and i != a and i != b: _birlesme(e))
-			y.mouse_exited.connect(func(): if kip == 1 and i != a and i != b: _birlesme())
+			# ertelenir: liste yenilenirken fareden çıkan yuva, ağaç değişirken paneli silip oyunu çökertiyordu
+			y.mouse_entered.connect(func(): if kip == 1 and i != a and i != b: _birlesme(e), CONNECT_DEFERRED)
+			y.mouse_exited.connect(func(): if kip == 1 and i != a and i != b: _birlesme(), CONNECT_DEFERRED)
 		if a >= 0 and b < 0 and i != a and Esya.birlestir(Oyun.canta[a], e).is_empty(): y.modulate.a = 0.35
 		g.add_child(y)
 		if i == maxi(a, 0): Kit.odakla(y)

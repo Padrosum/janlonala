@@ -81,7 +81,7 @@ func _dene(tur: String) -> void:
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "Bekci", "tas", Gorunus.varsayilan())
 	if Oyun.arg.has("foto2"): get_window().size = Vector2i(1440, 810)
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.tohum = 7
 	Oyun.inise_basla()
 	Oyun.tohum = 7

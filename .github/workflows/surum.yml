@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: zindan, arg: "-s tests/test_zindan.gd" }
+          - { ad: zindan, arg: "-s tests/test_zindan.gd -- --zindan" }
           - { ad: akis, arg: "--audio-driver Dummy -- --akis" }
           - { ad: donus, arg: "--audio-driver Dummy -- --donus" }
           - { ad: dusmanlar, arg: "--audio-driver Dummy --fixed-fps 60 -- --dusmanlar" }
@@ -32,6 +32,10 @@ jobs:
           - { ad: duello, arg: "--audio-driver Dummy -- --duello" }
           - { ad: bolgeler, arg: "--audio-driver Dummy --fixed-fps 60 -- --bolgeler" }
           - { ad: bosslar, arg: "--audio-driver Dummy --fixed-fps 60 -- --bosslar" }
+          - { ad: ozel, arg: "--audio-driver Dummy --fixed-fps 60 -- --ozel=hepsi" }
+          - { ad: bekci, arg: "--audio-driver Dummy --fixed-fps 60 -- --bekci=hepsi" }
+          - { ad: ek, arg: "--audio-driver Dummy --fixed-fps 60 -- --ek" }
+          - { ad: sonsuz, arg: "--audio-driver Dummy --fixed-fps 60 -- --sonsuz" }
           - { ad: isik, arg: "--audio-driver Dummy --fixed-fps 60 -- --isik" }
           - { ad: dokunma, arg: "--audio-driver Dummy --fixed-fps 60 -- --dokunmatik --dokunma" }
           - { ad: telefon, arg: "--audio-driver Dummy -- --tur=/tmp --dokunmatik" }

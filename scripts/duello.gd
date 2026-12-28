@@ -115,7 +115,7 @@ func _dovus(m: Array) -> void:
 const BICIM := ["savur", "sapla", "atil", "cek", "don", "ez", "dalga", "ok", "ucok", "buyu", "kure", "balta"]
 
 # --- maç ---
-static func harita_sayisi() -> int: return Oyun.KATLAR.size() + DuelloHarita.HARITA.size()
+static func harita_sayisi() -> int: return Oyun.DUELLO_ARENA + DuelloHarita.HARITA.size()
 
 func _bekle(sure: float, is_: Callable) -> void:
 	var no := _no
@@ -214,6 +214,7 @@ func _sonuc(ben_dustum: bool, o_dustu: bool) -> void:
 func _mac_bitti() -> void:
 	durum = BITTI
 	ana.dunya.oyuncu.kilit = true
+	if skor[0] > skor[1]: Basarim.ver("duello")
 	Ses.cal("zafer" if skor[0] > skor[1] else "oldun", -4, 0)
 	ana.arayuz.panel_ac(Dil.c("VICTORY") if skor[0] > skor[1] else Dil.c("DEFEAT"), "%s  %d : %d  %s" % [Oyun.isim, skor[0], skor[1], rakip_isim], [
 		{ad = Dil.c("Rematch"), sec = func():

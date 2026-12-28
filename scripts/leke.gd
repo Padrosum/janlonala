@@ -6,7 +6,7 @@ const EN_COK := 48
 const OMUR := 26.0
 const KAN := Color("4a0f18")
 const YANIK := Color("0c0809")
-const KURU := ["asker", "okcu", "rahip", "etimmu", "korkuluk", "golge", "kor", "yansi", "tasci", "sarmasik", "kok", "mantar"]          # kanı olmayanlar
+const KURU := ["asker", "okcu", "rahip", "etimmu", "korkuluk", "golge", "kor", "yansi", "tasci", "sarmasik", "kok", "mantar", "tasbebek", "putparca"]          # kanı olmayanlar
 
 var dunya: Dunya
 var izler: Array = []          # {p, renk, r, t, parca: [Rect2]}

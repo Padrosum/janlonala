@@ -12,6 +12,11 @@ var esik := false
 var z: Zindan
 var oyuncu: Oyuncu
 var boss: Boss
+var boss_yara := 0                # bu dövüşte alınan yara, içilen testi, geri vurulan taş (Basarim)
+var boss_testi := 0
+var geri_tas := 0
+var _ciftti := false
+var ikiz: Boss                    # Sonsuz İniş'in derininde bossun yanındaki ikincisi
 var boss_alani := Rect2()
 var arena: Arena
 var duello: Duello
@@ -248,7 +253,7 @@ func _yerlestir() -> void:
 			n.free()
 			continue
 		if ad == "sutun": _sprite("sutun", 1, Vector2(0, -18), n)
-		elif ad == "bolme": _sprite("bolme", 9, Vector2(0, -12), n).frame = _karo_satir()
+		elif ad == "bolme": _sprite("bolme", 10, Vector2(0, -12), n).frame = _karo_satir()
 		elif ad not in ["", "su"]:
 			var s := _sprite("arena/" + ad, 1, Vector2.ZERO, n)
 			s.offset.y = -s.texture.get_height() / 2.0 + 2
@@ -284,7 +289,7 @@ func _yerlestir() -> void:
 	if z.lanetli.x >= 0: nesne("lanetli", _p(z.lanetli))
 	if z.tutsak.x >= 0 and Karsilasma.bekleyen() != "": nesne("tutsak", _p(z.tutsak), Karsilasma.bekleyen())
 	dusmanlari_diz()
-	if not Oyun.gecit and not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == Oyun.kat:
+	if not Oyun.gecit and not Oyun.sonsuz and not Oyun.kalinti.is_empty() and Oyun.kalinti.kat == Oyun.kat:
 		var aday := z.odalar.filter(func(o): return o.tur == "savas")
 		nesne("kalinti", _p(aday.pick_random().orta))
 	var bo: Dictionary = z.odalar[z.boss_oda]
@@ -297,17 +302,27 @@ func _yerlestir() -> void:
 			_sis_kapat()
 		return
 	if not z.bosslu: return
-	boss = preload("res://scenes/boss.tscn").instantiate()
-	boss.tur = Oyun.kat_bilgi().boss
-	boss.dunya = self
-	boss.position = _p(bo.orta) + (Vector2(0, -20) if z.sis_dikey else Vector2.ZERO)
-	varlik.add_child(boss)
-	Isik.golgelik(boss, 13)
-	isik_ekle(boss, Vector2(0, -20), Color("d06050"), 0.7, 1.3)
+	var yer := _p(bo.orta) + (Vector2(0, -20) if z.sis_dikey else Vector2.ZERO)
+	var iki := Oyun.ikiz_mi()
+	boss = _boss_ekle(Oyun.kat_bilgi().boss, yer + Vector2(-44 if iki else 0, 0), false)
+	if iki:
+		var aday := Oyun.KATLAR.map(func(k): return k.boss).filter(func(t): return t != boss.tur)
+		ikiz = _boss_ekle(aday[Oyun.tohum % aday.size()], yer + Vector2(44, 0), true)
 	arena = Arena.kur(self, boss, bo, boss.tur)
 	arena.kayalar = kayalar
 	add_child(arena)
 	_sis_kur()
+
+func _boss_ekle(tur: String, p: Vector2, ikinci: bool) -> Boss:
+	var b: Boss = preload("res://scenes/boss.tscn").instantiate()
+	b.tur = tur
+	b.dunya = self
+	b.ikiz = ikinci
+	b.position = p
+	varlik.add_child(b)
+	Isik.golgelik(b, 13)
+	isik_ekle(b, Vector2(0, -20), Color("d06050"), 0.7, 1.3)
+	return b
 
 func _sis_kur() -> void:
 	_sis = Polygon2D.new()
@@ -603,11 +618,16 @@ func ekrana(p: Vector2) -> Vector2:              # dünya -> arayüz pikseli
 # --- boss ---
 func _boss_basla() -> void:
 	boss_basladi = true
+	boss_yara = 0
+	boss_testi = 0
+	geri_tas = 0
+	_ciftti = ikiz != null
 	_sis_kapat()
 	Ses.cal("kapi")
 	Ses.muzik("muzik_son" if Oyun.son_kat() or boss.tur == "lucifer" else "muzik_boss")
-	arayuz.boss_goster(boss)
+	arayuz.boss_goster(boss, ikiz)
 	arena.basla()
+	if ikiz: ikiz.uyan()
 	boss.uyan()
 	if boss.evre == 2: gorsel.evre(boss.tur, boss.merkez())
 
@@ -620,7 +640,22 @@ func _sis_kapat() -> void:
 	_sis_govde.position = _sis.position
 	add_child(_sis_govde)
 
+## İkizlerden biri düştü: öbürü tek başına sürdürür.
+func _biri_dustu(b: Boss) -> void:
+	if b == boss: boss = ikiz
+	ikiz = null
+	arena.boss = boss
+	dur(0.2)
+	sars(9)
+	Ses.cal("kukre", -8)
+	parca(b.merkez(), Color("c5f5dc"), 50, -30)
+	ruh_uc(b.merkez(), int(b.b.ruh * Oyun.RUH_ORANI * b.olcek * 0.6))
+	arayuz.boss_goster(boss)
+	arayuz.duyuru(Dil.c("ONE HAS FALLEN"), Color("f3cf72"), 1.8, Dil.c(boss.b.ad))
+	Oyun.testi = mini(Oyun.testi + 1, Oyun.testi_max())
+
 func boss_oldu(b: Boss) -> void:
+	if ikiz: return _biri_dustu(b)
 	kat_bitti = true
 	arena.bitir()
 	gorsel.evre("")
@@ -638,7 +673,7 @@ func boss_oldu(b: Boss) -> void:
 	parca(b.merkez(), Color("c5f5dc"), 70, -30)
 	ruh_uc(b.merkez(), int(b.b.ruh * Oyun.RUH_ORANI * b.olcek))
 	arayuz.boss_goster(null)
-	arayuz.duyuru(Dil.c("THE SHADOW HAS LIFTED") if Oyun.son_kat() else Dil.c("THE GATE IS OPEN"), Color("f3cf72"), 3.0, "" if Oyun.gecit else Dil.c(Boss.PARCA[b.tur]))
+	arayuz.duyuru(Dil.c("THE SHADOW HAS LIFTED") if Oyun.son_kat() else Dil.c("THE GATE IS OPEN"), Color("f3cf72"), 3.0, "" if Oyun.gecit else Dil.c("Floor %d of the endless descent") % (Oyun.kat + 1) if Oyun.sonsuz else Dil.c(Boss.PARCA[b.tur]))
 	_sis_govde.queue_free()
 	_sis.queue_free()
 	if Oyun.gecit:                                  # dinlenme yok: boss başına bir testi
@@ -650,6 +685,7 @@ func boss_oldu(b: Boss) -> void:
 	Oyun.kata_ulas(Oyun.kat + 1)
 	var ilk := b.tur not in Oyun.yenilen
 	if ilk: Oyun.yenilen.append(b.tur)
+	Basarim.boss(b.tur, boss_yara, boss_testi, _ciftti)
 	if not Oyun.gecit: boss_ganimeti(b)
 	elif Oyun.ek >= 0: _ek_ganimeti(b, ilk)
 	var o: Vector2 = _p(z.odalar[z.boss_oda].orta)
@@ -943,6 +979,29 @@ func tehlike(p: Vector2, r: float, sure: float, hasar: float, takip: Node2D = nu
 	h.alev = alev
 	alt.add_child(h)
 	return h
+
+## Düşen taş yerde kalır; silahla vurulunca düşmana uçar (Nesne.kiril). En çok TAS_EN_COK tane durur, eskisi ufalanır.
+const TAS_EN_COK := 7
+func tas_birak(p: Vector2) -> void:
+	if duello or duvar_mi(p): return
+	var l := get_tree().get_nodes_in_group("atiltas")
+	if l.any(func(n): return n.position.distance_to(p) < 14): return
+	if l.size() >= TAS_EN_COK:
+		l[0].remove_from_group("atiltas")
+		l[0].remove_from_group("kirilan")
+		l[0].queue_free()
+	nesne("atiltas", p).add_to_group("atiltas")
+
+## Geri vurulan taşın isabeti.
+func tas_vurdu(d: Canli, y: Vector2) -> void:
+	if d is Boss:
+		if d.tur == "baba":
+			geri_tas += 1
+			if geri_tas >= Basarim.GERI_TAS: Basarim.ver("tasla")
+		d.vurul(Bolge.dusman_hasari(16), y * 60, d.denge_esik * 0.2)
+	else: d.vurul(Bolge.dusman_hasari(26), y * 190, 30)
+	parca(d.merkez(), Color("a8a4b4"), 12, -20)
+	sars(3)
 
 func isin(p: Vector2, aci: float, uz: float, gen: float, sure: float, hasar: float) -> void:
 	var h := _tehlike_yap(p, gen, sure, hasar)

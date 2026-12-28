@@ -29,12 +29,12 @@ func _foto(ad: String) -> void:
 func _kos() -> void:
 	var ar = ana.arayuz
 	Oyun.yeni_oyun(1, "D", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
-	Oyun.en_derin = 15
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
+	Oyun.en_derin = Oyun.KAT_SAYISI - 1
 	Oyun.inise_basla(false, 0)
 	# --- iz ve tutsak
 	var yonlu := 0
-	for i in 8:
+	for i in 9:
 		await _kat(i * 2, 300 + i)
 		var iz := bul("iz")
 		bak("%d. katta iz var" % (i * 2 + 1), iz != null)
@@ -137,7 +137,7 @@ func _kos() -> void:
 		if n.kim == "ozan": await _foto("esik-soz")
 		ar.kapat()
 	ar.ekran_ac(Kitap.new().kur(ar.kapat))
-	var iz_d: Button = ar.panel.find_children("*", "Button", true, false).filter(func(b): return "/ 16" in b.text)[0]
+	var iz_d: Button = ar.panel.find_children("*", "Button", true, false).filter(func(b): return "/ 18" in b.text)[0]
 	bak("Kitap'ta izler sayfası", not iz_d.disabled)
 	iz_d.pressed.emit()
 	await _foto("kitap")

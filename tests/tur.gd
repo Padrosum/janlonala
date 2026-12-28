@@ -79,7 +79,7 @@ func _kos() -> void:
 	await sn(1.4)
 	await kare("onsoz")
 	ar.kapat()
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.ruh = 1840
 	Oyun.kul = 196
 	Oyun.canta.clear()
@@ -123,7 +123,7 @@ func _kos() -> void:
 	Oyun.hesapla()
 	ar.ekran_ac(BedenEkrani.new())
 	await kare("beden")
-	Oyun.en_derin = 15
+	Oyun.en_derin = Oyun.KAT_SAYISI - 1
 	Oyun.kalinti = {kat = 9, ruh = 1234}
 	Oyun.devam = {kat = 4, ilkeler = [], ruh = 0}
 	ar.ekran_ac(KatSec.new())
@@ -132,6 +132,7 @@ func _kos() -> void:
 	Oyun.dongu = 1
 	Oyun.yenilen = Oyun.KATLAR.map(func(k): return k.boss)
 	Oyun.gecit_en = {boss = 8, sure = 754.0}
+	Oyun.sonsuz_en = 14
 	Oyun.lanet_sec = ["evre", "ocak"]
 	ar.ekran_ac(KatSec.new())
 	await kare("kapi-yeni-oyun")
@@ -139,6 +140,17 @@ func _kos() -> void:
 	await kare("lanetler")
 	ar.gecit_sor()
 	await kare("gecit-aciklama")
+	ar.sonsuz_sor()
+	await kare("sonsuz-aciklama")
+	ar.sonsuz_paneli(14, true, true)
+	await kare("sonsuz-sonuc")
+	Basarim.acik = ["lucifer", "yarasiz", "kayin", "izler", "ikiz"]
+	ar.ekran_ac(Basarimlar.new().kur(ar.kapat))
+	await kare("basarimlar")
+	ar.ekran_ac(Yaratici.new().kur(1, true))
+	ar.panel.g.bas = 7
+	ar.panel.tazele()
+	await kare("ayna-kilitli")
 	ar.gecit_paneli(5, 401.0, false)
 	await kare("gecit-sonuc")
 	Oyun.dongu = 0
@@ -151,7 +163,7 @@ func _kos() -> void:
 	await kare("kitap")
 	Oyun.tanidik = ["yilan", "sarmasik", "asker", "kok", "korkuluk", "karga", "kural0", "kural1", "kurt"]
 	Oyun.oldurulen = {"yilan": 12, "kok": 2}
-	ar.panel.find_children("*", "Button", true, false).filter(func(b): return "/ 27" in b.text)[0].pressed.emit()
+	ar.panel.find_children("*", "Button", true, false).filter(func(b): return "/ %d" % Dusman.TUR.size() in b.text and "/ 18" not in b.text)[0].pressed.emit()
 	await kare("defter")
 	ar.panel.ac("kok")
 	await kare("defter-yarim")
@@ -167,6 +179,9 @@ func _kos() -> void:
 	await kare("yardim")
 	ar.zafer_paneli()
 	await kare("zafer")
+	Oyun.kaydet()
+	ar.ekran_ac(AnaMenu.new())
+	await kare("menu-kayitli")
 	ar.kapat()
 	for e: Onsoz in [Onsoz.new(), SonEkrani.new()]:
 		ar.ekran_ac(e)
@@ -193,7 +208,7 @@ func _kos() -> void:
 	await kare("ilke-birak")
 	ar.kapat()
 	Oyun.kat = 1
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	ana._kur(false)
 	await sn(0.3)
 	ana.dunya.oyuncu.position = ana.dunya.boss_alani.get_center() + Vector2(0, 60)

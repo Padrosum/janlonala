@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.7.0
+- **A new region, the Valley of Stones**, two floors just before Lucifer: this is where they stoned the boy who burned Baal's statue. Stones rain on every fight and stay where they fall. Strike one and it flies at your enemies. Three new creatures live there, and the boss is the Father, who threw the first stone. The descent is now 18 floors.
+- **Endless Descent**, opened by felling Lucifer. It starts harder than Lucifer and keeps growing, and from floor 8 bosses come in pairs. The souls you bring are safe. If you die you keep half of what you gathered, and if you walk out you keep it all. Your deepest floor is recorded.
+- **22 deeds**, such as felling Cain without being hurt. Each opens a new look at the mirror: six heads, ten cloths, four eye colours and two hair colours. None of them makes you stronger. Deeds you have already earned are counted from your saves.
+- Three new bosses in the Echoes, reached from the gate at the Threshold. Semyaza, the Chained Watcher, and the Flood open once the first eight bosses have fallen. The third waits beneath Lucifer in New Game+. Each has its own arena and moves. Losing costs you nothing, and the first win gives a reward.
+- Every boss has a new move in its second phase:
+  - The Whisper offers false fruit.
+  - Cain is followed by his brother's shadow.
+  - The Monster of the Woods hides until only its eyes show.
+  - The First Nephilim drinks your blood.
+  - The Corpse Tower falls apart and crawls.
+  - Azazel repeats your last attack back at you.
+  - Baal calls an offering you can save.
+  - Lucifer puts out the light.
+  - The Father gives his bundle to the fire once more. He never looks inside.
+- Each of these moves has an answer. Find it and the boss is stunned or hurt.
+- The Boss Gauntlet now has nine bosses. A finished run from an older version still counts as a deed.
+- Fixed a crash that could happen while moving the mouse over talismans at the anvil.
+- Fixed the main menu running off the screen when a save exists.
+- All eight wardens have a second move.
+- Shadows and glow now starts on for phones too. If the frame rate stays low for a few seconds, the game turns it off and tells you. If you have set it yourself, your choice stays.
+
+It installs over 1.6.0 and keeps your saves. An unfinished descent waiting at Lucifer's floors still continues there. The duel has not changed, so 1.5.0, 1.6.0 and 1.7.0 can play each other.
+
+Known limits: the new fights were balanced with a bot, not yet by people playing them. The Windows build has not been tested on a real machine yet.
+
 ## 1.6.0
 - New lighting. Walls stop light, and pillars, furniture, enemies and bosses cast real shadows. Flames flicker, and spells and explosions light up the room.
 - Stone has relief: bricks and floor tiles catch the light on the side that faces it. Damp stone shines in the wetter regions.

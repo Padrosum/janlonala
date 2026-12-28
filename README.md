@@ -33,7 +33,7 @@ Android (experimental): `tools/android.sh build/android/Janlonala.apk`. It needs
 You are an ordinary villager who went down a well after a child. In the morning Michael gives you a gift: you will die, and you will come back. Below, seven beings have each given Lucifer a piece of an earthly body. Tear the pieces away before he can walk, or the third war in the heavens begins. There are two endings.
 
 ## The descent
-Eight regions, two floors each, 16 floors in all. On odd floors a **warden** holds the stairs, on even floors a **boss**. The order follows the myth:
+Nine regions, two floors each, 18 floors in all. On odd floors a **warden** holds the stairs, on even floors a **boss**. The order follows the myth:
 
 | Floors | Region | Creatures | Boss |
 |---|---|---|---|
@@ -44,17 +44,19 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 | 9-10 | River of Blood | crawling corpses, half-bloods, ghosts, **the Heap of Corpses**, the Blood Drinker | The Corpse Tower |
 | 11-12 | The Corrupting Word | sorcerer's apprentices, shadows, priests, **the Mirror** | Azazel |
 | 13-14 | Baal's Hearth | sacrificers, living embers, giants, priests, **the Drummer** | Baal |
-| 15-16 | Janlonala | fallen angels, shadows, priests, giants, **Broken Wing** | Lucifer |
+| 15-16 | Valley of Stones | stoners, stone babies, shards of Baal, sacrificers | The Father |
+| 17-18 | Janlonala | fallen angels, shadows, priests, giants, **Broken Wing** | Lucifer |
 
 - The first time you reach a floor, you read the piece of the myth that belongs there, and its chapter opens in the Book.
-- **27 kinds of enemies.** The ones in bold change how you fight: they block from the front, heal the others, split in two, send out false copies or strike from under your feet. The first time you meet one, a short hint tells you its trick.
-- **Region rules**: every region changes the fight in one way. Tall grass hides you, wind bends arrows, fog shortens sight, bones fall during fights, blood slows every foot, twin seals carry you across the room, grates breathe fire, and in Janlonala stamina returns near the light. Most of them work on your enemies too.
-- **The creature book**, inside the Book, fills as you meet the 27 kinds: a picture, the trick, and a story once you have felled five.
+- **30 kinds of enemies.** The ones in bold change how you fight: they block from the front, heal the others, split in two, send out false copies or strike from under your feet. The first time you meet one, a short hint tells you its trick.
+- **Second phases**: every boss has a move of its own that it saves for the second half of the fight, and each one has an answer. Wardens have a second move too.
+- **Region rules**: every region changes the fight in one way. Tall grass hides you, wind bends arrows, fog shortens sight, bones fall during fights, blood slows every foot, twin seals carry you across the room, grates breathe fire, fallen stones can be struck back, and in Janlonala stamina returns near the light. Most of them work on your enemies too.
+- **The creature book**, inside the Book, fills as you meet the 30 kinds: a picture, the trick, and a story once you have felled five.
 - **Furnished rooms**: each region has its own props, and some rooms are graveyards, camps, granaries, prisons, libraries, mess halls or ritual chambers.
 - **Things to break in a fight**: oil jars explode, cracked columns fall away from you, chandeliers drop when you cut their rope, barricades stop arrows.
 - **Sealed chambers**: one cracked wall on every floor hides a room with a chest.
 - **Ambush rooms**: one room on every floor shuts its doors behind you. Survive two waves and a chest appears.
-- **Boss arenas**: each of the eight bosses has a hand-made room with its own hazard or help. Maps are in `scripts/arena_harita.gd`, rules in `scripts/arena.gd`, art in `tools/arena_uret.py`.
+- **Boss arenas**: each of the nine bosses has a hand-made room with its own hazard or help. Maps are in `scripts/arena_harita.gd`, rules in `scripts/arena.gd`, art in `tools/arena_uret.py`.
 - **Hearths**, in the dungeon and at the Threshold, turn souls into permanent health and stamina (10 levels each).
 - **Weapons**: 13 kinds, from swords and spears to a bow, a chain that drags enemies in, stone fists, a staff and a throwing axe, plus four legendary ones from bosses.
 - **Your chest** at the Threshold keeps 48 items, separate from the 30 in your bag.
@@ -63,7 +65,10 @@ Eight regions, two floors each, 16 floors in all. On odd floors a **warden** hol
 - After clearing a floor you can return to the Threshold with your souls and later continue with your first principles.
 - Beyond Lucifer lies **New Game+**: you keep your items and growth, enemies get stronger, regions and bosses come in a random order on every descent, and the floor record starts over.
 - **Curses** (New Game+): take up to three into a descent, for more souls and loot.
-- **Boss Gauntlet**: after all eight bosses have fallen once, fight them back to back against the clock.
+- **Endless Descent**: felling Lucifer opens floors that never end. They start harder than Lucifer, and from floor 8 bosses come in pairs. Dying keeps half of the souls gathered there.
+- **Deeds**: 22 goals, each opening a new look at the mirror. They never add power.
+- **Boss Gauntlet**: after the first eight bosses have fallen once, fight all nine back to back against the clock.
+- **Echoes**: three more bosses, reached from the gate at the Threshold. Semyaza and the Flood open together with the Gauntlet. The third waits beneath Lucifer in New Game+. Losing an Echo costs you nothing, and the first win gives a reward.
 
 ## Duel
 
@@ -90,18 +95,24 @@ Identifiers and code comments are in Turkish.
 - `scripts/zindan.gd`: procedural generator · `scripts/dunya.gd`: builds the floor, pathfinding, effects · `scripts/bolge.gd`: the rule of each region
 - `scripts/karsilasma.gd`: captives, traces and the chained chest
 - `scripts/oyuncu.gd`, `dusman.gd` (`TUR` table; spread over regions by `HAVUZ` in `zindan.gd`), `boss.gd` (attacks are `_s_*`), shared base `canli.gd`
+- `scripts/ozel_<boss>.gd` (base `boss_ozel.gd`): moves that belong to one boss · `scripts/bekci_<warden>.gd` (base `bekci_hamle.gd`): second moves of the wardens. Both are loaded by file name.
 - `scripts/devinim.gd`: body language of every creature (squash, lean, recoil, hops, falls) on springs; it only moves the sprite, never the hitbox or the timing
 - `scripts/dokunma.gd`: touch buttons, aiming and swipes; the stick is `addons/virtual_joystick`
 - `scripts/arayuz.gd`: HUD and panels · `scripts/ana.gd`: screen flow
 - `tools/normal_uret.py`: relief maps for floors and walls; run it again after changing tile art
+- `tools/ek_*_uret.py`: art and floors of the three Echo bosses
 - `tools/sprite_uret.py`, `tools/ses_uret.py`, `tools/marka_uret.py`: art, sound, and logo/banner (Pillow, numpy, ffmpeg)
 
 ## Tests
 ```
-godot --headless -s tests/test_zindan.gd                              # 600 dungeons
+godot --headless -s tests/test_zindan.gd -- --zindan                              # 600 dungeons
 godot --headless --fixed-fps 60 -- --bot --olumsuz --tekkat --kat=1   # a bot that plays by itself
 godot --headless -- --akis                       # save migration, bag, anvil, talismans, tree, death, bosses, victory
-godot --headless --fixed-fps 60 -- --bosslar     # 16 floors, 8 bosses, every attack, victory, New Game+
+godot --headless --fixed-fps 60 -- --bosslar     # 18 floors, 9 bosses, every attack, victory, New Game+
+godot --headless --fixed-fps 60 -- --ozel=hepsi  # every boss's own moves: they end, hit, can be interrupted, leave nothing behind (or --ozel=baal)
+godot --headless --fixed-fps 60 -- --bekci=hepsi # the same for the wardens' second moves
+godot --headless --fixed-fps 60 -- --ek          # Echo fights: unlocking, losing, rewards, the way down from Lucifer
+godot --headless --fixed-fps 60 -- --sonsuz      # Endless Descent, paired bosses, deeds, old saves
 godot --headless --fixed-fps 60 -- --dusmanlar   # can each enemy land an attack; tricks of the new ones; the ambush room
 godot --headless --fixed-fps 60 -- --devinim     # animation: springs settle, bodies freeze with the hit, no creature is left behind
 godot --headless -- --duello                      # two games fight through the real relay (needs node, real time)

@@ -12,6 +12,9 @@ var ag := false              # örümcek ağı: bir süre kalır, içinde yürü
 var zehir := 0.0
 var dusmana := 0.0          # >0: altında kalan uyanık düşmana da işler
 var kemik := false          # tavandan düşen kemik
+var tas := false            # atılan ya da yağan taş; `atan` verilirse oradan kavisle gelir
+var atan := Vector2.INF
+var birak := true           # düşen taş yerde kalır (Dunya.tas_birak)
 var kirar := false          # Dunya.vurgun: uyuyanı da vurur, testileri ve küpleri de kırar
 var moloz := false          # devrilen sütun: ışın gibi çizilmez
 var patlar := false         # yağ küpü: alev topu
@@ -58,6 +61,7 @@ func _patla() -> void:
 		Ses.cal("sarsinti", -11)
 		dunya.parca(global_position, Color("a3b956") if zehir > 0 else Color("a3633f"), 12, -30)
 	else: Ses.cal("buyu", -14)
+	if tas and birak: dunya.tas_birak(global_position)
 
 func _icinde(q: Vector2, pay: float) -> bool:
 	var p := to_local(q)
@@ -90,6 +94,14 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, r, Color(c, 0.14))
 		draw_circle(Vector2.ZERO, r * k, Color(c, 0.22))
 		draw_arc(Vector2.ZERO, r, 0, TAU, 32, Color(c, 0.75), 1.0)
+	if tas and t < sure:
+		var u := t / sure
+		var p := Vector2(0, -210.0 * (sure - t) / 0.5) if atan == Vector2.INF else to_local(atan) * (1.0 - u) + Vector2(0, -46.0 * sin(u * PI))
+		if p.y > -230:
+			draw_circle(p + Vector2(0, -4), 6, Color("120c14"))
+			draw_circle(p + Vector2(0, -4), 5, Color("77748a"))
+			draw_circle(p + Vector2(-1, -5), 3, Color("a8a4b4"))
+			draw_rect(Rect2(p + Vector2(-3, -8), Vector2(2, 2)), Color("dcd8e2"))
 	if kemik and t < sure + 0.05:                                        # son yarım saniyede düşerken görünür
 		var y := -190.0 * maxf(0, sure - t) / 0.45
 		if y > -200:

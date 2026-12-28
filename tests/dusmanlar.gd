@@ -3,9 +3,11 @@ extends "res://tests/akis.gd"
 
 func _kos() -> void:
 	Oyun.yeni_oyun(1, "D", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.inise_basla()
 	ana.arayuz.kapat()
+	Oyun.tohum = 4242                                # rasgele odada eşya araya girince test ara sıra düşüyordu
+	seed(7)
 	ana._kur(false)
 	await sn(0.2)
 	var w: Dunya = ana.dunya
@@ -89,6 +91,7 @@ func _yeniler(w: Dunya) -> void:
 	await _temizle(w)
 	# davulcu ötekileri hızlandırır, tek başına çalmaz
 	d = w.dusman_ekle("davulcu", orta + Vector2(50, 0), false)
+	if d.hamle: d.hamle.kalan = 99.0                 # ikinci hareketi rasgele araya girmesin (kendi testi: bekci.gd)
 	d.uyandir()
 	await sn(2.0)
 	bak("tek başına davul çalmaz", d.durum == Dusman.D.TAKIP)

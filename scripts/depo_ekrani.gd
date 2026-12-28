@@ -40,8 +40,8 @@ func _goz(kap: Container, y: String, i: int) -> void:
 	var e: Variant = _esya(y, i)
 	var b := Kit.yuva(e, 66 if Kit.mobil else 62, func(): _bas(y, i), func(_e): pass, e != null and y == yer and i == no)
 	if e != null and not Kit.mobil:
-		b.mouse_entered.connect(func(): _goster(y, i))
-		b.mouse_exited.connect(func(): _goster(yer, no))
+		b.mouse_entered.connect(func(): _goster(y, i), CONNECT_DEFERRED)
+		b.mouse_exited.connect(func(): _goster(yer, no), CONNECT_DEFERRED)
 	kap.add_child(b)
 	if y == yer and i == no: Kit.odakla(b)
 

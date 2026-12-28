@@ -46,7 +46,7 @@ func _kos() -> void:
 	ar.panel.g = {bas = 3, pelerin = 6, atki = 0, ten = 2, sac = 1, goz = 1}
 	ar.panel.bitir()
 	await sn(1.6)
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	bak("önsöz açıldı", ar.panel is Onsoz)
 	ar.panel.geri()
 	bak("köken silahı ve tılsımı", Oyun.silah().ad == "tirpan" and Oyun.pasif[0].ad == "kan" and is_equal_approx(Oyun.can_max(), 90))
@@ -271,7 +271,7 @@ func _kos() -> void:
 	var e := FileAccess.open(Oyun.yol(3), FileAccess.WRITE)
 	e.store_string('{"surum":2,"isim":"Eski","koken":"tas","ruh":966,"kalinti":{"kat":2,"ruh":50},"devam":{"kat":2,"ilkeler":["ofke"],"dirildi":false},"dongu":0,"yenilen":["nephilim"],"silahlar":[{"t":"silah","ad":"gurz","nadir":0,"sv":2,"oz":[],"yuva":[]},null]}')
 	e.close()
-	bak("3 katlı kayıt taşındı", Oyun.yukle(3) and Oyun.ruh == 966 and Oyun.devam.kat == 14 and Oyun.en_derin == 14 and Oyun.kat_bilgi(14).boss == "lucifer" and Oyun.kalinti == {kat = 0, ruh = 50} and Oyun.silah().sv == 2)
+	bak("3 katlı kayıt taşındı", Oyun.yukle(3) and Oyun.ruh == 966 and Oyun.devam.kat == 16 and Oyun.en_derin == 16 and Oyun.kat_bilgi(16).boss == "lucifer" and Oyun.kalinti == {kat = 0, ruh = 50} and Oyun.silah().sv == 2)
 	# 8 katlı sürümün kaydı: 2. katta bırakılan ruh, yeni düzende 3. kat (İlk Tarla)
 	e = FileAccess.open(Oyun.yol(3), FileAccess.WRITE)
 	e.store_string('{"surum":3,"isim":"Eski","koken":"tas","ruh":0,"kalinti":{"kat":1,"ruh":1741},"devam":{},"sira":[0,1,2,3,4,5,6,7],"dongu":0,"en_derin":1,"yenilen":["nephilim","fisilti"],"silahlar":[{"t":"silah","ad":"gurz","nadir":0,"sv":2,"oz":[],"yuva":[]},null]}')
@@ -279,8 +279,8 @@ func _kos() -> void:
 	bak("8 katlı kayıt taşındı", Oyun.yukle(3) and Oyun.kalinti == {kat = 2, ruh = 1741} and Oyun.en_derin == 2 and Oyun.kat_bilgi(2).boss == "kayin" and Oyun.okunan == [0, 1])
 	# mit parçaları kaynak metinle aynı
 	var metin := FileAccess.get_file_as_string("res://lore/new-creation.md")
-	bak("16 mit parçası kaynakla harfi harfine aynı", Lore.PARCA.size() == 16 and Lore.PARCA.all(func(p): return p in metin and Lore.bolum_adi(Lore.PARCA.find(p)) != ""))
-	bak("bütün bölümler sonunda açılıyor", Kitap.bolumler().filter(func(b): return b[1] != "").all(func(b): return Lore.bolum_acik(b[1], range(16))))
+	bak("18 mit parçası kaynakla harfi harfine aynı", Lore.PARCA.size() == 18 and Lore.PARCA.all(func(p): return p in metin and Lore.bolum_adi(Lore.PARCA.find(p)) != ""))
+	bak("bütün bölümler sonunda açılıyor", Kitap.bolumler().filter(func(b): return b[1] != "").all(func(b): return Lore.bolum_acik(b[1], range(18))))
 	bak("okunmadan kapalı", not Lore.bolum_acik(metin, []))
 	await _lanet_ve_gecit()
 	print("AKIŞ: %d hata" % hata)
@@ -333,7 +333,7 @@ func _vur_olc(o: Oyuncu, d: Dusman, ad: String, agir: bool, uz: float) -> float:
 func _lanet_ve_gecit() -> void:
 	var ar = ana.arayuz
 	Oyun.yeni_oyun(1, "Geçit", "tas", Gorunus.varsayilan())
-	Oyun.okunan = range(16)
+	Oyun.okunan = range(Oyun.KAT_SAYISI)
 	Oyun.lanet_sec = ["hava"]
 	Oyun.inise_basla()
 	bak("ilk oyunda lanet işlemez", Oyun.lanetler.is_empty())
@@ -375,7 +375,7 @@ func _lanet_ve_gecit() -> void:
 	Oyun.yenilen = Oyun.KATLAR.map(func(k): return k.boss)
 	bak("sekiz boss düşünce açılır", Oyun.gecit_acik())
 	Oyun.ruh = 777
-	Oyun.sira = [7, 6, 5, 4, 3, 2, 1, 0]
+	Oyun.sira = [8, 7, 6, 5, 4, 3, 2, 1, 0]
 	var onceki := [Oyun.devam.duplicate(true), Oyun.en_derin, Oyun.olum, Oyun.kul, Oyun.sira.duplicate()]
 	ana._kur(true)
 	await sn(0.2)
@@ -399,11 +399,11 @@ func _lanet_ve_gecit() -> void:
 	dugme.call("Begin")
 	await sn(1.6)
 	bak("Başla düğmesi geçidi açar", Oyun.gecit and Oyun.kat == 1 and not ana.dunya.esik and ar.panel == null)
-	for i in 8:
+	for i in 9:
 		if i: ana._kur(false)
 		await sn(0.3)
 		var w: Dunya = ana.dunya
-		if w.boss.tur != Oyun.KATLAR[i].boss or w.z.odalar.size() != 2 or bul("cikis"): bak("geçit %d. boss" % (i + 1), false)
+		if w.boss.tur != Oyun.KATLAR[Oyun.SIRA[i]].boss or w.z.odalar.size() != 2 or bul("cikis"): bak("geçit %d. boss" % (i + 1), false)
 		Oyun.can = 50
 		Oyun.testi = 1
 		w.oyuncu.position = w.boss_alani.get_center() + Vector2(0, 60)
@@ -413,11 +413,11 @@ func _lanet_ve_gecit() -> void:
 		w.boss.vurul(9999999, Vector2.ZERO, 0)
 		await sn(3.4)
 		if not w.kat_bitti or Oyun.testi != 2 or Oyun.can > 60 or bul("merdiven") == null: bak("geçit arası %d (testi %d, can %d)" % [i + 1, Oyun.testi, Oyun.can], false)
-		if i < 7: Oyun.kat += 2
-	bak("sekiz arena sırayla oynandı", Oyun.son_kat() and Oyun.gecit_dur)
+		if i < 8: Oyun.kat += 2
+	bak("dokuz arena sırayla oynandı", Oyun.son_kat() and Oyun.gecit_dur)
 	bul("merdiven").kullan()
 	await sn(1.6)
-	bak("derece yazıldı, eşiğe dönüldü", Oyun.gecit_en.get("boss", 0) == 8 and Oyun.gecit_en.sure > 5 and not Oyun.gecit and ana.dunya.esik and ar.panel != null)
+	bak("derece yazıldı, eşiğe dönüldü", Oyun.gecit_en.get("boss", 0) == 9 and Oyun.gecit_en.sure > 5 and not Oyun.gecit and ana.dunya.esik and ar.panel != null)
 	bak("geçit kayda dokunmadı", Oyun.ruh == 777 and onceki == [Oyun.devam, Oyun.en_derin, Oyun.olum, Oyun.kul, Oyun.sira])
 	dugme.call("Again")
 	await sn(1.6)
@@ -426,8 +426,8 @@ func _lanet_ve_gecit() -> void:
 	Oyun.oldu()
 	bak("geçitte ölüm bedelsiz", Oyun.ruh == 777 and Oyun.olum == onceki[2] and Oyun.kalinti.is_empty() and not Oyun.gecit)
 	Oyun.gecit_sure = 1
-	bak("az boss rekoru bozmaz, kısa süre bozar", not Oyun.gecit_yaz(5) and Oyun.gecit_yaz(8) and Oyun.gecit_en.sure == 1.0)
+	bak("az boss rekoru bozmaz, kısa süre bozar", not Oyun.gecit_yaz(5) and Oyun.gecit_yaz(9) and Oyun.gecit_en.sure == 1.0)
 	Oyun.kaydet()
-	bak("derece ve ruhlar kayıttan döndü", Oyun.yukle(1) and Oyun.gecit_en == {boss = 8, sure = 1.0} and Oyun.ruh == 777)
+	bak("derece ve ruhlar kayıttan döndü", Oyun.yukle(1) and Oyun.gecit_en == {boss = 9, sure = 1.0} and Oyun.ruh == 777)
 	ana._kur(true)
 	await sn(0.2)

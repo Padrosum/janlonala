@@ -17,10 +17,11 @@ const HAVUZ := [
 	["cirak", "cirak", "golge", "rahip", "yansi"],
 	["kurbanci", "kurbanci", "kor", "galla", "rahip", "davulcu"],
 	["dusmus", "dusmus", "golge", "golge", "rahip", "galla", "kanat", "kanat"],
+	["taslayan", "taslayan", "tasbebek", "tasbebek", "putparca", "kurbanci"],
 ]
 const LANETLI_SANS := 0.45         # kat başına lanetli sandık (ilk katta yok)
-const TEK := ["emici", "davulcu", "yansi", "agci", "yigin"]      # bir odada en çok bir tane
-const ELIT := ["asker", "korkuluk", "kurt", "melez", "galla", "cirak", "galla", "dusmus"]
+const TEK := ["emici", "davulcu", "yansi", "agci", "yigin", "putparca"]      # bir odada en çok bir tane
+const ELIT := ["asker", "korkuluk", "kurt", "melez", "galla", "cirak", "galla", "dusmus", "tasci"]
 
 var g := 0
 var y := 0
@@ -55,6 +56,7 @@ var _r := RandomNumberGenerator.new()
 
 ## Çift sıradaki katlarda (2, 4, ...) boss vardır; diğerlerinde merdiveni bir bekçi tutar.
 static func uret(tohum: int, kat: int, bolge := -1) -> Zindan:
+	if kat > 17: kat = 16 + kat % 2          # Sonsuz İniş: zindan büyümeyi bırakır, zorluk düşmanlarda sürer
 	var z := Zindan.new()
 	z._r.seed = tohum
 	z.bosslu = kat % 2 == 1

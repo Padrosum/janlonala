@@ -40,6 +40,10 @@ const TUR := {
 	yansi = {can = 44, hiz = 66, hasar = 14, menzil = 60, hazir = 0.45, topar = 1.0, denge = 16, ruh = 38, silah = -1, r = 6, stil = "atil", atil = 250, kopya = 2, isik = "9cc4dc"},
 	davulcu = {can = 48, hiz = 44, hasar = 0, menzil = 150, hazir = 0.5, topar = 1.6, denge = 18, ruh = 34, silah = -1, r = 6, stil = "davul", isik = "f7a52b"},
 	kanat = {can = 70, hiz = 58, hasar = 13, menzil = 140, hazir = 0.75, topar = 1.3, denge = 30, ruh = 50, silah = -1, r = 7, stil = "tuy", isik = "b9a2ff"},
+	# vadi
+	taslayan = {can = 46, hiz = 48, hasar = 14, menzil = 145, hazir = 0.65, topar = 1.3, denge = 18, ruh = 34, silah = -1, r = 6, stil = "tas"},
+	tasbebek = {can = 54, hiz = 42, hasar = 16, menzil = 46, hazir = 0.5, topar = 1.1, denge = 60, ruh = 32, silah = -1, r = 6, stil = "atil", atil = 230, olunce = "tas", pusuda = 52.0},
+	putparca = {can = 84, hiz = 0, hasar = 13, menzil = 140, hazir = 0.8, topar = 1.7, denge = 55, ruh = 40, silah = -1, r = 9, stil = "ufle", isik = "ff8a30"},
 	rahip = {can = 38, hiz = 40, hasar = 12, menzil = 135, hazir = 0.7, topar = 1.3, denge = 16, ruh = 32, silah = 5, r = 6, stil = "buyu"},
 }
 
@@ -53,8 +57,11 @@ const AD := {
 	yansi = ["The Mirror", "Only the true one casts a shadow."],
 	davulcu = ["The Drummer", "His drum drives the others faster."],
 	kanat = ["Broken Wing", "It vanishes and appears behind you."],
+	taslayan = ["The Stoner", "The stone comes from above. Move, then send it back."],
+	tasbebek = ["The Stone Baby", "It lies still until you are near, and bursts when it breaks."],
+	putparca = ["The Shard of Baal", "It cannot move. Stand beside its mouth, not before it."],
 }
-const YAYILAN := ["etimmu", "akrep", "yilan", "sarmasik", "karga", "kurt", "mantar", "ceset", "kor", "kok", "agci", "yigin", "golge"]          # ölünce devrilmez, yere yayılır
+const YAYILAN := ["etimmu", "akrep", "yilan", "sarmasik", "karga", "kurt", "mantar", "ceset", "kor", "kok", "agci", "yigin", "golge", "tasbebek", "putparca"]          # ölünce devrilmez, yere yayılır
 const BUYU_MESAFE := 110.0       # şifacı ve davulcunun erişimi
 
 @onready var govde: Sprite2D = $Govde
@@ -188,7 +195,7 @@ func _physics_process(delta: float) -> void:
 	match durum:
 		D.UYKU:
 			yuru(Vector2.ZERO, delta)
-			if gorur and uzak < (b.fark_etme() if b else 125.0) and not o.oldu:
+			if gorur and uzak < minf(v.get("pusuda", 999.0), b.fark_etme() if b else 125.0) and not o.oldu:
 				uyandir()
 				for d in get_tree().get_nodes_in_group("dusman"):       # yakındakileri de uyandır
 					if d is Dusman and d.global_position.distance_to(global_position) < 70: d.uyandir()
@@ -231,7 +238,7 @@ func _takip(fark: Vector2, uzak: float, gorur: bool, delta: float) -> void:
 		_gec(D.HAZIR)
 		return
 	var yon := Vector2.ZERO
-	var uzaktan: bool = v.stil in ["ok", "buyu", "gudum", "alev", "halka", "ag", "sifa", "davul", "tuy"]
+	var uzaktan: bool = v.stil in ["ok", "buyu", "gudum", "alev", "halka", "ag", "sifa", "davul", "tuy", "tas", "ufle"]
 	if gorur:
 		if uzaktan and uzak < (95 if yardimci() else 65): yon = -fark.normalized() + fark.orthogonal().normalized() * _daire
 		elif uzak > v.menzil * 0.8: yon = fark.normalized() if uzak < 60 else dunya.akis_yon(global_position)
@@ -353,6 +360,14 @@ func _vurus() -> void:
 			Ses.cal("sarsinti", -9)
 			dunya.parca(merkez(), Color("6d3e30"), 16, 0)
 			if dunya.oyuncu.merkez().distance_to(merkez()) < 25: _isabet(170)
+		"tas":
+			Ses.cal("savur", -9)
+			var h := dunya.tehlike(dunya.hedef(), 19, 0.8, hasar)
+			h.tas = true
+			h.atan = merkez() + Vector2(0, -10)
+		"ufle":
+			Ses.cal("ocak", -14)
+			for i in 6: dunya.mermi(merkez() + bakis * 10, bakis.rotated((i - 2.5) * 0.17) * (88 if i % 2 else 122), hasar, "alev", false)
 		"ag":
 			Ses.cal("ok", -12)
 			dunya.tehlike(dunya.hedef(), 22, 0.65, hasar).ag = true
@@ -460,6 +475,9 @@ func _ol() -> void:
 	if "patla" in Oyun.lanetler: dunya.tehlike.call_deferred(merkez(), 26, 0.75, hasar * 0.8)
 	if v.get("olunce", "") == "halka":
 		for i in 6: dunya.mermi(merkez(), Vector2.from_angle(TAU * i / 6) * 70, hasar * 0.7, "kan", false)
+	elif v.get("olunce", "") == "tas":
+		for i in 6: dunya.mermi(merkez(), Vector2.from_angle(TAU * i / 6 + 0.3) * 80, hasar * 0.7, "tas", false)
+		dunya.tas_birak.call_deferred(position)
 	elif v.get("olunce", "") == "bol" and not (dunya.boss and dunya.kat_bitti): dunya.bol.call_deferred(tur, position, pusudan)
 	if not kucuk: dunya.ganimet_dusur(self)
 	el.visible = false
@@ -477,7 +495,7 @@ func _vurus_pozu() -> void:
 		"atil":
 			dev.vur(0.12, s * 0.45, bakis * 4)
 			dev.zipla(0.24, 5)
-		"ok", "ag", "tuy": dev.vur(-0.06, -s * 0.12, -bakis * 4)          # geri teper
+		"ok", "ag", "tuy", "tas", "ufle": dev.vur(-0.06, -s * 0.12, -bakis * 4)          # geri teper
 		"kok": dev.vur(0.4)
 		"davul": dev.vur(-0.3)
 		_: dev.vur(-0.2, s * 0.3, bakis * 3)
@@ -497,7 +515,7 @@ func _beden(delta: float) -> void:
 				"savur": dev.hedef(-0.08 * e, -s * 0.28 * e, -bakis * 3.0 * e)
 				"ez": dev.hedef(0.16 * e, -s * 0.18 * e, -bakis * 2.0 * e)
 				"atil": dev.hedef(-0.24 * e, -s * 0.16 * e, -bakis * 4.0 * e)
-				"ok", "ag", "tuy": dev.hedef(0.0, -s * 0.18 * e, -bakis * 1.5 * e)
+				"ok", "ag", "tuy", "tas", "ufle": dev.hedef(0.0, -s * 0.18 * e, -bakis * 1.5 * e)
 				"davul": dev.hedef(0.14 * absf(sin(t * 16.0)))
 				"patlak":
 					dev.boy = 1.0 + 0.35 * k * k + 0.05 * sin(t * (14.0 + 26.0 * k))
@@ -522,6 +540,9 @@ func _gorunum(delta: float) -> void:
 	govde.flip_h = bakis.x < 0
 	govde.frame = 4 + int(dev.adim) % 6 if velocity.length() > 12 and durum == D.TAKIP else int(dev.saat / (0.34 if durum in [D.UYKU, D.SERSEM] else 0.23)) % 4
 	govde.modulate = Color(0.6, 0.6, 0.85) if durum == D.SERSEM or donuk > 0 else (Color(1.5, 1.15, 1.0) if durum == D.HAZIR else Color.WHITE)
+	if v.has("pusuda") and durum == D.UYKU:                               # taş gibi yatar
+		govde.frame = 0
+		govde.modulate = Color(0.72, 0.72, 0.78)
 	if cosku > 0 and durum in [D.TAKIP, D.TOPARLAN]: govde.modulate = Color(1.35, 1.1, 0.75)
 	if durum == D.HAMLE: hamle.gorunum()
 	if v.stil == "kok":

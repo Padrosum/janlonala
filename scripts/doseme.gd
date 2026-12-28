@@ -7,9 +7,10 @@ const AD := ["heykel_devrik", "dev_kok", "saksi", "saban", "balya", "cit", "kutu
 	"araba", "kan_kupu", "dikili", "raf", "kursu", "kristal", "orak_masa", "kazan", "boga", "sutun_devrik", "melek", "taht",
 	"mezar", "mezar_kirik", "masa", "cadir", "ates", "varil", "istif", "samdan",
 	"cicek", "yaprak", "tirmik", "basak", "kapan", "mantarcik", "zincir", "kaburga", "kan_izi", "el", "parsomen", "run", "koz", "kul", "tuy", "cam",
-	"mum", "post", "kase", "hali"]              # esya.png kareleri; tools/sprite_uret.py ESYA ile aynı sıra
+	"mum", "post", "kase", "hali",
+	"tas_yigini", "sunak_kirik", "heykel_kol", "moloz", "kundak"]              # esya.png kareleri; tools/sprite_uret.py ESYA ile aynı sıra
 const SUTUN := 8
-const GENIS := ["heykel_devrik", "dev_kok", "saban", "kutuk_yatik", "kemik_dag", "araba", "raf", "orak_masa", "sutun_devrik", "masa", "cadir"]       # iki karo
+const GENIS := ["heykel_devrik", "dev_kok", "saban", "kutuk_yatik", "kemik_dag", "araba", "raf", "orak_masa", "sutun_devrik", "masa", "cadir", "heykel_kol"]       # iki karo
 const ISIKLI := {ates = "ff9440", kazan = "ff7a30", samdan = "ffc070", kristal = "9a84e0"}
 ## Bölge başına: dolu eşya, yassı eşya, kurgulu oda türleri.
 const BOLGE := [
@@ -21,6 +22,7 @@ const BOLGE := [
 	[["kursu", "kristal", "raf"], ["parsomen", "run"], ["kutuphane", "ayin"]],
 	[["orak_masa", "kazan", "boga"], ["koz", "kul"], ["yemekhane", "ayin"]],
 	[["sutun_devrik", "melek", "taht"], ["tuy", "cam"], ["kutuphane", "zindan", "yemekhane"]],
+	[["tas_yigini", "sunak_kirik", "heykel_kol"], ["moloz", "kundak"], ["ayin", "mezarlik", "kamp"]],
 ]
 ## Kurgulu oda: [eşya, dx, dy] dört köşeye aynalanır; duvar: üst duvar boyunca dizilenler; yassi: aralara serpilenler.
 const TEMA := {
