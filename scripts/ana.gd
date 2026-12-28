@@ -47,6 +47,7 @@ func _ready() -> void:
 	if Oyun.arg.has("sonsuz"): add_child(load("res://tests/sonsuz.gd").new())
 	if Oyun.arg.has("bekci"): add_child(load("res://tests/bekci.gd").new())
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
+	if Oyun.arg.has("sahne"): add_child(load("res://tests/sahne.gd").new())
 	if Oyun.arg.has("isik"): add_child(load("res://tests/isik.gd").new())
 
 const YAVAS_KARE := 40.0
@@ -211,7 +212,7 @@ func _ek_sonu(kazandi: bool) -> void:
 	var i := Oyun.ek
 	Oyun.gecit_bitir()
 	_kur(true)
-	if _zaferden: arayuz.zafer_paneli()
+	if _zaferden: arayuz.zafer()
 	else: arayuz.ek_sonu(i, kazandi)
 	_zaferden = false
 
@@ -244,7 +245,7 @@ func sonraki_kat() -> void:
 				Oyun.ilkeler = ilkeler
 				Oyun.eke_basla(2, true)
 			_kur(not yokluk)
-			if not yokluk: arayuz.zafer_paneli(), Color("f0e4c3"))
+			if not yokluk: arayuz.zafer(), Color("f0e4c3"))
 	else:
 		_gec(func():
 			Oyun.kat_laneti_kalk()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0
+- **Animated pixel art cutscenes.** The prologue and the Morning ending are now played out in eight scenes: the war in the heavens, your leaking roof, the red moon over the well, the stranger, and what waits after it all. Your own character appears in them.
+- **Every boss makes an entrance.** The first time you meet each of the twelve bosses, a scene of about five seconds shows who they are. A key, a click or a tap skips it. Each plays once per save, and not in the Boss Gauntlet, the Endless Descent or duels, or for a boss you have already felled.
+- A new scene for the first time Lucifer falls.
+
+It installs over 1.7.1 and keeps your saves. The duel has not changed, so 1.5.0 and later can play each other.
+
 ## 1.7.1
 - [Play Janlonala in your browser](https://padrosum.uk/janlonala/) with WebGL 2. Saves stay in the current browser on this site.
 - The browser menu offers fullscreen in place of Quit. Touch devices get on-screen controls.

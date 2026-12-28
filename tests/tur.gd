@@ -183,11 +183,11 @@ func _kos() -> void:
 	ar.ekran_ac(AnaMenu.new())
 	await kare("menu-kayitli")
 	ar.kapat()
-	for e: Onsoz in [Onsoz.new(), SonEkrani.new()]:
+	for e: Onsoz in [Onsoz.new(), SonEkrani.new(), DususEkrani.new()]:
 		ar.ekran_ac(e)
 		for k in e.sayfa.size():
 			await sn(0.9)
-			await kare("%s-%d" % ["son" if e is SonEkrani else "onsoz", k + 1])
+			await kare("%s-%d" % ["son" if e is SonEkrani else "dusus" if e is DususEkrani else "onsoz", k + 1])
 			if k < e.sayfa.size() - 1: e.ileri()
 		ar.kapat()
 	Oyun.inise_basla()

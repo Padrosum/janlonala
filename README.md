@@ -164,7 +164,7 @@ Tests use separate temporary saves and never touch the real one.
 ## Making a release
 Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.7.0 is 10700, 1.7.3 is 10703) and the heading in `SURUMLER.md`, then tag the same number:
 ```sh
-git tag v1.7.1 && git push origin v1.7.1
+git tag v1.8.0 && git push origin v1.8.0
 ```
 GitHub Actions runs the tests, exports the Linux (AppImage), Windows, Android and Web builds, publishes the release and deploys the Web build to GitHub Pages. If a test fails, nothing is released.
 

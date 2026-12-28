@@ -118,6 +118,7 @@ var sure := 0.0
 var lanet_sec: Array = []        # sonraki iniş için seçilen lanetler
 var kurtarilan: Array = []       # eşiğe yerleşen tutsaklar (Karsilasma.TUTSAK)
 var izler: Array = []            # okunan izler (Karsilasma.IZ sırası)
+var sahneler: Array = []         # izlenen ara sahneler (boss türü ya da "dusus"); bir kez oynarlar
 var gecit_en := {}               # Boss Geçidi'nin en iyi derecesi: {boss, sure}
 var sonsuz_en := 0               # Sonsuz İniş'te ulaşılan en derin kat
 # --- iniş ---
@@ -655,6 +656,7 @@ func yeni_oyun(y: int, isim_: String, koken_: String, gorunus_: Dictionary, eski
 	kat_laneti = ""
 	kurtarilan = []
 	izler = []
+	sahneler = []
 	gecit_en = {}
 	sonsuz_en = 0
 	iniste = false
@@ -677,7 +679,7 @@ func kaydet() -> void:
 		k = {kat = kat, ruh = ruh}
 		r = 0
 	var d := {surum = 5, isim = isim, koken = koken, gorunus = gorunus, ruh = r, kul = kul, beden = beden, agac = agac, canta = canta, sandik = sandik, silahlar = silahlar, el = el,
-		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, tanidik = tanidik, oldurulen = oldurulen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en, sonsuz_en = sonsuz_en, kurtarilan = kurtarilan, izler = izler}
+		pasif = pasif, etkin = etkin, kalinti = k, devam = devam, sira = sira, okunan = okunan, dongu = dongu, olum = olum, en_derin = en_derin, yenilen = yenilen, sahneler = sahneler, tanidik = tanidik, oldurulen = oldurulen, sure = sure, lanet_sec = lanet_sec, gecit_en = gecit_en, sonsuz_en = sonsuz_en, kurtarilan = kurtarilan, izler = izler}
 	# önce geçici dosya: yazarken kapanırsa eski kayıt sağ kalır
 	var f := FileAccess.open(yol(yuva) + ".yeni", FileAccess.WRITE)
 	if not f: return
@@ -712,6 +714,7 @@ func yukle(y: int) -> bool:
 		el = clampi(int(d.get("el", 0)), 0, 1)
 		if silahlar[0] == null and silahlar[1] == null: silahlar[0] = Esya.silah("kilic")
 		yenilen = d.get("yenilen", [])
+		sahneler = d.get("sahneler", [])
 		sure = float(d.get("sure", 0))
 		sonsuz_en = int(d.get("sonsuz_en", 0))
 		lanet_sec = _lanet_kirp(d.get("lanet_sec", []))

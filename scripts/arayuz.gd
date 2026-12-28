@@ -457,6 +457,23 @@ func gecit_paneli(boss: int, sure: float, rekor: bool) -> void:
 	panel_ac(Dil.c("THE GAUNTLET IS CLEARED") if boss >= Oyun.KATLAR.size() else Dil.c("THE GAUNTLET ENDS"), Dil.c("Bosses felled: %d / 9     Time: %s") % [boss, Oyun.sure_yaz(sure)] + ("\n" + Dil.c("A new best!") if rekor else ("\n" + Dil.c("Your best: %d / 9 in %s") % [Oyun.gecit_en.boss, Oyun.sure_yaz(Oyun.gecit_en.sure)] if not Oyun.gecit_en.is_empty() else "")), [
 		{ad = Dil.c("Again"), sec = func(): ana.gecide_basla()}, {ad = Dil.c("Back to the Threshold"), sec = func(): pass}], false, false)
 
+## Ara sahne oynasın mı? Her biri kayıtta bir kez; testler ve botlar ancak --sahne ile görür.
+func _sahne_yeni(ad: String) -> bool:
+	if ad in Oyun.sahneler or not (Oyun.arg.is_empty() or Oyun.arg.has("sahne")): return false
+	Oyun.sahneler.append(ad)
+	Oyun.kaydet()
+	return true
+
+## Bossla ilk karşılaşma. Oynarsa true döner, dövüşü sahne bitince `sonra` başlatır.
+func boss_sahnesi(tur: String, sonra: Callable) -> bool:
+	if Oyun.gecit and Oyun.ek < 0 or Oyun.sonsuz or Oyun.duello or tur in Oyun.yenilen or not _sahne_yeni(tur): return false
+	ekran_ac(BossSahnesi.new().kur(tur, sonra))
+	return true
+
+func zafer() -> void:
+	if _sahne_yeni("dusus"): ekran_ac(DususEkrani.new())
+	else: zafer_paneli()
+
 func zafer_paneli() -> void:
 	panel_ac(Dil.c("THE BODY HAS FALLEN"), Dil.c("The shadow remains, but it cannot walk. The third war did not begin today.\nMichael is waiting by the well. He can take the gift back.\n\nDeaths: %d     Time: %d min") % [Oyun.olum, int(Oyun.sure) / 60], [
 		{ad = Dil.c("New Game+%d") % Oyun.dongu, alt = Dil.c("Your items, tree and souls remain. Enemies grow stronger and bosses come in a random order on every descent. At the gate you can take on curses for more souls and loot."), sec = kapi_paneli},

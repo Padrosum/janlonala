@@ -1,6 +1,7 @@
 class_name Onsoz
 extends Ekran
 ## Yeni karakterin önsözü. Oyunun kendi hikâyesidir (Sekizinci Parça), Yeni Yaratılış mitinin metni değildir.
+## Her sayfa bir piksel sahnedir; boş satırla ayrılan sözler aynı sahnede sırayla gelir.
 
 const SAYFA := [
 	"It was the third age.\nThe heavens had gone to war twice.\n\nSomewhere below, someone was weaving himself a body\nfor the third.",
@@ -10,24 +11,31 @@ const SAYFA := [
 	"\"I am Michael. If I go down, it is war. If you go, it is only a human going down.\nYou will die. Many times. Each time you will come back.\"\n\nA hand was laid on your chest.\n\n\"Fear not!\"",
 ]
 var i := 0
-var sayfa: Array = SAYFA
+var metin: Array = SAYFA
+var sahneler: Array = ["savas", "ev", "kuyu", "yabanci", "michael"]
+var sayfa: Array = []            # sırayla sözler: [sahne, kaçıncı söz, metin]
+var sahne: Sahne
 var _y: Label
 
 func kur_ekran() -> void:
-	karart = 1.0
-	get_child(0).color = Color("07050a")
+	get_child(0).color = Color.BLACK
 	kapanir = false
-	_y = Kit.etiket("", 46, Kit.KEMIK, true)
-	_y.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for k in metin.size():
+		var s := Dil.c(metin[k]).split("\n\n")
+		for j in s.size(): sayfa.append([sahneler[k], j, s[j]])
+	sahne = Sahne.new()
+	add_child(sahne)
+	_y = Kit.etiket("", 40, Kit.KEMIK, true)
+	_y.size = Vector2(1400, 90)
 	_y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(_y)
-	koy(Kit.dugme(Dil.c("Skip"), geri, 140, true, 26), Vector2(1260, 730))
-	var d: Button = koy(Kit.dugme(Dil.c("Next"), ileri, 200), Vector2(620, 690))
-	Kit.odakla(d)
+	koy(_y, Vector2(20, 645))
+	koy(Kit.dugme(Dil.c("Skip"), geri, 140, true, 26), Vector2(1270, 732 if Kit.mobil else 746))
+	Kit.odakla(koy(Kit.dugme(Dil.c("Next"), ileri, 200, true, 28), Vector2(620, 732 if Kit.mobil else 744)))
 	goster()
 
 func goster() -> void:
-	_y.text = Dil.c(sayfa[i])
+	sahne.oyna(sayfa[i][0], sayfa[i][1])
+	_y.text = sayfa[i][2]
 	_y.modulate.a = 0
 	create_tween().tween_property(_y, "modulate:a", 1.0, 0.8)
 

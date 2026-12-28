@@ -183,7 +183,7 @@ func _kos() -> void:
 	ana.arayuz.zafer_paneli()
 	ana.arayuz.panel.find_children("*", "Button", true, false)[2].pressed.emit()
 	bak("Sabah sonu açıldı", ana.arayuz.panel is SonEkrani)
-	for i in SonEkrani.SON.size(): ana.arayuz.panel.ileri()
+	for i in ana.arayuz.panel.sayfa.size(): ana.arayuz.panel.ileri()
 	await sn(1.7)
 	bak("Sabah sonu ana menüye döner, kayıt durur", ana.arayuz.panel is AnaMenu and Oyun.yukle(1) and Oyun.dongu == 1)
 	print("BOSSLAR: %d hata" % hata)

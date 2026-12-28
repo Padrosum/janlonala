@@ -618,6 +618,9 @@ func ekrana(p: Vector2) -> Vector2:              # dünya -> arayüz pikseli
 # --- boss ---
 func _boss_basla() -> void:
 	boss_basladi = true
+	if not arayuz.boss_sahnesi(boss.tur, _boss_uyan): _boss_uyan()
+
+func _boss_uyan() -> void:
 	boss_yara = 0
 	boss_testi = 0
 	geri_tas = 0

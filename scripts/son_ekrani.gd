@@ -9,7 +9,8 @@ const SON := [
 ]
 
 func kur_ekran() -> void:
-	sayfa = SON
+	metin = SON
+	sahneler = ["geri_ver", "veda", "sabah"]
 	super()
 
 func geri() -> void: arayuz.ana.menuye_don()

@@ -3,6 +3,7 @@ extends RefCounted
 ## Türkçe metinler: İngilizce kaynak metin -> Türkçesi. tests/test_dil.gd eksikleri ve biçim uyumunu denetler.
 
 const M := {
+	"The body he had woven for the third war came apart, thread by thread.\n\nThe shadow stayed. It could not walk.\n\nYou climbed toward the light.": "Üçüncü savaş için dokuduğu beden iplik iplik çözüldü.\n\nGölge kaldı. Yürüyemiyordu.\n\nSen ışığa doğru tırmandın.",
 	# hikâye: Sekizinci Parça
 	"It was the third age.\nThe heavens had gone to war twice.\n\nSomewhere below, someone was weaving himself a body\nfor the third.": "Üçüncü çağdı.\nGökler iki kez savaşmıştı.\n\nAşağıda biri, üçüncüsü için\nkendine bir beden örüyordu.",
 	"You knew nothing of this.\nYour roof leaked. You owed your neighbor money.": "Sen bunların hiçbirini bilmiyordun.\nÇatın akıyordu. Komşuna borcun vardı.",

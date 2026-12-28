@@ -35,6 +35,7 @@ jobs:
           - { ad: ozel, arg: "--audio-driver Dummy --fixed-fps 60 -- --ozel=hepsi" }
           - { ad: bekci, arg: "--audio-driver Dummy --fixed-fps 60 -- --bekci=hepsi" }
           - { ad: ek, arg: "--audio-driver Dummy --fixed-fps 60 -- --ek" }
+          - { ad: sahne, arg: "--audio-driver Dummy --fixed-fps 60 -- --sahne" }
           - { ad: sonsuz, arg: "--audio-driver Dummy --fixed-fps 60 -- --sonsuz" }
           - { ad: isik, arg: "--audio-driver Dummy --fixed-fps 60 -- --isik" }
           - { ad: dokunma, arg: "--audio-driver Dummy --fixed-fps 60 -- --dokunmatik --dokunma" }
