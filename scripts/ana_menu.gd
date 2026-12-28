@@ -92,7 +92,9 @@ func ana_liste() -> void:
 	l.append([Dil.c("New Game"), func(): yuvalar(true)])
 	if y: l.append([Dil.c("Saves"), func(): yuvalar(false)])
 	l.append([Dil.c("Duel"), func(): arayuz.ekran_ac(DuelloEkrani.new())])
-	l += [[Dil.c("Book"), func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], [Dil.c("Settings"), func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))], [Dil.c("Quit"), func(): get_tree().quit()]]
+	l += [[Dil.c("Book"), func(): arayuz.ekran_ac(Kitap.new().kur(arayuz.ana.ana_menu))], [Dil.c("Settings"), func(): arayuz.ekran_ac(Ayarlar.new().kur(arayuz.ana.ana_menu))]]
+	if OS.has_feature("web"): l.append([Dil.c("Fullscreen"), Oyun.web_tam_ekran])
+	if not OS.has_feature("web"): l.append([Dil.c("Quit"), func(): get_tree().quit()])
 	_liste(l)
 	# son iki satır ikişer düğme: alt alta hepsi ekrana sığmıyor
 	var n := _yer.get_child_count()

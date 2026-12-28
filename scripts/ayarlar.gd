@@ -30,7 +30,8 @@ func kur_ekran() -> void:
 		yaz.call()
 		v.add_child(s)
 	var iki := Kit.kutu(false, 14)
-	iki.add_child(_ac_kapa(Dil.c("Vibration"), "titresim") if Kit.mobil else _ac_kapa(Dil.c("Fullscreen"), "tamekran"))
+	if not OS.has_feature("web") or Kit.mobil:
+		iki.add_child(_ac_kapa(Dil.c("Vibration"), "titresim") if Kit.mobil else _ac_kapa(Dil.c("Fullscreen"), "tamekran"))
 	iki.add_child(Kit.dugme(Dil.c("Language: English"), func():
 		Oyun.ayar.dil = "en" if Dil.turkce else "tr"
 		Oyun.ayar_kaydet()

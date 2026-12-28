@@ -86,7 +86,7 @@ jobs:
           echo "$SABLON_SHA512  sablon.tpz" | sha512sum -c
           d="$HOME/.local/share/godot/export_templates/$GODOT.stable"
           mkdir -p "$d"
-          unzip -q -j sablon.tpz templates/linux_release.x86_64 templates/windows_release_x86_64.exe templates/android_release.apk templates/android_debug.apk templates/version.txt -d "$d"
+          unzip -q -j sablon.tpz templates/linux_release.x86_64 templates/windows_release_x86_64.exe templates/android_release.apk templates/android_debug.apk templates/web_nothreads_release.zip templates/version.txt -d "$d"
       - name: Paketle
         run: |
           godot --headless --import
@@ -103,6 +103,13 @@ jobs:
           cp assets/simgeler/LICENSE.txt "$d/ICONS-LICENSE.txt"
           cp addons/virtual_joystick/LICENSE "$d/TOUCH-STICK-LICENSE.txt"
           zip -qr "paket/$d-x86_64.zip" "$d"
+      - name: Web paketini hazırla
+        run: |
+          tools/web.sh
+          cp build/Janlonala-web.zip "paket/Janlonala-$GITHUB_REF_NAME-web.zip"
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: build/web
       - name: Android
         env:
           KASA: ${{ secrets.JANLONALA_KEYSTORE_B64 }}
@@ -123,3 +130,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" paket/* --verify-tag --title "Janlonala $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/not.md"
+
+  pages:
+    needs: yayimla
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Web sürümünü yayımla
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

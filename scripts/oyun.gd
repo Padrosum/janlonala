@@ -155,7 +155,7 @@ func _ready() -> void:
 	if not arg.is_empty(): onek = "test_%d_kayit" % OS.get_process_id()     # testler gerçek kaydı bozmasın
 	else: _eski_kaydi_tasi()
 	Basarim.yukle()
-	Kit.mobil = OS.has_feature("mobile") or arg.has("dokunmatik")
+	Kit.mobil = OS.has_feature("mobile") or (OS.has_feature("web") and JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches")) or arg.has("dokunmatik")
 	if Kit.mobil:
 		get_tree().quit_on_go_back = false
 		_oran()
@@ -792,7 +792,7 @@ func ayar_uygula() -> void:
 		var i := AudioServer.get_bus_index(p[0])
 		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, p[1])))
 		AudioServer.set_bus_mute(i, p[1] <= 0.001)
-	if arg.is_empty() and not Kit.mobil:
+	if arg.is_empty() and not Kit.mobil and not OS.has_feature("web"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if ayar.tamekran else DisplayServer.WINDOW_MODE_WINDOWED)
 
 func ayar_kaydet() -> void:
@@ -814,3 +814,7 @@ func _exit_tree() -> void:
 
 func _notification(ne: int) -> void:
 	if ne == NOTIFICATION_WM_CLOSE_REQUEST: kaydet()
+
+func web_tam_ekran() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("if (document.fullscreenElement) { document.exitFullscreen(); } else { document.documentElement.requestFullscreen?.(); }")

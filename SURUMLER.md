@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1
+- [Play Janlonala in your browser](https://padrosum.uk/janlonala/) with WebGL 2. Saves stay in the current browser on this site.
+- The browser menu offers fullscreen in place of Quit. Touch devices get on-screen controls.
+- The Web ZIP is ready for static hosting. Unzip it and serve the files over HTTPS or localhost.
+
 ## 1.7.0
 - **A new region, the Valley of Stones**, two floors just before Lucifer: this is where they stoned the boy who burned Baal's statue. Stones rain on every fight and stay where they fall. Strike one and it flies at your enemies. Three new creatures live there, and the boss is the Father, who threw the first stone. The descent is now 18 floors.
 - **Endless Descent**, opened by felling Lucifer. It starts harder than Lucifer and keeps growing, and from floor 8 bosses come in pairs. The souls you bring are safe. If you die you keep half of what you gathered, and if you walk out you keep it all. Your deepest floor is recorded.

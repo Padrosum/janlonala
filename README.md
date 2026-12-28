@@ -2,6 +2,8 @@
 
 # JANLONALA · Descent into Nothingness
 
+**[Play in your browser](https://padrosum.uk/janlonala/)** · WebGL 2 · Saves stay in this browser.
+
 A top-down pixel art souls-like roguelike. You go down a well after a child, die, and keep coming back. Every descent builds a new dungeon.
 
 The world comes from Padros' own myth, the [New Creation](https://github.com/Padrosum/Padrosum/blob/main/Yeni%20Yarat%C4%B1l%C4%B1%C5%9F.md), which opens up in the game's Book as you descend. The game is in English and Turkish.
@@ -99,6 +101,8 @@ godot --path . -- --dokunmatik    # try the touch controls on a computer
 mkdir -p build/linux && godot --headless --export-release Linux build/linux/Janlonala.x86_64
 tools/appimage.sh build/linux/Janlonala.x86_64 build/Janlonala.AppImage
 tools/android.sh build/android/Janlonala.apk    # needs the Android SDK, a JDK and the release key
+tools/web.sh                                   # Godot 4.7.2 or 4.8 + matching Web release template, curl and Python 3
+tools/web.sh --play                            # local server, stop with Ctrl+C
 ```
 
 ## Duel relay
@@ -160,9 +164,9 @@ Tests use separate temporary saves and never touch the real one.
 ## Making a release
 Update `config/version` in `project.godot`, `version/code` in `export_presets.cfg` (1.7.0 is 10700, 1.7.3 is 10703) and the heading in `SURUMLER.md`, then tag the same number:
 ```sh
-git tag v1.7.0 && git push origin v1.7.0
+git tag v1.7.1 && git push origin v1.7.1
 ```
-GitHub Actions runs the tests, exports the Linux (AppImage), Windows and Android builds and publishes the release. If a test fails, nothing is released.
+GitHub Actions runs the tests, exports the Linux (AppImage), Windows, Android and Web builds, publishes the release and deploys the Web build to GitHub Pages. If a test fails, nothing is released.
 
 ## Support
 If you like the game, you can support the developer: [buymeacoffee.com/padrosum](https://buymeacoffee.com/padrosum)
@@ -173,3 +177,7 @@ Copyright (C) 2026 Adrian Padros
 GPL-3.0-or-later: you may redistribute and modify this program under the terms of the GNU General Public License, version 3 or (at your option) any later version. It comes with no warranty. Full text: [LICENSE](LICENSE).
 
 Outside parts keep their own licenses. The Jersey 10 typeface comes under the SIL Open Font License: [OFL-Jersey10.txt](assets/font/OFL-Jersey10.txt). The six interface icons from [game-icons.net](https://game-icons.net) are CC BY 3.0: [authors](assets/simgeler/LICENSE.txt). The touch stick, [Virtual-Joystick-Godot](https://github.com/MarcoFazioRandom/Virtual-Joystick-Godot), is MIT: [LICENSE](addons/virtual_joystick/LICENSE).
+
+### Web
+
+Upload the contents of `build/Janlonala-web.zip` to a static HTTPS host with `index.html` at the root. Serve `.wasm` as `application/wasm`. The single-threaded build needs WebGL 2 and no cross-origin isolation headers. For local play, run `tools/web.sh --play` instead of opening the HTML file directly. Saves belong to the current browser profile and origin. Clearing site data removes them. Online duels need access to the configured WebSocket server.
