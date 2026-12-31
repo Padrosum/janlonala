@@ -76,8 +76,22 @@ func _giris(uyari := "") -> void:
 	kod.text_submitted.connect(func(_t): katil.call())
 	_sag.add_child(Kit.dugme(Dil.c("Join"), katil, 560, true, 38))
 	if uyari != "": _not(uyari, Kit.KIZIL)
+	_sag.add_child(Kit.dugme(Dil.c("Fight the AI"), _yz_sec, 560, true, 38))
 	_sag.add_child(Kit.dugme(Dil.c("Back"), geri, 560, true, 30))
 	Kit.odakla(kur)
+
+## Çevrimdışı rakip yalnız kılıçla ve kum halkasında eğitildi.
+func _yz_sec() -> void:
+	Kit.bosalt(_sag)
+	for k in _tus: _tus[k].disabled = true
+	_not(Dil.c("No internet needed. You both carry a sword. It learned by fighting itself."), Kit.KEMIK)
+	var ilk: Button
+	for i in YzRakip.DUZEY.size():
+		var b := Kit.dugme(Dil.c(YzRakip.DUZEY[i].ad), func(): arayuz.ana.duello_baslat(YzRakip.new().kur(i), "kilic"), 560, true, 38)
+		_sag.add_child(b)
+		if i == 1: ilk = b
+	_sag.add_child(Kit.dugme(Dil.c("Back"), _giris, 560, true, 30))
+	Kit.odakla(ilk)
 
 func _baglan(kur: bool, kod: String) -> void:
 	if Ag.adres() == "": return _giris(Dil.c("Enter the server address first."))

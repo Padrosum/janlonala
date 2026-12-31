@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0
+- **Fight the AI.** The duel now has an opponent that needs no internet and no second player: main menu → Duel → Fight the AI. You both carry a sword, on the Sand Ring, with the same health and the same rules as a duel between two people.
+- Three levels: Apprentice, Master and Legend. The opponent is a small neural network that learned by fighting itself. It sees you with a 0.2 second delay and makes ten decisions a second.
+- Wins against the AI do not count towards the duel deed.
+- New automated test (`--yz`) added to CI.
+
+It installs over 1.9.0 and keeps your saves. Duels between two players have not changed, so 1.5.0 and later can play each other.
+
 ## 1.9.0
 - **Trained tactical NPC AI (`NpcZeka`).** Enemies and bosses now run lightweight neural policies trained on 100 full-campaign simulations (110,956 combat states). Enemies flank around crowded targets, keep smarter ranged spacing, and punish flask healing or exhausted stamina. Bosses choose attacks based on distance, phase, and player state instead of pure uniform random picks.
 - Pure GDScript inference (~0.06 ms per call, 18 KB weights in `assets/ai/npc_model.json`) with zero external dependencies across Linux, Windows, Android and Web.

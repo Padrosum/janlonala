@@ -85,6 +85,8 @@ The creatures in bold change how you fight: they block from the front, heal the 
 ## Duel
 Two players fight each other in one of the eight boss arenas or five symmetrical duel arenas (main menu → Duel). One creates a room and gets a five-character code, the other joins with it. Both fight with equal strength: 100 health, one flask and a plain weapon of their choice. The first to win two rounds wins; if both fall at the same moment the round is a draw. Saves are not touched.
 
+**Fight the AI** on the same screen needs no internet: a sword duel on the Sand Ring against a small neural network that learned by fighting itself, in three levels (Apprentice, Master, Legend).
+
 ---
 
 # For developers
@@ -148,6 +150,7 @@ godot --headless --fixed-fps 60 -- --ek                              # Echo figh
 godot --headless --fixed-fps 60 -- --sonsuz                          # Endless Descent, paired bosses, deeds, old saves
 godot --headless --fixed-fps 60 -- --dusmanlar                       # can each enemy land an attack; tricks of the new ones; the ambush room
 godot --headless --fixed-fps 60 -- --devinim                         # animation: springs settle, bodies freeze with the hit, no creature is left behind
+godot --headless --fixed-fps 60 -- --yz                                # the AI duel opponent: rules and parity with its training simulation
 godot --headless -- --duello                                         # two games fight through the real relay (needs node, real time)
 node --test sunucu/oda.test.js                                       # room rules of the relay
 godot --headless --fixed-fps 60 -- --doseme                          # breakable props, the sealed chamber, big enemies find their way around furniture

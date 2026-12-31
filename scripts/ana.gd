@@ -49,6 +49,7 @@ func _ready() -> void:
 	if Oyun.arg.has("ceviri"): add_child(load("res://tests/ceviri.gd").new())
 	if Oyun.arg.has("sahne"): add_child(load("res://tests/sahne.gd").new())
 	if Oyun.arg.has("isik"): add_child(load("res://tests/isik.gd").new())
+	if Oyun.arg.has("yz"): add_child(load("res://tests/yz.gd").new())
 	if Oyun.arg.has("npc_zeka"): add_child(load("res://tests/npc_zeka.gd").new())
 
 const YAVAS_KARE := 40.0

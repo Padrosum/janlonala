@@ -39,6 +39,7 @@ jobs:
           - { ad: sonsuz, arg: "--audio-driver Dummy --fixed-fps 60 -- --sonsuz" }
           - { ad: isik, arg: "--audio-driver Dummy --fixed-fps 60 -- --isik" }
           - { ad: npc_zeka, arg: "--audio-driver Dummy --fixed-fps 60 -- --npc_zeka" }
+          - { ad: yz, arg: "--audio-driver Dummy --fixed-fps 60 -- --yz" }
           - { ad: dokunma, arg: "--audio-driver Dummy --fixed-fps 60 -- --dokunmatik --dokunma" }
           - { ad: telefon, arg: "--audio-driver Dummy -- --tur=/tmp --dokunmatik" }
           - { ad: ekranlar, arg: "--audio-driver Dummy -- --tur=/tmp" }

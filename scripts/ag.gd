@@ -13,6 +13,7 @@ const SUS := 8000                  # ms: bu kadar ses çıkmazsa bağlantı ölm
 
 var kurucu := false
 var kod := ""
+var harita := -1                 # >= 0: arena baştan belli (YzRakip)
 var bagli := false                 # rakiple eşleşti
 var _s: WebSocketPeer
 var _son := 0

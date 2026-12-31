@@ -68,6 +68,8 @@ func _kos() -> void:
 	await kare("duello-oda")
 	ar.panel._giris(Dil.c("The server could not be reached."))
 	await kare("duello-hata")
+	ar.panel._yz_sec()
+	await kare("duello-yz")
 	ar.panel.geri()
 	await sn(0.3)
 	ar.panel.yuvalar(true)

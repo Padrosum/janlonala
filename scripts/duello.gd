@@ -123,7 +123,7 @@ func _bekle(sure: float, is_: Callable) -> void:
 	if is_inside_tree() and no == _no: is_.call()
 
 func _yeni_mac() -> void:
-	var b := int(Oyun.arg.harita) if Oyun.arg.has("harita") else randi() % harita_sayisi()
+	var b := ag.harita if ag.harita >= 0 else int(Oyun.arg.harita) if Oyun.arg.has("harita") else randi() % harita_sayisi()
 	var t := randi() % (1 << 30)
 	ag.yolla(["b", b, t])
 	_arena(b, t)
@@ -214,7 +214,7 @@ func _sonuc(ben_dustum: bool, o_dustu: bool) -> void:
 func _mac_bitti() -> void:
 	durum = BITTI
 	ana.dunya.oyuncu.kilit = true
-	if skor[0] > skor[1]: Basarim.ver("duello")
+	if skor[0] > skor[1] and not ag is YzRakip: Basarim.ver("duello")
 	Ses.cal("zafer" if skor[0] > skor[1] else "oldun", -4, 0)
 	ana.arayuz.panel_ac(Dil.c("VICTORY") if skor[0] > skor[1] else Dil.c("DEFEAT"), "%s  %d : %d  %s" % [Oyun.isim, skor[0], skor[1], rakip_isim], [
 		{ad = Dil.c("Rematch"), sec = func():
