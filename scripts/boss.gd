@@ -152,12 +152,13 @@ func _physics_process(delta: float) -> void:
 	denge = maxf(0, denge - 5 * delta)
 	var oteki: Boss = dunya.boss if ikiz else dunya.ikiz
 	var it := Vector2.ZERO
+	var har := NpcZeka.boss_hareket(self, fark, fark.length())
 	if is_instance_valid(oteki) and oteki != self and not oteki.oldu:          # ikizler üst üste binmez, sırayla saldırır
 		var a := global_position - oteki.global_position
 		if a.length() < 58: it = (a.normalized() if a.length() > 1 else Vector2.RIGHT) * 45.0
-		bekle -= delta * (0.65 if not oteki.plan.is_empty() else 1.0)
-	else: bekle -= delta
-	yuru((fark.normalized() * b.hiz * (1.2 if evre == 2 else 1.0) if fark.length() > 34 else Vector2.ZERO) + it, delta)
+		bekle -= delta * (0.65 if not oteki.plan.is_empty() else 1.0) * float(har.bekle)
+	else: bekle -= delta * float(har.bekle)
+	yuru((har.yon * b.hiz * (1.2 if evre == 2 else 1.0) * float(har.hiz)) + it, delta)
 	if bekle <= 0: _sec(fark.length())
 
 func _plan_isle(delta: float) -> void:
@@ -184,7 +185,7 @@ func _secenek(uzak: float) -> Array:
 
 func _sec(uzak: float) -> void:
 	var l := _secenek(uzak)
-	var yeni: String = l.pick_random()
+	var yeni: String = NpcZeka.boss_saldiri_sec(self, l, uzak)
 	if evre == 2 and ozel:                                   # ikinci evrenin yeni hareketi ilk sırada gösterilir
 		var ilk := l.filter(func(a): return ozel.hamle.has(a) and not ozel.goruldu.has(a))
 		if not ilk.is_empty(): yeni = ilk[0]

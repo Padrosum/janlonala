@@ -239,25 +239,49 @@ func _takip(fark: Vector2, uzak: float, gorur: bool, delta: float) -> void:
 		return
 	var yon := Vector2.ZERO
 	var uzaktan: bool = v.stil in ["ok", "buyu", "gudum", "alev", "halka", "ag", "sifa", "davul", "tuy", "tas", "ufle"]
+	var yoldas_say := 0
+	var saldiran_say := dunya.saldiran_sayisi()
+	for d in get_tree().get_nodes_in_group("dusman"):
+		if d is Dusman and d != self and not d.oldu and d.global_position.distance_to(global_position) < 110.0:
+			yoldas_say += 1
+	var karar := NpcZeka.dusman_karar(self, uzak, uzaktan, yoldas_say, saldiran_say) if (gorur and not sahte) else {eylem = -1, baski = 0.0}
 	if gorur:
-		if uzaktan and uzak < (95 if yardimci() else 65): yon = -fark.normalized() + fark.orthogonal().normalized() * _daire
-		elif uzak > v.menzil * 0.8: yon = fark.normalized() if uzak < 60 else dunya.akis_yon(global_position)
-		elif _bekle > 0: yon = fark.orthogonal().normalized() * signf(_daire) * 0.5
+		match int(karar.eylem):
+			NpcZeka.Eylem.KUSAT_SOL:
+				yon = (fark.normalized() * (0.45 if uzak > v.menzil * 0.75 else -0.15) + fark.orthogonal().normalized() * 0.85)
+			NpcZeka.Eylem.KUSAT_SAG:
+				yon = (fark.normalized() * (0.45 if uzak > v.menzil * 0.75 else -0.15) - fark.orthogonal().normalized() * 0.85)
+			NpcZeka.Eylem.MESAFE_AC:
+				yon = -fark.normalized() + fark.orthogonal().normalized() * _daire * 0.65
+			NpcZeka.Eylem.BASKI_SALDIR:
+				yon = fark.normalized() if uzak > v.menzil * 0.55 else fark.orthogonal().normalized() * signf(_daire) * 0.35
+			NpcZeka.Eylem.KOORDINE_BEKLE:
+				yon = fark.orthogonal().normalized() * signf(_daire) * 0.55 if uzak < 85.0 else fark.normalized() * 0.5
+			_:
+				if uzaktan and uzak < (95 if yardimci() else 65): yon = -fark.normalized() + fark.orthogonal().normalized() * _daire
+				elif uzak > v.menzil * 0.8: yon = fark.normalized() if uzak < 60 else dunya.akis_yon(global_position)
+				elif _bekle > 0: yon = fark.orthogonal().normalized() * signf(_daire) * 0.5
+		if uzak > 78.0 and int(karar.eylem) in [NpcZeka.Eylem.YAKLAS, NpcZeka.Eylem.BASKI_SALDIR]:
+			yon = dunya.akis_yon(global_position)
 	else:
 		yon = dunya.akis_yon(global_position)
 		if yon != Vector2.ZERO: bakis = yon
 	for d in get_tree().get_nodes_in_group("dusman"):                      # birbirinin içine girme
 		var f: Vector2 = global_position - d.global_position
 		if d != self and f.length() < 16 and f.length() > 0.1: yon += f.normalized() * 0.7
-	yuru(yon.limit_length(1.0) * v.hiz * (1.35 if cosku > 0 else 1.0), delta)
+	var hiz_carpan := (1.35 if cosku > 0 else 1.0) * (1.12 if float(karar.baski) > 0.45 else 1.0)
+	yuru(yon.limit_length(1.0) * v.hiz * hiz_carpan, delta)
+	if float(karar.baski) > 0.45 and _bekle > 0.0:
+		_bekle = maxf(0.0, _bekle - delta * 0.75)
 	if hamle and _bekle <= 0:
 		hamle.kalan -= delta
-		if (yardimci() or dunya.saldiran_sayisi() < 3) and hamle.dene(uzak, gorur):
+		if (yardimci() or saldiran_say < 3) and hamle.dene(uzak, gorur):
 			_gec(D.HAMLE)
 			return
 	if gorur and uzak < v.menzil and _bekle <= 0:
 		if v.stil == "davul" and _yoldaslar().is_empty(): return            # tek başına kalan davulcu yalnız kaçar
-		if v.stil == "savur" or v.stil == "ez" or yardimci() or dunya.saldiran_sayisi() < 3:
+		var firsat_saldiri := float(karar.baski) > 0.55 and saldiran_say < 4
+		if v.stil == "savur" or v.stil == "ez" or yardimci() or saldiran_say < 3 or firsat_saldiri:
 			Ses.cal("uyari", -16)
 			_ikinci = false
 			if v.has("arkana") and randf() < 0.5:                         # gölge: yanında belirip oradan atılır

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0
+- **Trained tactical NPC AI (`NpcZeka`).** Enemies and bosses now run lightweight neural policies trained on 100 full-campaign simulations (110,956 combat states). Enemies flank around crowded targets, keep smarter ranged spacing, and punish flask healing or exhausted stamina. Bosses choose attacks based on distance, phase, and player state instead of pure uniform random picks.
+- Pure GDScript inference (~0.06 ms per call, 18 KB weights in `assets/ai/npc_model.json`) with zero external dependencies across Linux, Windows, Android and Web.
+- New automated AI test (`--npc_zeka`) added to CI.
+
+It installs over 1.8.0 and keeps your saves. The duel has not changed, so 1.5.0 and later can play each other.
+
 ## 1.8.0
 - **Animated pixel art cutscenes.** The prologue and the Morning ending are now played out in eight scenes: the war in the heavens, your leaking roof, the red moon over the well, the stranger, and what waits after it all. Your own character appears in them.
 - **Every boss makes an entrance.** The first time you meet each of the twelve bosses, a scene of about five seconds shows who they are. A key, a click or a tap skips it. Each plays once per save, and not in the Boss Gauntlet, the Endless Descent or duels, or for a boss you have already felled.
